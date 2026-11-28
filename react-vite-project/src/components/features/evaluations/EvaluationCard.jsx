@@ -1,11 +1,7 @@
 import {useState} from "react";
 import {useTranslation} from "react-i18next";
 import {getInternshipCardClasses} from "../../../styles/theme/AppStyles.jsx";
-import {
-    createInitialEvaluation,
-    EVALUATION_CRITERIA,
-    validateEvaluation,
-} from "../../../utils/evaluations/WorkplaceEvaluation.js";
+import {createInitialEvaluation, EVALUATION_CRITERIA} from "../../../utils/evaluations/WorkplaceEvaluation.js";
 import EvaluationForm from "./EvaluationForm.jsx";
 import SignForm from "../../shared/documents/SignForm.jsx";
 import EvaluationActions from "./EvaluationActions.jsx";
@@ -16,14 +12,14 @@ import {evaluationColor} from "../../../utils/roles/EvaluationRole.js";
 import {evaluationFilePath} from "../../../routes/AppRoutes.jsx";
 
 export default function EvaluationCard({
-                                                    evaluation = {},
-                                                    onSave,
-                                                    onSign,
-                                                    dark = false,
-                                                    devMode = false,
-                                                    filterColor = ALL,
-                                                    role,
-                                                }) {
+                                           evaluation = {},
+                                           onSave,
+                                           onSign,
+                                           dark = false,
+                                           devMode = false,
+                                           filterColor = ALL,
+                                           role,
+                                       }) {
     const {t} = useTranslation();
     const [isEditing, setIsEditing] = useState(false);
     const [isSigning, setIsSigning] = useState(false);
@@ -32,10 +28,7 @@ export default function EvaluationCard({
     const normalizedEvaluation = createInitialEvaluation(source.form ?? {});
 
     const isSigned = Boolean(source.signedAt);
-    const isCompleted =
-        Object.keys(
-            validateEvaluation(normalizedEvaluation, {requireComplete: true})
-        ).length === 0;
+    const isCompleted = Boolean(source.complete);
     const statusKey = isSigned || isCompleted ? "APPROVED" : "PENDING";
 
     const cardClasses = getInternshipCardClasses(dark, borderStatusOf(filterColor));
@@ -174,8 +167,14 @@ export default function EvaluationCard({
             <div className={`${cardClasses.detailsRow} justify-end`}>
                 <EvaluationActions
                     dark={dark} role={role} isSigned={isSigned} isCompleted={isCompleted}
-                    onEdit={() => { setIsSigning(false); setIsEditing(true); }}
-                    onSign={() => { setIsEditing(false); setIsSigning(true); }}
+                    onEdit={() => {
+                        setIsSigning(false);
+                        setIsEditing(true);
+                    }}
+                    onSign={() => {
+                        setIsEditing(false);
+                        setIsSigning(true);
+                    }}
                 />
                 {isSigned && role?.can.openFile && (<Button
                     as={Link}
