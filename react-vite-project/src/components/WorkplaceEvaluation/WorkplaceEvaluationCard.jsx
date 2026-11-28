@@ -1,11 +1,7 @@
 import {useState} from "react";
 import {useTranslation} from "react-i18next";
 import {getInternshipCardClasses} from "../../styles/AppStyles.jsx";
-import {
-    createInitialEvaluation,
-    EVALUATION_CRITERIA,
-    validateEvaluation,
-} from "../../utils/WorkplaceEvaluation.js";
+import {createInitialEvaluation, EVALUATION_CRITERIA} from "../../utils/WorkplaceEvaluation.js";
 import WorkplaceEvaluationForm from "./WorkplaceEvaluationForm";
 import SignEvaluationForm from "./SignEvaluationForm";
 import Button from "../../styles/Button.jsx";
@@ -28,10 +24,7 @@ export default function WorkplaceEvaluationCard({
     const normalizedEvaluation = createInitialEvaluation(source.form);
 
     const isSigned = Boolean(source.signedAt);
-    const isCompleted =
-        Object.keys(
-            validateEvaluation(normalizedEvaluation, {requireComplete: true})
-        ).length === 0;
+    const isCompleted = Boolean(source.complete);
     const statusKey = isSigned || isCompleted ? "APPROVED" : "PENDING";
     // The card only gets a colored border while a status filter is selected (color of the filter)
     const cardClasses = getInternshipCardClasses(dark, borderStatusOf(filterColor));
@@ -61,11 +54,12 @@ export default function WorkplaceEvaluationCard({
         : source.evaluationDate || t("workplaceEvaluation.card.pendingPeriod");
 
     const handleSave = async (payload) => {
-        await onSave?.({
+        const result = await onSave?.({
             ...payload,
             id: source.id ?? payload.id,
         });
-        setIsEditing(false);
+        if (result?.success) setIsEditing(false);
+        return result;
     };
 
     const handleSignSubmit = async ({termsAccepted, password}) => {
