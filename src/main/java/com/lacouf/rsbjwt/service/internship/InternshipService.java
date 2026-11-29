@@ -1,6 +1,7 @@
 package com.lacouf.rsbjwt.service.internship;
 
 import com.lacouf.rsbjwt.exception.internship.InternshipWithApplicationsNotEditableException;
+import com.lacouf.rsbjwt.exception.internship.InternshipWithApplicationsNotRejectableException;
 import com.lacouf.rsbjwt.exception.internship.InvalidCompensationException;
 import com.lacouf.rsbjwt.exception.internship.InvalidInternshipDateException;
 import com.lacouf.rsbjwt.model.internship.Internship;
@@ -58,6 +59,12 @@ public class InternshipService {
                 internshipRequestDto.compensationNegotiable(),
                 session
         );
+    }
+
+    public void verifyIfInternshipCanBeRejected(Internship internship) throws InternshipWithApplicationsNotRejectableException {
+        if (internshipApplicationRepository.existsByInternship(internship)) {
+            throw new InternshipWithApplicationsNotRejectableException(internship.getId());
+        }
     }
 
     public boolean isUnchanged(Internship internship, InternshipRequestDto internshipRequestDto) {

@@ -89,7 +89,7 @@ public class ManagerController {
     }
 
     @PutMapping("/internships/{internshipId}/reject")
-    public ResponseEntity<InternshipResponseDto> rejectInternship(@PathVariable long internshipId, @Valid @RequestBody InternshipRejectionDto rejection) throws InternshipNotFoundException, PastSessionInternshipNotEditableException {
+    public ResponseEntity<InternshipResponseDto> rejectInternship(@PathVariable long internshipId, @Valid @RequestBody InternshipRejectionDto rejection) throws InternshipNotFoundException, PastSessionInternshipNotEditableException, InternshipWithApplicationsNotRejectableException {
         return ResponseEntity.ok(managerService.rejectInternship(internshipId, rejection.comment()));
     }
 

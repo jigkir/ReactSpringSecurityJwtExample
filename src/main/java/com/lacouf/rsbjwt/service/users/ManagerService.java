@@ -219,8 +219,9 @@ public class ManagerService {
     }
 
     @Transactional
-    public InternshipResponseDto rejectInternship(long internshipId, String comment) throws InternshipNotFoundException, PastSessionInternshipNotEditableException {
+    public InternshipResponseDto rejectInternship(long internshipId, String comment) throws InternshipNotFoundException, PastSessionInternshipNotEditableException, InternshipWithApplicationsNotRejectableException {
         Internship internship = findInternshipOfTargetSession(internshipId);
+        internshipService.verifyIfInternshipCanBeRejected(internship);
 
         internship.reject(comment);
         internshipRepository.save(internship);
@@ -294,14 +295,14 @@ public class ManagerService {
     public List<ManagerStudentSummaryDto> getStudentsStatus() throws UserNotFoundException {
         LocalDateTime now = LocalDateTime.now();
 
-        Map<Long, Long> applications  = toMap(applicationRepository.countApplicationsGroupedByStudent());
+        Map<Long, Long> applications = toMap(applicationRepository.countApplicationsGroupedByStudent());
         Map<Long, Long> offersPending = toMap(applicationRepository.countByDecisionAndConsentGroupedByStudent(
                 EmployerDecision.INTERNSHIP_OFFERED, StudentInternshipConsent.PENDING));
-        Map<Long, Long> upcoming      = toMap(interviewRepository.countUpcomingGroupedByStudent(now));
-        Map<Long, Long> awaiting      = toMap(interviewRepository.countAwaitingGroupedByStudent(
+        Map<Long, Long> upcoming = toMap(interviewRepository.countUpcomingGroupedByStudent(now));
+        Map<Long, Long> awaiting = toMap(interviewRepository.countAwaitingGroupedByStudent(
                 EmployerDecision.INTERVIEW_OFFERED, now));
-        Map<Long, Long> toSign        = toMap(contractRepository.countToSignGroupedByStudent());
-        Map<Long, Long> signed        = toMap(contractRepository.countSignedGroupedByStudent());
+        Map<Long, Long> toSign = toMap(contractRepository.countToSignGroupedByStudent());
+        Map<Long, Long> signed = toMap(contractRepository.countSignedGroupedByStudent());
 
         Map<Long, Map<ReviewStatus, Long>> cvs = cvRepository
                 .countByStatusGroupedByStudent(DocumentVisibility.VISIBLE).stream()
