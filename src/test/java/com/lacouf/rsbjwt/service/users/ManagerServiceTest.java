@@ -653,14 +653,14 @@ public class ManagerServiceTest {
     }
 
     @Test
-    void shouldThrowInvalidInternshipDateWhenManagerChangesStartDateToPast() {
+    void shouldThrowStartDateNotInFutureWhenManagerChangesStartDateToPast() {
         //Arrange
         InternshipRequestDto internshipRequestDto = internshipRequestWith(LocalDate.now().minusDays(1), new BigDecimal("25.00"));
 
         when(internshipRepository.findByIdAndDeletedFalse(1L)).thenReturn(Optional.of(internship));
 
         //Act + assert
-        assertThrows(InvalidInternshipDateException.class, () -> managerService.updateInternship(1L, internshipRequestDto));
+        assertThrows(StartDateNotInFutureException.class, () -> managerService.updateInternship(1L, internshipRequestDto));
 
         verify(internshipRepository, never()).save(any(Internship.class));
     }

@@ -196,7 +196,7 @@ public class EmployerServiceTest {
     }
 
     @Test
-    void shouldSaveInternshipInTargetSession() throws UserNotFoundException, InvalidInternshipDateException, InvalidCompensationException, InternshipStartDateOutsideTargetSessionException {
+    void shouldSaveInternshipInTargetSession() throws UserNotFoundException, StartDateNotInFutureException, ApplicationDeadlineNotInFutureException, InvalidCompensationException, InternshipStartDateOutsideTargetSessionException {
         // Arrange
         when(employerRepository.findByCredentialsEmail(EMPLOYER_EMAIL)).thenReturn(Optional.of(employer));
         when(academicSessionService.getTargetSessionContaining(internshipRequestDto.startDate())).thenReturn(currentSession);
@@ -246,29 +246,29 @@ public class EmployerServiceTest {
     }
 
     @Test
-    void shouldThrowInvalidInternshipDateWhenStartDateIsNotInFuture() {
+    void shouldThrowStartDateNotInFutureWhenStartDateIsNotInFuture() {
         // Arrange
         InternshipRequestDto invalidDto = new InternshipRequestDto("Software Developer", "Develop applications", "Java, Spring", 16, "Montreal", WorkMode.HYBRID, LocalDate.now(), APPLICATION_DEADLINE, new BigDecimal("25.00"), false);
 
         // Act
-        InvalidInternshipDateException exception = assertThrows(InvalidInternshipDateException.class, () -> employerService.saveInternship(invalidDto, EMPLOYER_EMAIL));
+        StartDateNotInFutureException exception = assertThrows(StartDateNotInFutureException.class, () -> employerService.saveInternship(invalidDto, EMPLOYER_EMAIL));
 
         // Assert
-        assert ("Invalid start date. Should be in the future.").equals(exception.getMessage());
+        assert ("The internship start date must be in the future.").equals(exception.getMessage());
 
         verifyNoInteractions(employerRepository, internshipRepository, notificationService);
     }
 
     @Test
-    void shouldThrowInvalidInternshipDateWhenApplicationDeadlineIsNotInFuture() {
+    void shouldThrowApplicationDeadlineNotInFutureWhenApplicationDeadlineIsNotInFuture() {
         // Arrange
         InternshipRequestDto invalidDto = new InternshipRequestDto("Software Developer", "Develop applications", "Java, Spring", 16, "Montreal", WorkMode.HYBRID, START_DATE, LocalDate.now().minusDays(1), new BigDecimal("25.00"), false);
 
         // Act
-        InvalidInternshipDateException exception = assertThrows(InvalidInternshipDateException.class, () -> employerService.saveInternship(invalidDto, EMPLOYER_EMAIL));
+        ApplicationDeadlineNotInFutureException exception = assertThrows(ApplicationDeadlineNotInFutureException.class, () -> employerService.saveInternship(invalidDto, EMPLOYER_EMAIL));
 
         // Assert
-        assert ("Invalid application deadline. Should be in the future.").equals(exception.getMessage());
+        assert ("The application deadline must be in the future.").equals(exception.getMessage());
 
         verifyNoInteractions(employerRepository, internshipRepository, notificationService);
     }

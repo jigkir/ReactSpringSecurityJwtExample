@@ -1,5 +1,6 @@
 package com.lacouf.rsbjwt.security;
 
+import com.lacouf.rsbjwt.exception.user.ExpiredJwtTokenException;
 import com.lacouf.rsbjwt.model.user.UserApp;
 import com.lacouf.rsbjwt.repository.users.UserAppRepository;
 import com.lacouf.rsbjwt.exception.user.InvalidJwtTokenException;
@@ -38,7 +39,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (StringUtils.hasText(token)) {
             try {
                 authenticateUser(request, token);
-            } catch (InvalidJwtTokenException | UserNotFoundException e) {
+            } catch (ExpiredJwtTokenException | InvalidJwtTokenException | UserNotFoundException e) {
                 SecurityContextHolder.clearContext();
                 logger.debug("JWT authentication failed: " + e.getMessage());
             }
@@ -46,7 +47,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    private void authenticateUser(HttpServletRequest request, String token) throws InvalidJwtTokenException, UserNotFoundException {
+    private void authenticateUser(HttpServletRequest request, String token) throws ExpiredJwtTokenException, InvalidJwtTokenException, UserNotFoundException {
         String email = tokenProvider.getEmailFromJWT(token);
         UserApp user = userRepository.findByCredentialsEmail(email).orElseThrow(UserNotFoundException::new);
 

@@ -1,5 +1,6 @@
 package com.lacouf.rsbjwt.security;
 
+import com.lacouf.rsbjwt.exception.user.ExpiredJwtTokenException;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,21 +35,21 @@ public class JwtTokenProvider {
                 .compact();
     }
 
-    public String getEmailFromJWT(String token) throws InvalidJwtTokenException {
+    public String getEmailFromJWT(String token) throws ExpiredJwtTokenException, InvalidJwtTokenException {
         return parseClaims(token).getSubject();
     }
 
-    public Claims parseClaims(String token) throws InvalidJwtTokenException {
+    public Claims parseClaims(String token) throws ExpiredJwtTokenException, InvalidJwtTokenException {
         try {
             return Jwts.parser()
                     .verifyWith(jwtSecret)
                     .build()
                     .parseSignedClaims(token)
-					.getPayload();
+                    .getPayload();
         } catch (ExpiredJwtException ex) {
-            throw new InvalidJwtTokenException("Expired JWT token");
+            throw new ExpiredJwtTokenException();
         } catch (JwtException | IllegalArgumentException ex) {
-            throw new InvalidJwtTokenException("Invalid JWT token");
+            throw new InvalidJwtTokenException();
         }
     }
 }

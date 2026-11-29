@@ -56,9 +56,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -1801,25 +1798,6 @@ public class StudentServiceTest {
 
         // Act + Assert
         assertThrows(InterviewAlreadyPassedException.class, () -> studentService.rejectInterviewOffer(STUDENT_EMAIL, 30L, "No thanks"));
-
-        verify(interviewRepository, never()).save(any(Interview.class));
-    }
-
-    @ParameterizedTest
-    @NullAndEmptySource
-    @ValueSource(strings = "   ")
-    void shouldThrowInvalidMessageAndKeepInterviewUntouchedWhenRefusalMessageIsBlank(String blankMessage) {
-        // Arrange
-        Interview interview = scheduledInterview();
-
-        when(interviewRepository.findByIdAndInternshipApplication_Student_Credentials_Email(30L, STUDENT_EMAIL))
-                .thenReturn(Optional.of(interview));
-
-        // Act + Assert
-        assertThrows(InterviewInvalidMessageException.class, () -> studentService.rejectInterviewOffer(STUDENT_EMAIL, 30L, blankMessage));
-
-        assert StudentDecision.PENDING.equals(interview.getStudentDecision());
-        assert Objects.equals(interview.getRejectionMessage(), "");
 
         verify(interviewRepository, never()).save(any(Interview.class));
     }

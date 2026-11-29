@@ -35,7 +35,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import com.lacouf.rsbjwt.exception.interview.InterviewAlreadyAcceptedException;
 import com.lacouf.rsbjwt.exception.interview.InterviewAlreadyRejectedException;
-import com.lacouf.rsbjwt.exception.interview.InterviewInvalidMessageException;
 import com.lacouf.rsbjwt.exception.interview.InterviewNotFoundException;
 
 import java.io.IOException;
@@ -209,7 +208,7 @@ public class StudentController {
     }
 
     @PutMapping("/interviews/{interviewId}/refuse")
-    public ResponseEntity<Void> rejectInterviewOffer(Authentication authentication, @PathVariable long interviewId, @Valid @RequestBody InterviewRejectionDto rejection) throws InterviewAlreadyRejectedException, InterviewNotFoundException, InterviewInvalidMessageException, InterviewCancelledException, InterviewAlreadyAcceptedException, InterviewAlreadyPassedException {
+    public ResponseEntity<Void> rejectInterviewOffer(Authentication authentication, @PathVariable long interviewId, @Valid @RequestBody InterviewRejectionDto rejection) throws InterviewAlreadyRejectedException, InterviewNotFoundException, InterviewCancelledException, InterviewAlreadyAcceptedException, InterviewAlreadyPassedException {
         studentService.rejectInterviewOffer(authentication.getName(), interviewId, rejection.comment());
         return ResponseEntity.noContent().build();
     }

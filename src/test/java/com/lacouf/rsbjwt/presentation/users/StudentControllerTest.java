@@ -817,20 +817,6 @@ public class StudentControllerTest {
                 .andExpect(status().isConflict());
     }
 
-    @Test
-    void shouldReturnBadRequestWhenServiceRejectsRefusalMessage() throws Exception {
-        // Arrange
-        doThrow(new InterviewInvalidMessageException("A message is required"))
-                .when(studentService).rejectInterviewOffer(STUDENT_EMAIL, 30L, "No thanks");
-
-        // Act + Assert
-        mockMvc.perform(put("/api/student/interviews/30/refuse").principal(authentication)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"comment\": \"No thanks\"}"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("A message is required"));
-    }
-
     // Internship Offer Tests
 
     @Test

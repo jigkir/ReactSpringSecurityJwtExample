@@ -401,14 +401,10 @@ public class StudentService {
     }
 
     @Transactional
-    public void rejectInterviewOffer(String email, long interviewId, String rejectionMessage) throws InterviewAlreadyAcceptedException, InterviewAlreadyRejectedException, InterviewNotFoundException, InterviewInvalidMessageException, InterviewCancelledException, InterviewAlreadyPassedException {
+    public void rejectInterviewOffer(String email, long interviewId, String rejectionMessage) throws InterviewAlreadyAcceptedException, InterviewAlreadyRejectedException, InterviewNotFoundException, InterviewCancelledException, InterviewAlreadyPassedException {
         Interview interview = findStudentInterview(email, interviewId);
-
+        
         verifyInterviewIsUpcoming(interview);
-
-        if (rejectionMessage == null || rejectionMessage.isBlank()) {
-            throw new InterviewInvalidMessageException("Interview with ID " + interviewId + " requires a message to be rejected");
-        }
 
         interview.setStudentDecision(StudentDecision.REJECTED);
         interview.setRejectionMessage(rejectionMessage);
