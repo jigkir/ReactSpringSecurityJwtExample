@@ -30,7 +30,6 @@ import com.lacouf.rsbjwt.repository.contract.ContractRepository;
 import com.lacouf.rsbjwt.repository.interview.InterviewRepository;
 import com.lacouf.rsbjwt.repository.users.EmployerRepository;
 import com.lacouf.rsbjwt.repository.internship.InternshipRepository;
-import com.lacouf.rsbjwt.repository.users.ManagerRepository;
 import com.lacouf.rsbjwt.service.dto.request.interview.InterviewRequestDto;
 import com.lacouf.rsbjwt.service.dto.response.application.ReceivedInternshipApplicationResponseDto;
 import com.lacouf.rsbjwt.service.dto.response.document.DocumentFileResponseDto;
@@ -61,7 +60,6 @@ public class EmployerService {
 
     private final EmployerRepository employerRepository;
     private final InternshipRepository internshipRepository;
-    private final ManagerRepository managerRepository;
     private final InternshipApplicationRepository internshipApplicationRepository;
     private final InterviewRepository interviewRepository;
     private final ContractRepository contractRepository;
@@ -72,11 +70,10 @@ public class EmployerService {
     private final AcademicSessionService academicSessionService;
     private final Clock clock;
 
-    public EmployerService(ApplicationEventPublisher eventPublisher, EmployerRepository employerRepository, InternshipRepository internshipRepository, ManagerRepository managerRepository, ContractRepository contractRepository, NotificationService notificationService, UserAppService userAppService, InternshipApplicationRepository internshipApplicationRepository, InterviewRepository interviewRepository, InternshipService internshipService, AcademicSessionService academicSessionService, Clock clock) {
+    public EmployerService(ApplicationEventPublisher eventPublisher, EmployerRepository employerRepository, InternshipRepository internshipRepository, ContractRepository contractRepository, NotificationService notificationService, UserAppService userAppService, InternshipApplicationRepository internshipApplicationRepository, InterviewRepository interviewRepository, InternshipService internshipService, AcademicSessionService academicSessionService, Clock clock) {
         this.eventPublisher = eventPublisher;
         this.employerRepository = employerRepository;
         this.internshipRepository = internshipRepository;
-        this.managerRepository = managerRepository;
         this.contractRepository = contractRepository;
         this.notificationService = notificationService;
         this.userAppService = userAppService;
@@ -415,8 +412,7 @@ public class EmployerService {
     }
 
     private void notifyManagersOfSubmittedInternship(Internship internship) {
-        managerRepository.findAll()
-                .forEach(manager -> notificationService.notifyIfAbsent(NotificationType.INTERNSHIP_SUBMITTED_FOR_REVIEW, internship.getId(), manager));
+        notificationService.notifyManagers(NotificationType.INTERNSHIP_SUBMITTED_FOR_REVIEW, internship.getId());
     }
 
     private void notifyStudentOfInterview(Interview interview, NotificationType notificationType) {

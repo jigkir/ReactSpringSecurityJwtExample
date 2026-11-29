@@ -43,7 +43,6 @@ import com.lacouf.rsbjwt.repository.document.student.coverletter.CoverLetterRepo
 import com.lacouf.rsbjwt.repository.document.student.cv.CVRepository;
 import com.lacouf.rsbjwt.repository.internship.InternshipRepository;
 import com.lacouf.rsbjwt.repository.interview.InterviewRepository;
-import com.lacouf.rsbjwt.repository.users.ManagerRepository;
 import com.lacouf.rsbjwt.repository.users.StudentRepository;
 import com.lacouf.rsbjwt.service.contract.ContractService;
 import com.lacouf.rsbjwt.service.document.DocumentService;
@@ -76,7 +75,6 @@ public class StudentService {
     private final CVRepository cvRepository;
     private final CoverLetterRepository coverLetterRepository;
     private final AcademicTranscriptRepository academicTranscriptRepository;
-    private final ManagerRepository managerRepository;
     private final InternshipRepository internshipRepository;
     private final InternshipApplicationRepository applicationRepository;
     private final InterviewRepository interviewRepository;
@@ -89,13 +87,12 @@ public class StudentService {
 
     private final Clock clock;
 
-    public StudentService(StudentRepository studentRepository, UserAppService userAppService, CVRepository cvRepository, CoverLetterRepository coverLetterRepository, AcademicTranscriptRepository academicTranscriptRepository, ManagerRepository managerRepository, NotificationService notificationService, InternshipRepository internshipRepository, InternshipApplicationRepository applicationRepository, DocumentService documentService, InterviewRepository interviewRepository, AcademicSessionService academicSessionService, ContractService contractService, Clock clock) {
+    public StudentService(StudentRepository studentRepository, UserAppService userAppService, CVRepository cvRepository, CoverLetterRepository coverLetterRepository, AcademicTranscriptRepository academicTranscriptRepository, NotificationService notificationService, InternshipRepository internshipRepository, InternshipApplicationRepository applicationRepository, DocumentService documentService, InterviewRepository interviewRepository, AcademicSessionService academicSessionService, ContractService contractService, Clock clock) {
         this.userAppService = userAppService;
         this.cvRepository = cvRepository;
         this.studentRepository = studentRepository;
         this.coverLetterRepository = coverLetterRepository;
         this.academicTranscriptRepository = academicTranscriptRepository;
-        this.managerRepository = managerRepository;
         this.notificationService = notificationService;
         this.internshipRepository = internshipRepository;
         this.applicationRepository = applicationRepository;
@@ -570,8 +567,7 @@ public class StudentService {
     }
 
     private void notifyManagersOfSubmittedCv(CV cv) {
-        managerRepository.findAll()
-                .forEach(manager -> notificationService.notifyIfAbsent(NotificationType.CV_SUBMITTED_FOR_REVIEW, cv.getId(), manager));
+        notificationService.notifyManagers(NotificationType.CV_SUBMITTED_FOR_REVIEW, cv.getId());
     }
 
     private void notifyEmployerOfNewApplication(InternshipApplication internshipApplication) {

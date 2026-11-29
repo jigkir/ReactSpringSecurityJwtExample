@@ -9,6 +9,7 @@ import com.lacouf.rsbjwt.model.notification.TargetType;
 import com.lacouf.rsbjwt.model.user.Student;
 import com.lacouf.rsbjwt.model.user.UserApp;
 import com.lacouf.rsbjwt.repository.notification.NotificationRepository;
+import com.lacouf.rsbjwt.repository.users.ManagerRepository;
 import com.lacouf.rsbjwt.service.dto.response.notification.NotificationDto;
 import org.springframework.stereotype.Service;
 
@@ -19,10 +20,12 @@ import java.util.List;
 @Service
 public class NotificationService {
     private final NotificationRepository notificationRepository;
+    private final ManagerRepository managerRepository;
     private final Clock clock;
 
-    public NotificationService(NotificationRepository notificationRepository, Clock clock) {
+    public NotificationService(NotificationRepository notificationRepository, ManagerRepository managerRepository, Clock clock) {
         this.notificationRepository = notificationRepository;
+        this.managerRepository = managerRepository;
         this.clock = clock;
     }
 
@@ -48,6 +51,15 @@ public class NotificationService {
         if (!alreadyNotified) {
             notificationRepository.save(new Notification(notificationType, message, targetId, recipient, LocalDateTime.now(clock)));
         }
+    }
+
+    public void notifyManagers(NotificationType notificationType, long targetId) {
+        notifyManagers(notificationType, notificationType.getMessage(), targetId);
+    }
+
+    public void notifyManagers(NotificationType notificationType, String message, long targetId) {
+        managerRepository.findAll()
+                .forEach(manager -> notifyIfAbsent(notificationType, message, targetId, manager));
     }
 
     public void notifyInternshipOffered(InternshipApplication application) {

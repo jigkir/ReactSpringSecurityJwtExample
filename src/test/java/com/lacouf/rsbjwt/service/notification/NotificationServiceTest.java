@@ -14,8 +14,10 @@ import com.lacouf.rsbjwt.model.notification.TargetType;
 import com.lacouf.rsbjwt.model.session.AcademicSession;
 import com.lacouf.rsbjwt.model.session.Season;
 import com.lacouf.rsbjwt.model.user.Employer;
+import com.lacouf.rsbjwt.model.user.Manager;
 import com.lacouf.rsbjwt.model.user.Student;
 import com.lacouf.rsbjwt.repository.notification.NotificationRepository;
+import com.lacouf.rsbjwt.repository.users.ManagerRepository;
 import com.lacouf.rsbjwt.service.dto.response.notification.NotificationDto;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -40,6 +42,8 @@ class NotificationServiceTest {
 
     @Mock
     private NotificationRepository notificationRepository;
+    @Mock
+    private ManagerRepository managerRepository;
 
     @Spy
     private Clock clock = Clock.systemDefaultZone();
@@ -106,6 +110,24 @@ class NotificationServiceTest {
         assert (TargetType.INTERVIEW).equals(saved.getTargetType());
         assert (Long.valueOf(30L)).equals(saved.getTargetId());
         assert student.equals(saved.getUser());
+    }
+
+    @Test
+    void shouldNotifyEveryManagerWhenNotifyingManagers() {
+        // Arrange
+        Manager firstManager = new Manager();
+        Manager secondManager = new Manager();
+
+        when(managerRepository.findAll()).thenReturn(List.of(firstManager, secondManager));
+
+        // Act
+        notificationService.notifyManagers(NotificationType.CV_SUBMITTED_FOR_REVIEW, 1L);
+
+        // Assert
+        verify(notificationRepository, times(2)).save(notificationCaptor.capture());
+
+        assert firstManager.equals(notificationCaptor.getAllValues().getFirst().getUser());
+        assert secondManager.equals(notificationCaptor.getAllValues().getLast().getUser());
     }
 
     @Test

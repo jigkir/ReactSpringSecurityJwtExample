@@ -36,7 +36,6 @@ import com.lacouf.rsbjwt.repository.document.student.coverletter.CoverLetterRepo
 import com.lacouf.rsbjwt.repository.document.student.cv.CVRepository;
 import com.lacouf.rsbjwt.repository.internship.InternshipRepository;
 import com.lacouf.rsbjwt.repository.interview.InterviewRepository;
-import com.lacouf.rsbjwt.repository.users.ManagerRepository;
 import com.lacouf.rsbjwt.repository.users.StudentRepository;
 import com.lacouf.rsbjwt.service.contract.ContractService;
 import com.lacouf.rsbjwt.service.document.DocumentService;
@@ -99,8 +98,6 @@ public class StudentServiceTest {
     private StudentRepository studentRepository;
     @Mock
     private CVRepository cvRepository;
-    @Mock
-    private ManagerRepository managerRepository;
     @Mock
     private InternshipRepository internshipRepository;
     @Mock
@@ -268,6 +265,7 @@ public class StudentServiceTest {
         DocumentUploadDto upload = new DocumentUploadDto(validPdfBytes, "cv.pdf");
 
         when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(dummyStudent));
+        saveCvWithId();
 
         // Act
         studentService.uploadCV(upload, STUDENT_EMAIL);
@@ -296,6 +294,8 @@ public class StudentServiceTest {
         // Arrange
         DocumentUploadDto upload = new DocumentUploadDto(validPdfBytes, "cv.pdf");
 
+        saveCvWithId();
+
         // Act
         studentService.saveCV(upload, dummyStudent);
 
@@ -318,6 +318,8 @@ public class StudentServiceTest {
 
         when(academicSessionService.getTargetSession()).thenReturn(currentSession);
 
+        saveCvWithId();
+
         // Act
         studentService.saveCV(cv, dummyStudent);
 
@@ -335,18 +337,13 @@ public class StudentServiceTest {
         CV savedCv = new CV();
         savedCv.setId(10L);
 
-        Manager firstManager = new Manager();
-        Manager secondManager = new Manager();
-
         when(cvRepository.save(any(CV.class))).thenReturn(savedCv);
-        when(managerRepository.findAll()).thenReturn(List.of(firstManager, secondManager));
 
         // Act
         studentService.saveCV(upload, dummyStudent);
 
         // Assert
-        verify(notificationService).notifyIfAbsent(NotificationType.CV_SUBMITTED_FOR_REVIEW, 10L, firstManager);
-        verify(notificationService).notifyIfAbsent(NotificationType.CV_SUBMITTED_FOR_REVIEW, 10L, secondManager);
+        verify(notificationService).notifyManagers(NotificationType.CV_SUBMITTED_FOR_REVIEW, 10L);
     }
 
     @Test
@@ -387,7 +384,7 @@ public class StudentServiceTest {
         assertThrows(InvalidFileTypeException.class, () -> studentService.saveCV(upload, dummyStudent));
 
         // Assert
-        verifyNoInteractions(cvRepository, managerRepository, notificationService);
+        verifyNoInteractions(cvRepository, notificationService);
     }
 
     @Test
@@ -1896,5 +1893,13 @@ public class StudentServiceTest {
         interview.setId(interviewId);
 
         return interview;
+    }
+
+    private void saveCvWithId() {
+        when(cvRepository.save(any(CV.class))).thenAnswer(invocation -> {
+            CV cv = invocation.getArgument(0);
+            cv.setId(10L);
+            return cv;
+        });
     }
 }

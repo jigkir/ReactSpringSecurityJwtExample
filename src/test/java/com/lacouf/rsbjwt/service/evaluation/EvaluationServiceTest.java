@@ -3,8 +3,6 @@ package com.lacouf.rsbjwt.service.evaluation;
 import com.lacouf.rsbjwt.exception.evaluation.EvaluationAlreadySignedException;
 import com.lacouf.rsbjwt.exception.evaluation.EvaluationIncompleteException;
 import com.lacouf.rsbjwt.exception.signature.IncorrectSignaturePasswordException;
-import com.lacouf.rsbjwt.model.auth.Credentials;
-import com.lacouf.rsbjwt.model.auth.Role;
 import com.lacouf.rsbjwt.model.evaluation.AgreementLevel;
 import com.lacouf.rsbjwt.model.evaluation.intern.InternCriterion;
 import com.lacouf.rsbjwt.model.evaluation.intern.InternEvaluation;
@@ -12,9 +10,7 @@ import com.lacouf.rsbjwt.model.evaluation.workplace.WorkplaceCriterion;
 import com.lacouf.rsbjwt.model.evaluation.workplace.WorkplaceEvaluation;
 import com.lacouf.rsbjwt.model.internship_tracking.InternshipTracking;
 import com.lacouf.rsbjwt.model.notification.NotificationType;
-import com.lacouf.rsbjwt.model.user.Manager;
 import com.lacouf.rsbjwt.model.user.Teacher;
-import com.lacouf.rsbjwt.repository.users.ManagerRepository;
 import com.lacouf.rsbjwt.service.dto.response.document.DocumentFileResponseDto;
 import com.lacouf.rsbjwt.service.notification.NotificationService;
 import com.lacouf.rsbjwt.service.users.UserAppService;
@@ -43,14 +39,11 @@ public class EvaluationServiceTest {
     @Mock
     private NotificationService notificationService;
 
-    @Mock
-    private ManagerRepository managerRepository;
-
 
     @BeforeEach
     void setUp() {
         ZoneId zone = ZoneId.systemDefault();
-        evaluationService = new EvaluationService(userAppService, notificationService, managerRepository, Clock.fixed(NOW.atZone(zone).toInstant(), zone));
+        evaluationService = new EvaluationService(userAppService, notificationService, Clock.fixed(NOW.atZone(zone).toInstant(), zone));
     }
 
     @Test
@@ -239,15 +232,12 @@ public class EvaluationServiceTest {
     void shouldNotifyManagersWhenEvaluationIsSigned() throws Exception {
         // Arrange
         WorkplaceEvaluation evaluation = completeWorkplaceEvaluation();
-        Manager manager = manager();
-
-        when(managerRepository.findAll()).thenReturn(List.of(manager));
 
         // Act
         evaluationService.signWithoutPassword(evaluation);
 
         // Assert
-        verify(notificationService).notifyIfAbsent(NotificationType.WORKPLACE_EVALUATION_SIGNED, EVALUATION_ID, manager);
+        verify(notificationService).notifyManagers(NotificationType.WORKPLACE_EVALUATION_SIGNED, EVALUATION_ID);
     }
 
     @Test
@@ -299,16 +289,13 @@ public class EvaluationServiceTest {
     void shouldNotifyManagersWithInternNotificationWhenInternEvaluationIsSigned() throws Exception {
         // Arrange
         InternEvaluation evaluation = completeInternEvaluation();
-        Manager manager = manager();
-
-        when(managerRepository.findAll()).thenReturn(List.of(manager));
 
         // Act
         evaluationService.signWithoutPassword(evaluation);
 
         // Assert
         verify(notificationService).closeNotificationsOfType(NotificationType.INTERN_EVALUATION_TO_FILL, EVALUATION_ID);
-        verify(notificationService).notifyIfAbsent(NotificationType.INTERN_EVALUATION_SIGNED, EVALUATION_ID, manager);
+        verify(notificationService).notifyManagers(NotificationType.INTERN_EVALUATION_SIGNED, EVALUATION_ID);
     }
 
     // ---------- Helpers ----------
@@ -322,11 +309,5 @@ public class EvaluationServiceTest {
 
     private static Map<WorkplaceCriterion, AgreementLevel> allWorkplaceCriteriaTotallyAgree() {
         return ratingsOf(WorkplaceCriterion.class, AgreementLevel.TOTALLY_AGREE);
-    }
-
-    private static Manager manager() {
-        Credentials credentials = Credentials.builder().email("gestion.stages@claurendeau.qc.ca").role(Role.MANAGER).build();
-
-        return new Manager("John", "Doe", credentials, "450-555-0000");
     }
 }

@@ -18,7 +18,6 @@ import com.lacouf.rsbjwt.model.user.Student;
 import com.lacouf.rsbjwt.model.user.UserApp;
 import com.lacouf.rsbjwt.repository.contract.ContractRepository;
 import com.lacouf.rsbjwt.repository.internship_tracking.InternshipTrackingRepository;
-import com.lacouf.rsbjwt.repository.users.ManagerRepository;
 import com.lacouf.rsbjwt.service.dto.response.contract.ContractResponseDto;
 import com.lacouf.rsbjwt.service.dto.response.document.DocumentFileResponseDto;
 import com.lacouf.rsbjwt.service.notification.NotificationService;
@@ -38,7 +37,6 @@ public class ContractService {
 
     private final ContractPdfGenerator contractPdfGenerator;
     private final ContractRepository contractRepository;
-    private final ManagerRepository managerRepository;
 
     private final InternshipTrackingRepository internshipTrackingRepository;
     private final UserAppService userAppService;
@@ -47,10 +45,9 @@ public class ContractService {
 
     private final Clock clock;
 
-    public ContractService(ContractPdfGenerator contractPdfGenerator, ContractRepository contractRepository, ManagerRepository managerRepository, InternshipTrackingRepository internshipTrackingRepository, UserAppService userAppService, AcademicSessionService academicSessionService, NotificationService notificationService, Clock clock) {
+    public ContractService(ContractPdfGenerator contractPdfGenerator, ContractRepository contractRepository, InternshipTrackingRepository internshipTrackingRepository, UserAppService userAppService, AcademicSessionService academicSessionService, NotificationService notificationService, Clock clock) {
         this.contractPdfGenerator = contractPdfGenerator;
         this.contractRepository = contractRepository;
-        this.managerRepository = managerRepository;
         this.internshipTrackingRepository = internshipTrackingRepository;
         this.userAppService = userAppService;
         this.academicSessionService = academicSessionService;
@@ -64,7 +61,7 @@ public class ContractService {
 
         Contract contract = contractRepository.save(new Contract(application, LocalDateTime.now(clock)));
 
-        notifyManagers(NotificationType.NEW_CONTRACT, contract);
+        notificationService.notifyManagers(NotificationType.NEW_CONTRACT, contract.getId());
 
         notificationService.notifyIfAbsent(ContractParty.EMPLOYER.getContractToSignNotification(), contract.getId(), contract.getEmployer());
         notificationService.notifyIfAbsent(ContractParty.STUDENT.getContractToSignNotification(), contract.getId(), contract.getStudent());
@@ -124,15 +121,10 @@ public class ContractService {
         return LocalDateTime.now(clock);
     }
 
-    private void notifyManagers(NotificationType notificationType, Contract contract) {
-        managerRepository.findAll()
-                .forEach(manager -> notificationService.notifyIfAbsent(notificationType, contract.getId(), manager));
-    }
-
     private void notifyManagersThatContractIsReadyToSign(Contract contract) {
         notificationService.closeNotificationsOfType(NotificationType.NEW_CONTRACT, contract.getId());
 
-        notifyManagers(ContractParty.MANAGER.getContractToSignNotification(), contract);
+        notificationService.notifyManagers(ContractParty.MANAGER.getContractToSignNotification(), contract.getId());
     }
 
     private void notifyEmployerOfEvaluationToFill(InternEvaluation evaluation, InternshipTracking tracking) {
