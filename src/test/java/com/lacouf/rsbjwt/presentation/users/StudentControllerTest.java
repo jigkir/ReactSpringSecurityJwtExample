@@ -741,6 +741,16 @@ public class StudentControllerTest {
     }
 
     @Test
+    void shouldReturnBadRequestWhenAcceptingPastInterview() throws Exception {
+        // Arrange
+        doThrow(new InterviewAlreadyPassedException(30L)).when(studentService).acceptInterviewOffer(STUDENT_EMAIL, 30L);
+
+        // Act + Assert
+        mockMvc.perform(put("/api/student/interviews/30/accept").principal(authentication))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void shouldReturnConflictWhenInterviewOfferIsAlreadyAccepted() throws Exception {
         // Arrange
         doThrow(new InterviewAlreadyAcceptedException(30L)).when(studentService).acceptInterviewOffer(STUDENT_EMAIL, 30L);

@@ -392,7 +392,7 @@ public class StudentService {
     }
 
     @Transactional
-    public void acceptInterviewOffer(String email, long interviewId) throws InterviewNotFoundException, InterviewAlreadyAcceptedException, InterviewCancelledException, InterviewAlreadyRejectedException {
+    public void acceptInterviewOffer(String email, long interviewId) throws InterviewNotFoundException, InterviewAlreadyAcceptedException, InterviewCancelledException, InterviewAlreadyRejectedException, InterviewAlreadyPassedException {
         Interview interview = findStudentInterview(email, interviewId);
         verifyInterviewIsAwaitingAnswer(interview);
         if (interview.getStudentDecision() == StudentDecision.ACCEPTED) {
@@ -406,9 +406,11 @@ public class StudentService {
     }
 
     @Transactional
-    public void rejectInterviewOffer(String email, long interviewId, String rejectionMessage) throws InterviewAlreadyAcceptedException, InterviewAlreadyRejectedException, InterviewNotFoundException, InterviewInvalidMessageException, InterviewCancelledException {
+    public void rejectInterviewOffer(String email, long interviewId, String rejectionMessage) throws InterviewAlreadyAcceptedException, InterviewAlreadyRejectedException, InterviewNotFoundException, InterviewInvalidMessageException, InterviewCancelledException, InterviewAlreadyPassedException {
         Interview interview = findStudentInterview(email, interviewId);
-        verifyInterviewIsNotCanceled(interview);
+
+        verifyInterviewIsUpcoming(interview);
+
         if (rejectionMessage == null || rejectionMessage.isBlank()) {
             throw new InterviewInvalidMessageException("Interview with ID " + interviewId + " requires a message to be rejected");
         }
@@ -463,8 +465,9 @@ public class StudentService {
         notificationService.notifyIfAbsent(NotificationType.INTERNSHIP_OFFER_REFUSED, application.getId(), internship.getPostedBy());
     }
 
-    private void verifyInterviewIsAwaitingAnswer(Interview interview) throws InterviewCancelledException, InterviewAlreadyAcceptedException, InterviewAlreadyRejectedException {
-        verifyInterviewIsNotCanceled(interview);
+    private void verifyInterviewIsAwaitingAnswer(Interview interview) throws InterviewCancelledException, InterviewAlreadyAcceptedException, InterviewAlreadyRejectedException, InterviewAlreadyPassedException {
+        verifyInterviewIsUpcoming(interview);
+
         if (interview.getStudentDecision() == StudentDecision.ACCEPTED) {
             throw new InterviewAlreadyAcceptedException(interview.getId());
         }
@@ -473,9 +476,13 @@ public class StudentService {
         }
     }
 
-    private void verifyInterviewIsNotCanceled(Interview interview) throws InterviewCancelledException {
-        if (interview.getInterviewDate().isBefore(LocalDateTime.now()) || interview.getInterviewStatus() == InterviewStatus.CANCELLED) {
+    private void verifyInterviewIsUpcoming(Interview interview) throws InterviewCancelledException, InterviewAlreadyPassedException {
+        if (interview.getInterviewStatus() == InterviewStatus.CANCELLED) {
             throw new InterviewCancelledException(interview.getId());
+        }
+
+        if (interview.getInterviewDate().isBefore(LocalDateTime.now())) {
+            throw new InterviewAlreadyPassedException(interview.getId());
         }
     }
 

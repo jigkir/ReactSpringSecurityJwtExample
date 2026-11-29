@@ -1713,6 +1713,35 @@ public class StudentServiceTest {
         verify(interviewRepository, never()).save(any(Interview.class));
     }
 
+    @Test
+    void shouldThrowInterviewCancelledWhenAcceptingCancelledInterview() {
+        // Arrange
+        Interview interview = scheduledInterview();
+        interview.cancel(InterviewCancellationReason.CANCELLED_BY_EMPLOYER);
+
+        when(interviewRepository.findByIdAndInternshipApplication_Student_Credentials_Email(30L, STUDENT_EMAIL))
+                .thenReturn(Optional.of(interview));
+
+        // Act + Assert
+        assertThrows(InterviewCancelledException.class, () -> studentService.acceptInterviewOffer(STUDENT_EMAIL, 30L));
+
+        verify(interviewRepository, never()).save(any(Interview.class));
+    }
+
+    @Test
+    void shouldThrowInterviewAlreadyPassedWhenAcceptingPastInterview() {
+        // Arrange
+        Interview interview = pastInterview();
+
+        when(interviewRepository.findByIdAndInternshipApplication_Student_Credentials_Email(30L, STUDENT_EMAIL))
+                .thenReturn(Optional.of(interview));
+
+        // Act + Assert
+        assertThrows(InterviewAlreadyPassedException.class, () -> studentService.acceptInterviewOffer(STUDENT_EMAIL, 30L));
+
+        verify(interviewRepository, never()).save(any(Interview.class));
+    }
+
     // ---------- Refuse ----------
 
     @Test
@@ -1760,6 +1789,20 @@ public class StudentServiceTest {
         assert "I found another internship".equals(interview.getRejectionMessage());
 
         verify(interviewRepository).save(interview);
+    }
+
+    @Test
+    void shouldThrowInterviewAlreadyPassedWhenRefusingPastInterview() {
+        // Arrange
+        Interview interview = pastInterview();
+
+        when(interviewRepository.findByIdAndInternshipApplication_Student_Credentials_Email(30L, STUDENT_EMAIL))
+                .thenReturn(Optional.of(interview));
+
+        // Act + Assert
+        assertThrows(InterviewAlreadyPassedException.class, () -> studentService.rejectInterviewOffer(STUDENT_EMAIL, 30L, "No thanks"));
+
+        verify(interviewRepository, never()).save(any(Interview.class));
     }
 
     @ParameterizedTest
@@ -1835,10 +1878,18 @@ public class StudentServiceTest {
     }
 
     private Interview scheduledInterview(long applicationId, long interviewId) {
+        return interviewOn(applicationId, interviewId, LocalDateTime.now().plusDays(7));
+    }
+
+    private Interview pastInterview() {
+        return interviewOn(20L, 30L, LocalDateTime.now().minusDays(1));
+    }
+
+    private Interview interviewOn(long applicationId, long interviewId, LocalDateTime interviewDate) {
         InternshipApplication application = new InternshipApplication(internship, new CV(), dummyStudent);
         application.setId(applicationId);
 
-        Interview interview = new Interview(employer, application, "2124567273", "Please come to our office", LocalDateTime.now().plusDays(7), MeetingType.IN_PERSON, "123 Main St");
+        Interview interview = new Interview(employer, application, "2124567273", "Please come to our office", interviewDate, MeetingType.IN_PERSON, "123 Main St");
         interview.setId(interviewId);
 
         return interview;
