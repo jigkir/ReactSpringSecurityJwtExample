@@ -5,6 +5,7 @@ import com.lacouf.rsbjwt.model.application.InternshipApplication;
 import com.lacouf.rsbjwt.model.application.InternshipApplicationStatus;
 import com.lacouf.rsbjwt.model.application.StudentInternshipConsent;
 import com.lacouf.rsbjwt.model.document.Document;
+import com.lacouf.rsbjwt.model.internship.TranslatedContent;
 import com.lacouf.rsbjwt.model.document.student.cv.CV;
 import com.lacouf.rsbjwt.model.internship.Internship;
 import com.lacouf.rsbjwt.service.dto.response.user.StudentSummaryDto;
@@ -47,6 +48,28 @@ public record ReceivedInternshipApplicationResponseDto(
                 internshipApplication.getInternshipApplicationStatus(),
                 internshipApplication.getEmployerDecision(),
                 internshipApplication.getStudentInternshipConsent()
+        );
+    }
+
+    public static ReceivedInternshipApplicationResponseDto of(InternshipApplication internshipApplication, TranslatedContent translation) {
+        ReceivedInternshipApplicationResponseDto base = of(internshipApplication);
+        if (translation == null) return base;
+
+        return new ReceivedInternshipApplicationResponseDto(
+                base.id(),
+                base.internshipId(),
+                translation.getTitle(),
+                base.student(),
+                base.cvId(),
+                base.cvFileName(),
+                base.coverLetterId(),
+                base.coverLetterFileName(),
+                base.transcriptId(),
+                base.transcriptFileName(),
+                base.applicationDate(),
+                base.internshipApplicationStatus(),
+                base.employerDecision(),
+                base.studentInternshipConsent()
         );
     }
 

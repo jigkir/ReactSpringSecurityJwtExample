@@ -33,7 +33,7 @@ const canHireApplication = (application) =>
 
 function Applications({user}) {
     const {dark} = useOutletContext();
-    const {t} = useTranslation();
+    const {t, i18n} = useTranslation();
     const {refresh} = useNotifications();
     const [searchParams] = useSearchParams();
     const s = getPostInternshipClasses(dark);
@@ -65,6 +65,8 @@ function Applications({user}) {
         dark ? "bg-slate-700 border-slate-600 text-white placeholder-slate-400" : "bg-white border-gray-300 text-gray-900"
     }`;
 
+    const lang = i18n.resolvedLanguage ?? i18n.language;
+
     const load = useCallback(async () => {
         if (!selectedSession) return;
         const sessionId = selectedSession.id;
@@ -76,7 +78,7 @@ function Applications({user}) {
         } catch {
             setLoadFailed(true);
         }
-    }, [selectedSession]);
+    }, [selectedSession, lang]);
 
     useEffect(() => {
         if (isLoggedIn) void load();

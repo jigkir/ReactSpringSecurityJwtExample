@@ -74,8 +74,9 @@ public class EmployerController {
     }
 
     @GetMapping("/applications")
-    public ResponseEntity<List<ReceivedInternshipApplicationResponseDto>> getReceivedInternshipApplications(Authentication authentication, @RequestParam(required = false) Long sessionId) throws AcademicSessionNotFoundException {
-        return ResponseEntity.ok(employerService.getReceivedInternshipApplications(authentication.getName(), sessionId));
+    public ResponseEntity<List<ReceivedInternshipApplicationResponseDto>> getReceivedInternshipApplications(Authentication authentication, @RequestParam(required = false) Long sessionId, Locale locale) throws AcademicSessionNotFoundException {
+        String language = locale.getLanguage();
+        return ResponseEntity.ok(employerService.getReceivedInternshipApplications(authentication.getName(), sessionId, language));
     }
 
     @GetMapping("/applications/{applicationId}/cv")

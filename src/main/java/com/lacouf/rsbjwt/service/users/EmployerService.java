@@ -186,13 +186,16 @@ public class EmployerService {
     }
 
     @Transactional(readOnly = true)
-    public List<ReceivedInternshipApplicationResponseDto> getReceivedInternshipApplications(String email, Long sessionId) throws AcademicSessionNotFoundException {
+    public List<ReceivedInternshipApplicationResponseDto> getReceivedInternshipApplications(String email, Long sessionId, String lang) throws AcademicSessionNotFoundException {
         AcademicSession session = academicSessionService.findSessionOrCurrent(sessionId);
+        String targetLang = TraductionService.normalizeLang(lang);
 
         return internshipApplicationRepository.findByInternship_PostedBy_Credentials_EmailAndInternship_SessionAndInternship_DeletedFalse(email, session)
                 .stream()
                 .filter(this::isVisibleToEmployer)
-                .map(ReceivedInternshipApplicationResponseDto::of)
+                .map(application -> ReceivedInternshipApplicationResponseDto.of(
+                        application,
+                        targetLang == null ? null : application.getInternship().getTranslation(targetLang).orElse(null)))
                 .toList();
     }
 

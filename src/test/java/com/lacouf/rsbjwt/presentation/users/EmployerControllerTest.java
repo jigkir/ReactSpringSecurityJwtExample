@@ -371,7 +371,7 @@ public class EmployerControllerTest {
         StudentSummaryDto student = new StudentSummaryDto(3L, "Jane", "Doe", "student@example.com", "1234567", Discipline.COMPUTER_SCIENCE);
         ReceivedInternshipApplicationResponseDto receivedInternshipApplication = new ReceivedInternshipApplicationResponseDto(20L, 10L, "Software Developer", student, 5L, "cv.pdf", null, null, null, null, LocalDate.now(), InternshipApplicationStatus.UNREAD, EmployerDecision.PENDING, StudentInternshipConsent.PENDING);
 
-        when(employerService.getReceivedInternshipApplications(EMPLOYER_EMAIL, null)).thenReturn(List.of(receivedInternshipApplication));
+        when(employerService.getReceivedInternshipApplications(EMPLOYER_EMAIL, null, "en")).thenReturn(List.of(receivedInternshipApplication));
 
         // Act + Assert
         mockMvc.perform(get("/api/employer/applications").principal(authentication))

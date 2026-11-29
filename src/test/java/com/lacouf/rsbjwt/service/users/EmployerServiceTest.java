@@ -485,7 +485,7 @@ public class EmployerServiceTest {
         when(internshipApplicationRepository.findByInternship_PostedBy_Credentials_EmailAndInternship_SessionAndInternship_DeletedFalse(EMPLOYER_EMAIL, currentSession)).thenReturn(List.of(receivedInternshipApplication()));
 
         // Act
-        List<ReceivedInternshipApplicationResponseDto> internshipApplications = employerService.getReceivedInternshipApplications(EMPLOYER_EMAIL, null);
+        List<ReceivedInternshipApplicationResponseDto> internshipApplications = employerService.getReceivedInternshipApplications(EMPLOYER_EMAIL, null, "en");
 
         // Assert
         ReceivedInternshipApplicationResponseDto internshipApplication = internshipApplications.getFirst();
