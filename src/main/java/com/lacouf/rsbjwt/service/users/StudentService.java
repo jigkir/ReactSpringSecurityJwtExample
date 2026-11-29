@@ -171,19 +171,17 @@ public class StudentService {
 
     @Transactional
     public void setCvAsInvisible(String email, long cvId) throws DocumentNotFoundException {
-        CV cv = findStudentCv(email, cvId);
-        cv.hide();
-        cvRepository.save(cv);
+        hideDocument(email, cvId, cvRepository);
 
         closeCvNotifications(cvId);
     }
 
     public DocumentFileResponseDto getCV(String email, long cvId) throws DocumentNotFoundException, CorruptedFileException, NoSuchAlgorithmException {
-        return documentService.getFile(findStudentCv(email, cvId));
+        return documentService.getFile(findStudentDocument(email, cvId, cvRepository));
     }
 
     public String getCVStatus(String email, long cvId) throws DocumentNotFoundException {
-        CV cv = findStudentCv(email, cvId);
+        CV cv = findStudentDocument(email, cvId, cvRepository);
         return cv.getStatus().name();
     }
 
@@ -209,13 +207,11 @@ public class StudentService {
     }
 
     public DocumentFileResponseDto getCoverLetter(String email, long coverLetterId) throws CorruptedFileException, NoSuchAlgorithmException, DocumentNotFoundException {
-        return documentService.getFile(findStudentCoverLetter(email, coverLetterId));
+        return documentService.getFile(findStudentDocument(email, coverLetterId, coverLetterRepository));
     }
 
     public void hideCoverLetter(String email, long coverLetterId) throws DocumentNotFoundException {
-        CoverLetter coverLetter = findStudentCoverLetter(email, coverLetterId);
-        coverLetter.hide();
-        coverLetterRepository.save(coverLetter);
+        hideDocument(email, coverLetterId, coverLetterRepository);
     }
 
     public void uploadAcademicTranscript(DocumentUploadDto upload, String email) throws UserNotFoundException, EmptyFileException, InvalidFileSizeException, InvalidFileTypeException, CorruptedFileException, NoSuchAlgorithmException {
@@ -231,13 +227,11 @@ public class StudentService {
     }
 
     public DocumentFileResponseDto getAcademicTranscript(String email, long academicTranscriptId) throws CorruptedFileException, NoSuchAlgorithmException, DocumentNotFoundException {
-        return documentService.getFile(findStudentAcademicTranscript(email, academicTranscriptId));
+        return documentService.getFile(findStudentDocument(email, academicTranscriptId, academicTranscriptRepository));
     }
 
     public void hideAcademicTranscript(String email, long academicTranscriptId) throws DocumentNotFoundException {
-        AcademicTranscript academicTranscript = findStudentAcademicTranscript(email, academicTranscriptId);
-        academicTranscript.hide();
-        academicTranscriptRepository.save(academicTranscript);
+        hideDocument(email, academicTranscriptId, academicTranscriptRepository);
     }
 
     @Transactional
@@ -498,7 +492,7 @@ public class StudentService {
     }
 
     private CV validateCVForApplication(String email, long cvId) throws DocumentNotFoundException, CVNotApprovedException, CVNotVisibleException {
-        CV cv = findStudentCv(email, cvId);
+        CV cv = findStudentDocument(email, cvId, cvRepository);
 
         if (!cv.getStatus().equals(ReviewStatus.APPROVED)) {
             throw new CVNotApprovedException();
@@ -584,16 +578,14 @@ public class StudentService {
         return studentRepository.findByCredentialsEmail(email).orElseThrow(UserNotFoundException::new);
     }
 
-    private CV findStudentCv(String email, long cvId) throws DocumentNotFoundException {
-        return cvRepository.findByIdAndUser_Credentials_Email(cvId, email).orElseThrow(() -> new DocumentNotFoundException(cvId));
+    private <T extends Document> void hideDocument(String email, long documentId, DocumentRepository<T> documentRepository) throws DocumentNotFoundException {
+        T document = findStudentDocument(email, documentId, documentRepository);
+        document.hide();
+        documentRepository.save(document);
     }
 
-    private CoverLetter findStudentCoverLetter(String email, long coverLetterId) throws DocumentNotFoundException {
-        return coverLetterRepository.findByIdAndUser_Credentials_Email(coverLetterId, email).orElseThrow(() -> new DocumentNotFoundException(coverLetterId));
-    }
-
-    private AcademicTranscript findStudentAcademicTranscript(String email, long academicTranscriptId) throws DocumentNotFoundException {
-        return academicTranscriptRepository.findByIdAndUser_Credentials_Email(academicTranscriptId, email).orElseThrow(() -> new DocumentNotFoundException(academicTranscriptId));
+    private <T extends Document> T findStudentDocument(String email, long documentId, DocumentRepository<T> documentRepository) throws DocumentNotFoundException {
+        return documentRepository.findByIdAndUser_Credentials_Email(documentId, email).orElseThrow(() -> new DocumentNotFoundException(documentId));
     }
 
     private <T extends Document> T findOptionalVisibleDocument(String email, Long documentId, DocumentRepository<T> documentRepository) throws DocumentNotFoundException {
