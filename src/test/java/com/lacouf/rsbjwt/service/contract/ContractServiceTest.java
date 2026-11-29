@@ -1,6 +1,7 @@
 package com.lacouf.rsbjwt.service.contract;
 
 import com.lacouf.rsbjwt.exception.contract.*;
+import com.lacouf.rsbjwt.exception.internship.InternshipNotFoundException;
 import com.lacouf.rsbjwt.exception.session.AcademicSessionNotFoundException;
 import com.lacouf.rsbjwt.exception.signature.IncorrectSignaturePasswordException;
 import com.lacouf.rsbjwt.exception.user.UserNotFoundException;
@@ -23,7 +24,6 @@ import com.lacouf.rsbjwt.model.session.Season;
 import com.lacouf.rsbjwt.model.user.*;
 import com.lacouf.rsbjwt.repository.contract.ContractRepository;
 import com.lacouf.rsbjwt.repository.internship_tracking.InternshipTrackingRepository;
-import com.lacouf.rsbjwt.repository.users.ManagerRepository;
 import com.lacouf.rsbjwt.service.dto.response.contract.ContractResponseDto;
 import com.lacouf.rsbjwt.service.dto.response.document.DocumentFileResponseDto;
 import com.lacouf.rsbjwt.service.notification.NotificationService;
@@ -69,8 +69,6 @@ public class ContractServiceTest {
     @Mock
     private ContractRepository contractRepository;
     @Mock
-    private ManagerRepository managerRepository;
-    @Mock
     private InternshipTrackingRepository internshipTrackingRepository;
 
     @Mock
@@ -92,7 +90,7 @@ public class ContractServiceTest {
     @BeforeEach
     void setUp() {
         ZoneId zone = ZoneId.systemDefault();
-        contractService = new ContractService(contractPdfGenerator, contractRepository, managerRepository, internshipTrackingRepository, userAppService, academicSessionService, notificationService, Clock.fixed(NOW.atZone(zone).toInstant(), zone));
+        contractService = new ContractService(contractPdfGenerator, contractRepository, internshipTrackingRepository, userAppService, academicSessionService, notificationService, Clock.fixed(NOW.atZone(zone).toInstant(), zone));
 
         Credentials employerCredentials = Credentials.builder()
                 .email(EMPLOYER_EMAIL)
@@ -107,7 +105,7 @@ public class ContractServiceTest {
         session.setId(1L);
 
         internship = new Internship("Software Developer", "Develop applications", "Java, Spring", 16, "Montreal", WorkMode.HYBRID,
-                LocalDate.now().plusMonths(4), LocalDate.now().plusMonths(2), new BigDecimal("25.00"), false, employer, session);
+                LocalDate.now().plusMonths(4), LocalDate.now().plusMonths(2), new BigDecimal("25.00"), false, employer, session, LocalDateTime.now());
         internship.setId(10L);
 
         Credentials studentCredentials = Credentials.builder()
@@ -182,20 +180,14 @@ public class ContractServiceTest {
     @Test
     void shouldNotifyEveryManagerOfNewContractWhenCreatingContract() throws Exception {
         // Arrange
-        Manager firstManager = manager();
-        Manager secondManager = manager();
-
         saveContractWithId();
-
-        when(managerRepository.findAll()).thenReturn(List.of(firstManager, secondManager));
 
         // Act
         contractService.createContract(offeredApplication());
 
         // Assert
-        verify(notificationService).notifyIfAbsent(NotificationType.NEW_CONTRACT, 30L, firstManager);
-        verify(notificationService).notifyIfAbsent(NotificationType.NEW_CONTRACT, 30L, secondManager);
-        verify(notificationService, never()).notifyIfAbsent(NotificationType.CONTRACT_TO_SIGN_BY_MANAGER, 30L, firstManager);
+        verify(notificationService).notifyManagers(NotificationType.NEW_CONTRACT, 30L);
+        verify(notificationService, never()).notifyManagers(NotificationType.CONTRACT_TO_SIGN_BY_MANAGER, 30L);
     }
 
     // ==========================================
@@ -348,21 +340,17 @@ public class ContractServiceTest {
         // Arrange
         Contract contract = contract();
         contract.sign(ContractParty.STUDENT, student, NOW.minusDays(1));
-        Manager firstManager = manager();
-        Manager secondManager = manager();
 
         givenUserWithEmail(employer);
         when(contractRepository.findById(30L)).thenReturn(Optional.of(contract));
         when(contractRepository.save(contract)).thenReturn(contract);
-        when(managerRepository.findAll()).thenReturn(List.of(firstManager, secondManager));
 
         // Act
         contractService.devSignContract(EMPLOYER_EMAIL, 30L);
 
         // Assert
         verify(notificationService).closeNotificationsOfType(NotificationType.NEW_CONTRACT, 30L);
-        verify(notificationService).notifyIfAbsent(NotificationType.CONTRACT_TO_SIGN_BY_MANAGER, 30L, firstManager);
-        verify(notificationService).notifyIfAbsent(NotificationType.CONTRACT_TO_SIGN_BY_MANAGER, 30L, secondManager);
+        verify(notificationService).notifyManagers(NotificationType.CONTRACT_TO_SIGN_BY_MANAGER, 30L);
     }
 
     @Test
@@ -378,7 +366,7 @@ public class ContractServiceTest {
         contractService.devSignContract(STUDENT_EMAIL, 30L);
 
         // Assert
-        verifyNoInteractions(managerRepository);
+        verify(notificationService, never()).notifyManagers(NotificationType.CONTRACT_TO_SIGN_BY_MANAGER, 30L);
     }
 
     @Test
@@ -458,6 +446,17 @@ public class ContractServiceTest {
 
         // Act + Assert
         assertThrows(StudentAlreadyEmployedException.class, () -> contractService.createContract(offeredApplication()));
+
+        verify(contractRepository, never()).save(any(Contract.class));
+    }
+
+    @Test
+    void shouldThrowInternshipNotFoundExceptionWhenInternshipWasDeleted() {
+        // Arrange
+        internship.markAsDeleted();
+
+        // Act + Assert
+        assertThrows(InternshipNotFoundException.class, () -> contractService.createContract(offeredApplication()));
 
         verify(contractRepository, never()).save(any(Contract.class));
     }
@@ -624,7 +623,7 @@ public class ContractServiceTest {
         cv.setId(5L);
         cv.setFileName("cv.pdf");
 
-        InternshipApplication application = new InternshipApplication(internship, cv, student);
+        InternshipApplication application = new InternshipApplication(internship, cv, student, LocalDate.now());
         application.setId(APPLICATION_ID);
 
         return application;

@@ -14,20 +14,21 @@ import com.lacouf.rsbjwt.model.notification.TargetType;
 import com.lacouf.rsbjwt.model.session.AcademicSession;
 import com.lacouf.rsbjwt.model.session.Season;
 import com.lacouf.rsbjwt.model.user.Employer;
+import com.lacouf.rsbjwt.model.user.Manager;
 import com.lacouf.rsbjwt.model.user.Student;
 import com.lacouf.rsbjwt.repository.notification.NotificationRepository;
+import com.lacouf.rsbjwt.repository.users.ManagerRepository;
 import com.lacouf.rsbjwt.service.dto.response.notification.NotificationDto;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Captor;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
+import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.mockito.Mockito.*;
@@ -41,6 +42,11 @@ class NotificationServiceTest {
 
     @Mock
     private NotificationRepository notificationRepository;
+    @Mock
+    private ManagerRepository managerRepository;
+
+    @Spy
+    private Clock clock = Clock.systemDefaultZone();
 
     @Captor
     private ArgumentCaptor<Notification> notificationCaptor;
@@ -50,7 +56,7 @@ class NotificationServiceTest {
     @Test
     void shouldReturnUnreadNotificationsOfConnectedUser() {
         // Arrange
-        Notification notification = new Notification(NotificationType.CV_APPROVED, "Your CV has been approved.", 1L, student);
+        Notification notification = new Notification(NotificationType.CV_APPROVED, "Your CV has been approved.", 1L, student, LocalDateTime.now());
         ReflectionTestUtils.setField(notification, "id", 5L);
 
         when(notificationRepository.findByUser_Credentials_EmailAndStatusOrderByCreatedAtDesc(EMAIL, NotificationStatus.UNREAD))
@@ -104,6 +110,24 @@ class NotificationServiceTest {
         assert (TargetType.INTERVIEW).equals(saved.getTargetType());
         assert (Long.valueOf(30L)).equals(saved.getTargetId());
         assert student.equals(saved.getUser());
+    }
+
+    @Test
+    void shouldNotifyEveryManagerWhenNotifyingManagers() {
+        // Arrange
+        Manager firstManager = new Manager();
+        Manager secondManager = new Manager();
+
+        when(managerRepository.findAll()).thenReturn(List.of(firstManager, secondManager));
+
+        // Act
+        notificationService.notifyManagers(NotificationType.CV_SUBMITTED_FOR_REVIEW, 1L);
+
+        // Assert
+        verify(notificationRepository, times(2)).save(notificationCaptor.capture());
+
+        assert firstManager.equals(notificationCaptor.getAllValues().getFirst().getUser());
+        assert secondManager.equals(notificationCaptor.getAllValues().getLast().getUser());
     }
 
     @Test
@@ -236,7 +260,7 @@ class NotificationServiceTest {
     @Test
     void shouldReturnCompanyAndInternshipTitleWhenGettingUnreadInternshipOfferedNotification() {
         // Arrange
-        Notification notification = new Notification(NotificationType.INTERNSHIP_OFFERED, "message", 20L, student, "Company Name", "Software Developer");
+        Notification notification = new Notification(NotificationType.INTERNSHIP_OFFERED, "message", 20L, student, "Company Name", "Software Developer", LocalDateTime.now());
         ReflectionTestUtils.setField(notification, "id", 7L);
 
         when(notificationRepository.findByUser_Credentials_EmailAndStatusOrderByCreatedAtDesc(EMAIL, NotificationStatus.UNREAD))
@@ -255,7 +279,7 @@ class NotificationServiceTest {
     @Test
     void shouldLeaveCompanyAndInternshipTitleEmptyForOtherNotifications() {
         // Arrange
-        Notification notification = new Notification(NotificationType.CV_APPROVED, "Your CV has been approved.", 1L, student);
+        Notification notification = new Notification(NotificationType.CV_APPROVED, "Your CV has been approved.", 1L, student, LocalDateTime.now());
         ReflectionTestUtils.setField(notification, "id", 8L);
 
         when(notificationRepository.findByUser_Credentials_EmailAndStatusOrderByCreatedAtDesc(EMAIL, NotificationStatus.UNREAD))
@@ -281,10 +305,10 @@ class NotificationServiceTest {
         session.setId(1L);
 
         Internship internship = new Internship("Software Developer", "Develop applications", "Java, Spring", 16, "Montreal", WorkMode.HYBRID,
-                LocalDate.now().plusMonths(4), LocalDate.now().plusMonths(2), new BigDecimal("25.00"), false, employer, session);
+                LocalDate.now().plusMonths(4), LocalDate.now().plusMonths(2), new BigDecimal("25.00"), false, employer, session, LocalDateTime.now());
         internship.setId(10L);
 
-        InternshipApplication application = new InternshipApplication(internship, new CV(), student);
+        InternshipApplication application = new InternshipApplication(internship, new CV(), student, LocalDate.now());
         application.setId(20L);
 
         return application;

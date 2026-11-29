@@ -10,9 +10,7 @@ import com.lacouf.rsbjwt.model.session.AcademicSession;
 import com.lacouf.rsbjwt.model.session.Season;
 import com.lacouf.rsbjwt.model.user.AccountStatus;
 import com.lacouf.rsbjwt.model.user.Employer;
-import com.lacouf.rsbjwt.model.user.Manager;
 import com.lacouf.rsbjwt.model.user.Student;
-import com.lacouf.rsbjwt.repository.users.ManagerRepository;
 import com.lacouf.rsbjwt.repository.users.StudentRepository;
 import com.lacouf.rsbjwt.repository.users.UserAppRepository;
 import com.lacouf.rsbjwt.service.dto.response.user.AccountStatusResponseDto;
@@ -41,8 +39,6 @@ class AccountAccessServiceTest {
 
     @Mock
     private StudentRepository studentRepository;
-    @Mock
-    private ManagerRepository managerRepository;
     @Mock
     private UserAppRepository userAppRepository;
     @Mock
@@ -142,21 +138,16 @@ class AccountAccessServiceTest {
     @Test
     void shouldNotifyEveryManagerWhenStudentSignsInWithPendingAccess() {
         // Arrange
-        Manager firstManager = new Manager();
-        Manager secondManager = new Manager();
-
         student.grantAccess(pastSession);
 
         when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(student));
         when(academicSessionService.isAccessSession(pastSession)).thenReturn(false);
-        when(managerRepository.findAll()).thenReturn(List.of(firstManager, secondManager));
 
         // Act
         accountAccessService.notifyManagersIfAccessIsPending(STUDENT_EMAIL);
 
         // Assert
-        verify(notificationService).notifyIfAbsent(NotificationType.STUDENT_ACCESS_REQUESTED, ACCESS_REQUEST_MESSAGE, 2L, firstManager);
-        verify(notificationService).notifyIfAbsent(NotificationType.STUDENT_ACCESS_REQUESTED, ACCESS_REQUEST_MESSAGE, 2L, secondManager);
+        verify(notificationService).notifyManagers(NotificationType.STUDENT_ACCESS_REQUESTED, ACCESS_REQUEST_MESSAGE, 2L);
     }
 
     @Test
@@ -171,7 +162,7 @@ class AccountAccessServiceTest {
         accountAccessService.notifyManagersIfAccessIsPending(STUDENT_EMAIL);
 
         // Assert
-        verifyNoInteractions(managerRepository, notificationService);
+        verifyNoInteractions(notificationService);
     }
 
     @Test
@@ -186,7 +177,7 @@ class AccountAccessServiceTest {
         accountAccessService.notifyManagersIfAccessIsPending(STUDENT_EMAIL);
 
         // Assert
-        verifyNoInteractions(managerRepository, notificationService);
+        verifyNoInteractions(notificationService);
     }
 
     @Test
@@ -198,7 +189,7 @@ class AccountAccessServiceTest {
         accountAccessService.notifyManagersIfAccessIsPending("employer@example.com");
 
         // Assert
-        verifyNoInteractions(managerRepository, notificationService);
+        verifyNoInteractions(notificationService);
     }
 
     @Test

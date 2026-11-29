@@ -1,8 +1,6 @@
 package com.lacouf.rsbjwt.service.internship;
 
-import com.lacouf.rsbjwt.exception.internship.InternshipWithApplicationsNotEditableException;
-import com.lacouf.rsbjwt.exception.internship.InvalidCompensationException;
-import com.lacouf.rsbjwt.exception.internship.InvalidInternshipDateException;
+import com.lacouf.rsbjwt.exception.internship.*;
 import com.lacouf.rsbjwt.model.internship.Internship;
 import com.lacouf.rsbjwt.model.session.AcademicSession;
 import com.lacouf.rsbjwt.repository.application.InternshipApplicationRepository;
@@ -10,37 +8,38 @@ import com.lacouf.rsbjwt.service.dto.request.internship.InternshipRequestDto;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 
 @Service
 public class InternshipService {
-    private static final String START_DATE_LABEL = "start date";
-    private static final String APPLICATION_DEADLINE_LABEL = "application deadline";
-
     private final InternshipApplicationRepository internshipApplicationRepository;
 
-    public InternshipService(InternshipApplicationRepository internshipApplicationRepository) {
+    private final Clock clock;
+
+    public InternshipService(InternshipApplicationRepository internshipApplicationRepository, Clock clock) {
         this.internshipApplicationRepository = internshipApplicationRepository;
+        this.clock = clock;
     }
 
-    public void validateNewInternship(InternshipRequestDto internshipRequestDto) throws InvalidInternshipDateException, InvalidCompensationException {
-        validateDateIsInFuture(internshipRequestDto.startDate(), START_DATE_LABEL);
-        validateDateIsInFuture(internshipRequestDto.applicationDeadline(), APPLICATION_DEADLINE_LABEL);
+    public void validateNewInternship(InternshipRequestDto internshipRequestDto) throws StartDateNotInFutureException, ApplicationDeadlineNotInFutureException, InvalidCompensationException {
+        validateStartDateIsInFuture(internshipRequestDto.startDate());
+        validateApplicationDeadlineIsInFuture(internshipRequestDto.applicationDeadline());
 
         validateCompensation(internshipRequestDto.compensationAmount(), internshipRequestDto.compensationNegotiable());
     }
 
-    public void updateDetails(Internship internship, InternshipRequestDto internshipRequestDto, AcademicSession session) throws InvalidInternshipDateException, InvalidCompensationException, InternshipWithApplicationsNotEditableException {
+    public void updateDetails(Internship internship, InternshipRequestDto internshipRequestDto, AcademicSession session) throws StartDateNotInFutureException, ApplicationDeadlineNotInFutureException, InvalidCompensationException, InternshipWithApplicationsNotEditableException {
         verifyIfInternshipHasApplications(internship);
 
         LocalDate startDate = internshipRequestDto.startDate();
         LocalDate applicationDeadline = internshipRequestDto.applicationDeadline();
 
         if (!startDate.equals(internship.getStartDate())) {
-            validateDateIsInFuture(startDate, START_DATE_LABEL);
+            validateStartDateIsInFuture(startDate);
         }
         if (!applicationDeadline.equals(internship.getApplicationDeadline())) {
-            validateDateIsInFuture(applicationDeadline, APPLICATION_DEADLINE_LABEL);
+            validateApplicationDeadlineIsInFuture(applicationDeadline);
         }
 
         validateCompensation(internshipRequestDto.compensationAmount(), internshipRequestDto.compensationNegotiable());
@@ -58,6 +57,12 @@ public class InternshipService {
                 internshipRequestDto.compensationNegotiable(),
                 session
         );
+    }
+
+    public void verifyIfInternshipCanBeRejected(Internship internship) throws InternshipWithApplicationsNotRejectableException {
+        if (internshipApplicationRepository.existsByInternship(internship)) {
+            throw new InternshipWithApplicationsNotRejectableException(internship.getId());
+        }
     }
 
     public boolean isUnchanged(Internship internship, InternshipRequestDto internshipRequestDto) {
@@ -79,10 +84,20 @@ public class InternshipService {
         }
     }
 
-    private void validateDateIsInFuture(LocalDate date, String label) throws InvalidInternshipDateException {
-        if (!date.isAfter(LocalDate.now())) {
-            throw new InvalidInternshipDateException(label);
+    private void validateStartDateIsInFuture(LocalDate startDate) throws StartDateNotInFutureException {
+        if (!isInFuture(startDate)) {
+            throw new StartDateNotInFutureException();
         }
+    }
+
+    private void validateApplicationDeadlineIsInFuture(LocalDate applicationDeadline) throws ApplicationDeadlineNotInFutureException {
+        if (!isInFuture(applicationDeadline)) {
+            throw new ApplicationDeadlineNotInFutureException();
+        }
+    }
+
+    private boolean isInFuture(LocalDate date) {
+        return date.isAfter(LocalDate.now(clock));
     }
 
     private void validateCompensation(BigDecimal amount, boolean negotiable) throws InvalidCompensationException {

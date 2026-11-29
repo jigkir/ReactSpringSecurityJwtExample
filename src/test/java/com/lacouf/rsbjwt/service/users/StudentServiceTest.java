@@ -36,7 +36,6 @@ import com.lacouf.rsbjwt.repository.document.student.coverletter.CoverLetterRepo
 import com.lacouf.rsbjwt.repository.document.student.cv.CVRepository;
 import com.lacouf.rsbjwt.repository.internship.InternshipRepository;
 import com.lacouf.rsbjwt.repository.interview.InterviewRepository;
-import com.lacouf.rsbjwt.repository.users.ManagerRepository;
 import com.lacouf.rsbjwt.repository.users.StudentRepository;
 import com.lacouf.rsbjwt.service.contract.ContractService;
 import com.lacouf.rsbjwt.service.document.DocumentService;
@@ -57,9 +56,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -68,6 +64,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -91,13 +88,13 @@ public class StudentServiceTest {
 
     @Spy
     private DocumentService documentService;
+    @Spy
+    private Clock clock = Clock.systemDefaultZone();
 
     @Mock
     private StudentRepository studentRepository;
     @Mock
     private CVRepository cvRepository;
-    @Mock
-    private ManagerRepository managerRepository;
     @Mock
     private InternshipRepository internshipRepository;
     @Mock
@@ -173,7 +170,7 @@ public class StudentServiceTest {
         );
         dummyStudent.setId(1L);
 
-        internship = new Internship("Software Developer", "Develop applications", "Java, Spring", 16, "Montreal", WorkMode.HYBRID, START_DATE, APPLICATION_DEADLINE, new BigDecimal("25.00"), false, employer, currentSession);
+        internship = new Internship("Software Developer", "Develop applications", "Java, Spring", 16, "Montreal", WorkMode.HYBRID, START_DATE, APPLICATION_DEADLINE, new BigDecimal("25.00"), false, employer, currentSession, LocalDateTime.now());
         internship.setId(10L);
     }
 
@@ -265,6 +262,7 @@ public class StudentServiceTest {
         DocumentUploadDto upload = new DocumentUploadDto(validPdfBytes, "cv.pdf");
 
         when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(dummyStudent));
+        saveCvWithId();
 
         // Act
         studentService.uploadCV(upload, STUDENT_EMAIL);
@@ -293,6 +291,8 @@ public class StudentServiceTest {
         // Arrange
         DocumentUploadDto upload = new DocumentUploadDto(validPdfBytes, "cv.pdf");
 
+        saveCvWithId();
+
         // Act
         studentService.saveCV(upload, dummyStudent);
 
@@ -315,6 +315,8 @@ public class StudentServiceTest {
 
         when(academicSessionService.getTargetSession()).thenReturn(currentSession);
 
+        saveCvWithId();
+
         // Act
         studentService.saveCV(cv, dummyStudent);
 
@@ -332,18 +334,13 @@ public class StudentServiceTest {
         CV savedCv = new CV();
         savedCv.setId(10L);
 
-        Manager firstManager = new Manager();
-        Manager secondManager = new Manager();
-
         when(cvRepository.save(any(CV.class))).thenReturn(savedCv);
-        when(managerRepository.findAll()).thenReturn(List.of(firstManager, secondManager));
 
         // Act
         studentService.saveCV(upload, dummyStudent);
 
         // Assert
-        verify(notificationService).notifyIfAbsent(NotificationType.CV_SUBMITTED_FOR_REVIEW, 10L, firstManager);
-        verify(notificationService).notifyIfAbsent(NotificationType.CV_SUBMITTED_FOR_REVIEW, 10L, secondManager);
+        verify(notificationService).notifyManagers(NotificationType.CV_SUBMITTED_FOR_REVIEW, 10L);
     }
 
     @Test
@@ -384,7 +381,7 @@ public class StudentServiceTest {
         assertThrows(InvalidFileTypeException.class, () -> studentService.saveCV(upload, dummyStudent));
 
         // Assert
-        verifyNoInteractions(cvRepository, managerRepository, notificationService);
+        verifyNoInteractions(cvRepository, notificationService);
     }
 
     @Test
@@ -865,23 +862,21 @@ public class StudentServiceTest {
     }
 
     @Test
-    void shouldReturnHiddenAndFavoriteFlagsWhenGettingInternships() throws UserNotFoundException, AcademicSessionNotFoundException {
+    void shouldReturnViewedFlagWhenGettingInternships() throws UserNotFoundException, AcademicSessionNotFoundException {
         // Arrange
         internship.setStatus(ReviewStatus.APPROVED);
 
         when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(dummyStudent));
         when(academicSessionService.findSessionOrCurrent(null)).thenReturn(currentSession);
         when(internshipRepository.findByPostedBy_DisciplineAndSessionAndDeletedIsFalse(dummyStudent.getDiscipline(), currentSession)).thenReturn(List.of(internship));
-        when(studentRepository.findHiddenInternshipIds(dummyStudent)).thenReturn(Set.of(10L));
+        when(studentRepository.findViewedInternshipIds(dummyStudent)).thenReturn(Set.of(10L));
 
         // Act
         StudentInternshipResponseDto studentInternshipResponseDto = studentService.getInternships(STUDENT_EMAIL, null, null).getFirst();
 
         // Assert
         assert ("Software Developer").equals(studentInternshipResponseDto.internship().title());
-        assert studentInternshipResponseDto.hidden();
-        assert !studentInternshipResponseDto.favorite();
-        assert !studentInternshipResponseDto.viewed();
+        assert studentInternshipResponseDto.viewed();
     }
 
 
@@ -900,56 +895,6 @@ public class StudentServiceTest {
         // Assert
         assert internships.size() == 1;
         assert internships.getFirst().internship().id() == 10L;
-    }
-
-    @Test
-    void shouldHideInternshipWhenStudentHidesIt() throws Exception {
-        // Arrange
-        Student student = studentWithVisibleInternship();
-
-        // Act
-        studentService.hideInternship(STUDENT_EMAIL, 10L);
-
-        // Assert
-        verify(student).removeFromFavorites(internship);
-        verify(student).hide(internship);
-    }
-
-    @Test
-    void shouldUnhideInternshipWhenStudentUnhidesIt() throws Exception {
-        // Arrange
-        Student student = studentWithVisibleInternship();
-
-        // Act
-        studentService.unhideInternship(STUDENT_EMAIL, 10L);
-
-        // Assert
-        verify(student).unhide(internship);
-    }
-
-    @Test
-    void shouldAddInternshipToFavoritesWhenStudentMarksIt() throws Exception {
-        // Arrange
-        Student student = studentWithVisibleInternship();
-
-        // Act
-        studentService.addInternshipToFavorites(STUDENT_EMAIL, 10L);
-
-        // Assert
-        verify(student).unhide(internship);
-        verify(student).addToFavorites(internship);
-    }
-
-    @Test
-    void shouldRemoveInternshipFromFavoritesWhenStudentUnmarksIt() throws Exception {
-        // Arrange
-        Student student = studentWithVisibleInternship();
-
-        // Act
-        studentService.removeInternshipFromFavorites(STUDENT_EMAIL, 10L);
-
-        // Assert
-        verify(student).removeFromFavorites(internship);
     }
 
     @Test
@@ -1150,7 +1095,7 @@ public class StudentServiceTest {
         // Arrange
         internship.setStatus(ReviewStatus.APPROVED);
 
-        InternshipApplication application = new InternshipApplication(internship, approvedVisibleCv(5L), dummyStudent);
+        InternshipApplication application = new InternshipApplication(internship, approvedVisibleCv(5L), dummyStudent, LocalDate.now());
         application.setId(20L);
 
         when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(dummyStudent));
@@ -1180,7 +1125,7 @@ public class StudentServiceTest {
         newCv.setStatus(ReviewStatus.APPROVED);
         newCv.setVisibility(DocumentVisibility.VISIBLE);
 
-        InternshipApplication application = new InternshipApplication(internship, oldCv, dummyStudent);
+        InternshipApplication application = new InternshipApplication(internship, oldCv, dummyStudent, LocalDate.now());
 
         when(applicationRepository.findByIdAndStudent_Credentials_Email(applicationId, STUDENT_EMAIL))
                 .thenReturn(Optional.of(application));
@@ -1208,7 +1153,7 @@ public class StudentServiceTest {
         newCv.setStatus(ReviewStatus.PENDING); // Not approved
         newCv.setVisibility(DocumentVisibility.VISIBLE);
 
-        InternshipApplication application = new InternshipApplication(internship, oldCv, dummyStudent);
+        InternshipApplication application = new InternshipApplication(internship, oldCv, dummyStudent, LocalDate.now());
 
         when(applicationRepository.findByIdAndStudent_Credentials_Email(applicationId, STUDENT_EMAIL))
                 .thenReturn(Optional.of(application));
@@ -1231,7 +1176,7 @@ public class StudentServiceTest {
         long applicationId = 1L;
         long newCvId = 2L;
 
-        InternshipApplication application = new InternshipApplication(internship, new CV(), dummyStudent);
+        InternshipApplication application = new InternshipApplication(internship, new CV(), dummyStudent, LocalDate.now());
         application.markAsRead(); // Already read by employer
 
         when(applicationRepository.findByIdAndStudent_Credentials_Email(applicationId, STUDENT_EMAIL))
@@ -1353,7 +1298,7 @@ public class StudentServiceTest {
         CV hiddenCv = approvedVisibleCv(newCvId);
         hiddenCv.setVisibility(DocumentVisibility.HIDDEN);
 
-        InternshipApplication application = new InternshipApplication(internship, oldCv, dummyStudent);
+        InternshipApplication application = new InternshipApplication(internship, oldCv, dummyStudent, LocalDate.now());
 
         when(applicationRepository.findByIdAndStudent_Credentials_Email(applicationId, STUDENT_EMAIL))
                 .thenReturn(Optional.of(application));
@@ -1380,7 +1325,7 @@ public class StudentServiceTest {
 
         internship.setApplicationDeadline(LocalDate.now().minusDays(1));
 
-        InternshipApplication application = new InternshipApplication(internship, new CV(), dummyStudent);
+        InternshipApplication application = new InternshipApplication(internship, new CV(), dummyStudent, LocalDate.now());
 
         when(applicationRepository.findByIdAndStudent_Credentials_Email(applicationId, STUDENT_EMAIL))
                 .thenReturn(Optional.of(application));
@@ -1416,7 +1361,7 @@ public class StudentServiceTest {
         // Arrange
         internship.setStatus(ReviewStatus.APPROVED);
 
-        InternshipApplication application = new InternshipApplication(internship, new CV(), dummyStudent);
+        InternshipApplication application = new InternshipApplication(internship, new CV(), dummyStudent, LocalDate.now());
         application.setId(20L);
 
         LocalDateTime interviewDate = LocalDateTime.now().plusDays(7);
@@ -1691,7 +1636,7 @@ public class StudentServiceTest {
     @Test
     void shouldThrowApplicationNotOfferedExceptionWhenRefusingApplicationThatWasNeverOffered() {
         // Arrange
-        InternshipApplication application = new InternshipApplication(internship, approvedVisibleCv(5L), dummyStudent);
+        InternshipApplication application = new InternshipApplication(internship, approvedVisibleCv(5L), dummyStudent, LocalDate.now());
         application.setId(20L);
 
         when(applicationRepository.findByIdAndStudent_Credentials_Email(20L, STUDENT_EMAIL)).thenReturn(Optional.of(application));
@@ -1765,6 +1710,35 @@ public class StudentServiceTest {
         verify(interviewRepository, never()).save(any(Interview.class));
     }
 
+    @Test
+    void shouldThrowInterviewCancelledWhenAcceptingCancelledInterview() {
+        // Arrange
+        Interview interview = scheduledInterview();
+        interview.cancel(InterviewCancellationReason.CANCELLED_BY_EMPLOYER);
+
+        when(interviewRepository.findByIdAndInternshipApplication_Student_Credentials_Email(30L, STUDENT_EMAIL))
+                .thenReturn(Optional.of(interview));
+
+        // Act + Assert
+        assertThrows(InterviewCancelledException.class, () -> studentService.acceptInterviewOffer(STUDENT_EMAIL, 30L));
+
+        verify(interviewRepository, never()).save(any(Interview.class));
+    }
+
+    @Test
+    void shouldThrowInterviewAlreadyPassedWhenAcceptingPastInterview() {
+        // Arrange
+        Interview interview = pastInterview();
+
+        when(interviewRepository.findByIdAndInternshipApplication_Student_Credentials_Email(30L, STUDENT_EMAIL))
+                .thenReturn(Optional.of(interview));
+
+        // Act + Assert
+        assertThrows(InterviewAlreadyPassedException.class, () -> studentService.acceptInterviewOffer(STUDENT_EMAIL, 30L));
+
+        verify(interviewRepository, never()).save(any(Interview.class));
+    }
+
     // ---------- Refuse ----------
 
     @Test
@@ -1814,21 +1788,16 @@ public class StudentServiceTest {
         verify(interviewRepository).save(interview);
     }
 
-    @ParameterizedTest
-    @NullAndEmptySource
-    @ValueSource(strings = "   ")
-    void shouldThrowInvalidMessageAndKeepInterviewUntouchedWhenRefusalMessageIsBlank(String blankMessage) {
+    @Test
+    void shouldThrowInterviewAlreadyPassedWhenRefusingPastInterview() {
         // Arrange
-        Interview interview = scheduledInterview();
+        Interview interview = pastInterview();
 
         when(interviewRepository.findByIdAndInternshipApplication_Student_Credentials_Email(30L, STUDENT_EMAIL))
                 .thenReturn(Optional.of(interview));
 
         // Act + Assert
-        assertThrows(InterviewInvalidMessageException.class, () -> studentService.rejectInterviewOffer(STUDENT_EMAIL, 30L, blankMessage));
-
-        assert StudentDecision.PENDING.equals(interview.getStudentDecision());
-        assert Objects.equals(interview.getRejectionMessage(), "");
+        assertThrows(InterviewAlreadyPassedException.class, () -> studentService.rejectInterviewOffer(STUDENT_EMAIL, 30L, "No thanks"));
 
         verify(interviewRepository, never()).save(any(Interview.class));
     }
@@ -1842,15 +1811,6 @@ public class StudentServiceTest {
         cv.setVisibility(DocumentVisibility.VISIBLE);
         cv.setStudent(dummyStudent);
         return cv;
-    }
-
-    private Student studentWithVisibleInternship() {
-        Student student = spy(dummyStudent);
-
-        when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(student));
-        when(internshipRepository.findByIdAndDeletedFalseAndStatusAndPostedBy_Discipline(10L, ReviewStatus.APPROVED, Discipline.COMPUTER_SCIENCE)).thenReturn(Optional.of(internship));
-
-        return student;
     }
 
     private static String calculateHash(byte[] bytes) throws NoSuchAlgorithmException {
@@ -1882,7 +1842,7 @@ public class StudentServiceTest {
     }
 
     private InternshipApplication offeredApplication(long applicationId) {
-        InternshipApplication application = new InternshipApplication(internship, approvedVisibleCv(5L), dummyStudent);
+        InternshipApplication application = new InternshipApplication(internship, approvedVisibleCv(5L), dummyStudent, LocalDate.now());
 
         application.setId(applicationId);
         application.updateEmployerDecision(EmployerDecision.INTERNSHIP_OFFERED);
@@ -1896,12 +1856,28 @@ public class StudentServiceTest {
     }
 
     private Interview scheduledInterview(long applicationId, long interviewId) {
-        InternshipApplication application = new InternshipApplication(internship, new CV(), dummyStudent);
+        return interviewOn(applicationId, interviewId, LocalDateTime.now().plusDays(7));
+    }
+
+    private Interview pastInterview() {
+        return interviewOn(20L, 30L, LocalDateTime.now().minusDays(1));
+    }
+
+    private Interview interviewOn(long applicationId, long interviewId, LocalDateTime interviewDate) {
+        InternshipApplication application = new InternshipApplication(internship, new CV(), dummyStudent, LocalDate.now());
         application.setId(applicationId);
 
-        Interview interview = new Interview(employer, application, "2124567273", "Please come to our office", LocalDateTime.now().plusDays(7), MeetingType.IN_PERSON, "123 Main St");
+        Interview interview = new Interview(employer, application, "2124567273", "Please come to our office", interviewDate, MeetingType.IN_PERSON, "123 Main St");
         interview.setId(interviewId);
 
         return interview;
+    }
+
+    private void saveCvWithId() {
+        when(cvRepository.save(any(CV.class))).thenAnswer(invocation -> {
+            CV cv = invocation.getArgument(0);
+            cv.setId(10L);
+            return cv;
+        });
     }
 }

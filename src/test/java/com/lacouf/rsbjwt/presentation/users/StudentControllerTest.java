@@ -36,7 +36,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -561,7 +560,7 @@ public class StudentControllerTest {
         //Arrange
         InternshipResponseDto internship = new InternshipResponseDto(10L, "Test", "This is a Test internship to test that it works", "Java", 12, "Montreal", WorkMode.HYBRID, LocalDate.now().plusMonths(2), LocalDate.now().plusWeeks(2), new BigDecimal(12), false, ReviewStatus.APPROVED, "", 10L, "employer@test.com", Discipline.COMPUTER_SCIENCE, LocalDateTime.now());
 
-        when(studentService.getInternships(STUDENT_EMAIL, null, "en")).thenReturn(List.of(new StudentInternshipResponseDto(internship, false, true, false)));
+        when(studentService.getInternships(STUDENT_EMAIL, null, "en")).thenReturn(List.of(new StudentInternshipResponseDto(internship, true)));
 
         //Act + Assert
         mockMvc.perform(get("/api/student/internship")
@@ -569,8 +568,7 @@ public class StudentControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.size()").value(1))
                 .andExpect(jsonPath("$[0].title").value("Test"))
-                .andExpect(jsonPath("$[0].hidden").value(true))
-                .andExpect(jsonPath("$[0].favorite").value(false));
+                .andExpect(jsonPath("$[0].viewed").value(true));
     }
 
     @Test
@@ -743,6 +741,16 @@ public class StudentControllerTest {
     }
 
     @Test
+    void shouldReturnBadRequestWhenAcceptingPastInterview() throws Exception {
+        // Arrange
+        doThrow(new InterviewAlreadyPassedException(30L)).when(studentService).acceptInterviewOffer(STUDENT_EMAIL, 30L);
+
+        // Act + Assert
+        mockMvc.perform(put("/api/student/interviews/30/accept").principal(authentication))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void shouldReturnConflictWhenInterviewOfferIsAlreadyAccepted() throws Exception {
         // Arrange
         doThrow(new InterviewAlreadyAcceptedException(30L)).when(studentService).acceptInterviewOffer(STUDENT_EMAIL, 30L);
@@ -809,20 +817,6 @@ public class StudentControllerTest {
                 .andExpect(status().isConflict());
     }
 
-    @Test
-    void shouldReturnBadRequestWhenServiceRejectsRefusalMessage() throws Exception {
-        // Arrange
-        doThrow(new InterviewInvalidMessageException("A message is required"))
-                .when(studentService).rejectInterviewOffer(STUDENT_EMAIL, 30L, "No thanks");
-
-        // Act + Assert
-        mockMvc.perform(put("/api/student/interviews/30/refuse").principal(authentication)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"comment\": \"No thanks\"}"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("A message is required"));
-    }
-
     // Internship Offer Tests
 
     @Test
@@ -882,6 +876,17 @@ public class StudentControllerTest {
     void shouldReturnNotFoundWhenAcceptingNonExistentOffer() throws Exception {
         // Arrange
         doThrow(new InternshipApplicationNotFoundException(20L))
+                .when(studentService).acceptOffer(STUDENT_EMAIL, 20L);
+
+        // Act & Assert
+        mockMvc.perform(put("/api/student/applications/offers/20/accept").principal(authentication))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenAcceptingOfferOfDeletedInternship() throws Exception {
+        // Arrange
+        doThrow(new InternshipNotFoundException(10L))
                 .when(studentService).acceptOffer(STUDENT_EMAIL, 20L);
 
         // Act & Assert

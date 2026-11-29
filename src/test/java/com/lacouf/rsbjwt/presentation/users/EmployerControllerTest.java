@@ -424,6 +424,17 @@ public class EmployerControllerTest {
     }
 
     @Test
+    void shouldReturnIdsOfInternshipsWithApplications() throws Exception {
+        // Arrange
+        when(employerService.getInternshipIdsWithApplications(EMPLOYER_EMAIL)).thenReturn(Set.of(10L));
+
+        // Act + Assert
+        mockMvc.perform(get("/api/employer/internships/with-applications").principal(authentication))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0]").value(10));
+    }
+
+    @Test
     void shouldReturnIdsOfInternshipsWithContract() throws Exception {
         // Arrange
         when(employerService.getInternshipIdsWithContract(EMPLOYER_EMAIL)).thenReturn(Set.of(10L));
@@ -513,7 +524,7 @@ public class EmployerControllerTest {
     void shouldReturnUpdatedInterviewWhenInterviewIsUpdated() throws Exception {
         // Arrange
         InterviewEmployerResponseDto updated = new InterviewEmployerResponseDto(
-                new InterviewResponseDto(30L, 10L, "Software Developer", "Please come to our office", "PENDING", "2026-11-01T14:30", "IN_PERSON", "123 Main St", "SCHEDULED", "", "5122222222", null ),
+                new InterviewResponseDto(30L, 10L, "Software Developer", "Please come to our office", "PENDING", "2026-11-01T14:30", "IN_PERSON", "123 Main St", "SCHEDULED", "", "5122222222", null),
                 "Jane Doe");
 
         when(employerService.updateInterview(eq(30L), eq(EMPLOYER_EMAIL), any(InterviewRequestDto.class))).thenReturn(updated);
@@ -597,7 +608,7 @@ public class EmployerControllerTest {
     void shouldReturnCancelledInterviewWhenInterviewIsCancelled() throws Exception {
         // Arrange
         InterviewEmployerResponseDto cancelled = new InterviewEmployerResponseDto(
-                new InterviewResponseDto(30L, 10L, "Software Developer", "Please come to our office", "PENDING", "2026-11-01T14:30", "IN_PERSON", "123 Main St", "CANCELLED", "", "76767676",InterviewCancellationReason.CANCELLED_BY_EMPLOYER),
+                new InterviewResponseDto(30L, 10L, "Software Developer", "Please come to our office", "PENDING", "2026-11-01T14:30", "IN_PERSON", "123 Main St", "CANCELLED", "", "76767676", InterviewCancellationReason.CANCELLED_BY_EMPLOYER),
                 "Jane Doe");
 
         when(employerService.cancelInterview(30L, EMPLOYER_EMAIL)).thenReturn(cancelled);

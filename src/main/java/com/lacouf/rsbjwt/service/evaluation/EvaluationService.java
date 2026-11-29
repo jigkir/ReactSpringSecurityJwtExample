@@ -5,7 +5,6 @@ import com.lacouf.rsbjwt.exception.evaluation.EvaluationIncompleteException;
 import com.lacouf.rsbjwt.exception.signature.IncorrectSignaturePasswordException;
 import com.lacouf.rsbjwt.exception.user.UserNotFoundException;
 import com.lacouf.rsbjwt.model.evaluation.Evaluation;
-import com.lacouf.rsbjwt.repository.users.ManagerRepository;
 import com.lacouf.rsbjwt.service.dto.response.document.DocumentFileResponseDto;
 import com.lacouf.rsbjwt.service.notification.NotificationService;
 import com.lacouf.rsbjwt.service.users.UserAppService;
@@ -21,14 +20,11 @@ public class EvaluationService {
     private final UserAppService userAppService;
     private final NotificationService notificationService;
 
-    private final ManagerRepository managerRepository;
-
     private final Clock clock;
 
-    public EvaluationService(UserAppService userAppService, NotificationService notificationService, ManagerRepository managerRepository, Clock clock) {
+    public EvaluationService(UserAppService userAppService, NotificationService notificationService, Clock clock) {
         this.userAppService = userAppService;
         this.notificationService = notificationService;
-        this.managerRepository = managerRepository;
         this.clock = clock;
     }
 
@@ -71,7 +67,6 @@ public class EvaluationService {
     }
 
     private void notifyManagersOfSignature(Evaluation evaluation) {
-        managerRepository.findAll()
-                .forEach(manager -> notificationService.notifyIfAbsent(evaluation.getSignedNotification(), evaluation.getId(), manager));
+        notificationService.notifyManagers(evaluation.getSignedNotification(), evaluation.getId());
     }
 }

@@ -31,7 +31,9 @@ import com.lacouf.rsbjwt.service.StudentStatusCalculator.*;
 import com.lacouf.rsbjwt.repository.application.InternshipApplicationRepository;
 import com.lacouf.rsbjwt.service.StudentStatusCalculator.StudentCvCount;
 import com.lacouf.rsbjwt.service.dto.response.user.ManagerStudentSummaryDto;
+
 import static com.lacouf.rsbjwt.service.dto.response.user.ManagerStudentSummaryDto.InternshipStatus.*;
+
 import com.lacouf.rsbjwt.repository.contract.ContractRepository;
 import com.lacouf.rsbjwt.repository.document.student.cv.CVRepository;
 import com.lacouf.rsbjwt.repository.internship.InternshipRepository;
@@ -58,6 +60,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -116,7 +119,7 @@ public class ManagerServiceTest {
 
     @BeforeEach
     void setUp() {
-        managerService = new ManagerService(eventPublisher, managerRepository, cvRepository, internshipRepository, studentRepository, applicationRepository, internshipTrackingRepository, teacherRepository, interviewRepository, accountAccessService,  notificationService, userAppService, new InternshipService(applicationRepository), academicSessionService, contractRepository);
+        managerService = new ManagerService(eventPublisher, managerRepository, cvRepository, internshipRepository, studentRepository, applicationRepository, internshipTrackingRepository, teacherRepository, interviewRepository, accountAccessService, notificationService, userAppService, new InternshipService(applicationRepository, Clock.systemDefaultZone()), academicSessionService, contractRepository, Clock.systemDefaultZone());
 
         currentSession = new AcademicSession(Season.WINTER, 2027);
         currentSession.setId(1L);
@@ -142,8 +145,8 @@ public class ManagerServiceTest {
                 new BigDecimal("25.00"),
                 false,
                 employer,
-                currentSession
-        );
+                currentSession,
+                LocalDateTime.now());
 
         internship.setId(1L);
     }
@@ -531,7 +534,7 @@ public class ManagerServiceTest {
     }
 
     @Test
-    void shouldRejectInternship() throws InternshipNotFoundException, PastSessionInternshipNotEditableException {
+    void shouldRejectInternship() throws Exception {
         //Arrange
         when(internshipRepository.findByIdAndDeletedFalse(1L)).thenReturn(Optional.of(internship));
 
@@ -578,6 +581,19 @@ public class ManagerServiceTest {
 
         //Act + assert
         assertThrows(PastSessionInternshipNotEditableException.class, () -> managerService.approveInternship(1L));
+
+        verify(internshipRepository, never()).save(any(Internship.class));
+        verifyNoInteractions(notificationService);
+    }
+
+    @Test
+    void shouldThrowInternshipWithApplicationsNotRejectableWhenRejectingInternshipWithApplications() {
+        //Arrange
+        when(internshipRepository.findByIdAndDeletedFalse(1L)).thenReturn(Optional.of(internship));
+        when(applicationRepository.existsByInternship(internship)).thenReturn(true);
+
+        //Act + assert
+        assertThrows(InternshipWithApplicationsNotRejectableException.class, () -> managerService.rejectInternship(1L, "Too late."));
 
         verify(internshipRepository, never()).save(any(Internship.class));
         verifyNoInteractions(notificationService);
@@ -637,14 +653,14 @@ public class ManagerServiceTest {
     }
 
     @Test
-    void shouldThrowInvalidInternshipDateWhenManagerChangesStartDateToPast() {
+    void shouldThrowStartDateNotInFutureWhenManagerChangesStartDateToPast() {
         //Arrange
         InternshipRequestDto internshipRequestDto = internshipRequestWith(LocalDate.now().minusDays(1), new BigDecimal("25.00"));
 
         when(internshipRepository.findByIdAndDeletedFalse(1L)).thenReturn(Optional.of(internship));
 
         //Act + assert
-        assertThrows(InvalidInternshipDateException.class, () -> managerService.updateInternship(1L, internshipRequestDto));
+        assertThrows(StartDateNotInFutureException.class, () -> managerService.updateInternship(1L, internshipRequestDto));
 
         verify(internshipRepository, never()).save(any(Internship.class));
     }
@@ -713,7 +729,7 @@ public class ManagerServiceTest {
     }
 
     @Test
-    void shouldAllowRejectingPreviouslyApprovedInternship() throws InternshipNotFoundException, PastSessionInternshipNotEditableException {
+    void shouldAllowRejectingPreviouslyApprovedInternship() throws Exception {
         // Arrange
         internship.approve();
 
@@ -731,7 +747,7 @@ public class ManagerServiceTest {
     }
 
     @Test
-    void shouldAllowUpdatingRejectionComment() throws InternshipNotFoundException, PastSessionInternshipNotEditableException {
+    void shouldAllowUpdatingRejectionComment() throws Exception {
         // Arrange
         internship.reject("Old comment.");
 
@@ -910,7 +926,7 @@ public class ManagerServiceTest {
     }
 
     @Test
-    void shouldNotifyEmployerWithCommentWhenRejectingInternship() throws InternshipNotFoundException, PastSessionInternshipNotEditableException {
+    void shouldNotifyEmployerWithCommentWhenRejectingInternship() throws Exception {
         // Arrange
         when(internshipRepository.findByIdAndDeletedFalse(1L)).thenReturn(Optional.of(internship));
 
@@ -1087,9 +1103,11 @@ public class ManagerServiceTest {
 
     // ---------- Students summary ----------
 
-    private record Count(Long getStudentId, Long getTotal) implements StudentCount {}
+    private record Count(Long getStudentId, Long getTotal) implements StudentCount {
+    }
 
-    private record CvCount(Long getStudentId, ReviewStatus getStatus, Long getTotal) implements StudentCvCount {}
+    private record CvCount(Long getStudentId, ReviewStatus getStatus, Long getTotal) implements StudentCvCount {
+    }
 
     @Test
     void shouldReturnNoCvWhenStudentHasNoCv() throws Exception {
@@ -1203,7 +1221,7 @@ public class ManagerServiceTest {
     }
 
     private InternshipTracking tracking() {
-        InternshipApplication application = new InternshipApplication(internship, cv, cv.getStudent());
+        InternshipApplication application = new InternshipApplication(internship, cv, cv.getStudent(), LocalDate.now());
         application.setId(20L);
 
         InternshipTracking tracking = new InternshipTracking(new Contract(application, LocalDateTime.of(2026, 11, 10, 14, 30)));

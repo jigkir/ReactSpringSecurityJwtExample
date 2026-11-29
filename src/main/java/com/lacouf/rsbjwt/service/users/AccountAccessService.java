@@ -6,7 +6,6 @@ import com.lacouf.rsbjwt.model.notification.TargetType;
 import com.lacouf.rsbjwt.model.user.AccountStatus;
 import com.lacouf.rsbjwt.model.user.Student;
 import com.lacouf.rsbjwt.model.user.UserApp;
-import com.lacouf.rsbjwt.repository.users.ManagerRepository;
 import com.lacouf.rsbjwt.repository.users.StudentRepository;
 import com.lacouf.rsbjwt.repository.users.UserAppRepository;
 import com.lacouf.rsbjwt.service.dto.response.user.AccountStatusResponseDto;
@@ -25,15 +24,13 @@ public class AccountAccessService {
     private static final String ACCESS_REQUEST_MESSAGE = "%s %s (%s) signed in and is waiting for access approval.";
 
     private final StudentRepository studentRepository;
-    private final ManagerRepository managerRepository;
     private final UserAppRepository userAppRepository;
 
     private final NotificationService notificationService;
     private final AcademicSessionService academicSessionService;
 
-    public AccountAccessService(StudentRepository studentRepository, ManagerRepository managerRepository, UserAppRepository userAppRepository, NotificationService notificationService, AcademicSessionService academicSessionService) {
+    public AccountAccessService(StudentRepository studentRepository, UserAppRepository userAppRepository, NotificationService notificationService, AcademicSessionService academicSessionService) {
         this.studentRepository = studentRepository;
-        this.managerRepository = managerRepository;
         this.userAppRepository = userAppRepository;
         this.notificationService = notificationService;
         this.academicSessionService = academicSessionService;
@@ -104,8 +101,7 @@ public class AccountAccessService {
     private void notifyManagersOfAccessRequest(Student student) {
         String message = String.format(ACCESS_REQUEST_MESSAGE, student.getFirstName(), student.getLastName(), student.getEmail());
 
-        managerRepository.findAll().forEach(manager ->
-                notificationService.notifyIfAbsent(NotificationType.STUDENT_ACCESS_REQUESTED, message, student.getId(), manager));
+        notificationService.notifyManagers(NotificationType.STUDENT_ACCESS_REQUESTED, message, student.getId());
     }
 
     private StudentAccessResponseDto saveAndCloseAccessRequest(Student student) {

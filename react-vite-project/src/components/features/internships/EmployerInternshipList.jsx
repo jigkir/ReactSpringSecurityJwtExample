@@ -14,6 +14,7 @@ import {
     getApplicationCount,
     getEmployerInternships,
     updateInternship,
+    getInternshipIdsWithApplications,
     getInternshipIdsWithContract
 } from "../../shared/core/api/Api.jsx";
 import {usePolling} from "../../../utils/hooks/usePolling.js";
@@ -22,7 +23,7 @@ import {TARGET_TYPE, useCloseShownNotifications} from "../../shared/notification
 
 const HTTP_CONFLICT = 409;
 
-
+// <PostInternship user />  full page (route /internships)
 function PostInternship({user}) {
     const {dark} = useOutletContext();
     const {t, i18n} = useTranslation();
@@ -33,14 +34,15 @@ function PostInternship({user}) {
     const [actionError, setActionError] = useState("");
     const [loading, setLoading] = useState(true);
     const [applicationCount, setApplicationCount] = useState({})
+    const [internshipIdsWithApplications, setInternshipIdsWithApplications] = useState(new Set());
     const [internshipIdsWithContract, setInternshipIdsWithContract] = useState(new Set());
     const formRef = useRef(null);
     const {selectedSession} = useSession();
-    const canEditOffers = Boolean(selectedSession?.target);
+    const canEditOffers = Boolean(selectedSession?.target); // offers of past sessions are archives
 
-
-    const canEdit = (internship) => canEditOffers && !applicationCount[internship.id];
-
+    // An offer with applications is locked: students applied to its current content
+    const canEdit = (internship) => canEditOffers && !internshipIdsWithApplications.has(internship.id);
+    // An offer with a contract is kept: the contract refers to it
     const canDelete = (internship) => !internshipIdsWithContract.has(internship.id);
 
     const s = getPostInternshipClasses(dark);
@@ -57,7 +59,7 @@ function PostInternship({user}) {
     const isLoggedIn = Boolean(user?.isLoggedIn);
 
     const load = useCallback(async () => {
-        if (!selectedSession) return;
+        if (!selectedSession) return; // sessions still loading
         try {
             setInternships(await getEmployerInternships(selectedSession.id));
             setError("");
@@ -70,8 +72,10 @@ function PostInternship({user}) {
 
     const fetchInternshipLocks = useCallback(async () => {
         try {
-            const [countData, idsWithContract] = await Promise.all([getApplicationCount(), getInternshipIdsWithContract()]);
+            const [countData, idsWithApplications, idsWithContract] = await Promise.all([
+                getApplicationCount(), getInternshipIdsWithApplications(), getInternshipIdsWithContract()]);
             setApplicationCount(countData);
+            setInternshipIdsWithApplications(new Set(idsWithApplications));
             setInternshipIdsWithContract(new Set(idsWithContract));
         } catch {
             setError({key: "postInternship.countError"});
@@ -90,7 +94,7 @@ function PostInternship({user}) {
 
     usePolling(load, isLoggedIn);
 
-
+    // Bring the inline form into view (page scroll only) when it opens
     useEffect(() => {
         if (formOpen) formRef.current?.scrollIntoView({behavior: "smooth", block: "start"});
     }, [formOpen, editing]);
@@ -110,7 +114,7 @@ function PostInternship({user}) {
         setEditing(null);
     };
 
-
+    // Create or update depending on `editing`
     const handleSaveInternship = async (payload) => {
         try {
             if (editing) {
@@ -169,9 +173,9 @@ function PostInternship({user}) {
     );
 
     return (
-
+        // No fixed height and no inner scroll: the page scroll bar is the only one
         <div className={s.page}>
-
+            {/* Title + button */}
             <div className={s.headerSection}>
                 <div>
                     <h1 className={s.title}>{t("postInternship.pageTitle")}</h1>
@@ -184,7 +188,7 @@ function PostInternship({user}) {
                 )}
             </div>
 
-
+            {/* Inline create / edit form: between the title and the sort bar */}
             {formOpen && (
                 <div ref={formRef} className="scroll-mt-20">
                     <InternshipForm
@@ -197,7 +201,7 @@ function PostInternship({user}) {
                 </div>
             )}
 
-
+            {/* Internship list */}
             <div className={s.listSection}>
                 <h2 className={s.listHeading}>{t("postInternship.listTitle")}</h2>
 

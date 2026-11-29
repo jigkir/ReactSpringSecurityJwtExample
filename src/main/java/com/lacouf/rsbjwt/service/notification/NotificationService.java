@@ -9,17 +9,24 @@ import com.lacouf.rsbjwt.model.notification.TargetType;
 import com.lacouf.rsbjwt.model.user.Student;
 import com.lacouf.rsbjwt.model.user.UserApp;
 import com.lacouf.rsbjwt.repository.notification.NotificationRepository;
+import com.lacouf.rsbjwt.repository.users.ManagerRepository;
 import com.lacouf.rsbjwt.service.dto.response.notification.NotificationDto;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
 public class NotificationService {
     private final NotificationRepository notificationRepository;
+    private final ManagerRepository managerRepository;
+    private final Clock clock;
 
-    public NotificationService(NotificationRepository notificationRepository) {
+    public NotificationService(NotificationRepository notificationRepository, ManagerRepository managerRepository, Clock clock) {
         this.notificationRepository = notificationRepository;
+        this.managerRepository = managerRepository;
+        this.clock = clock;
     }
 
     public List<NotificationDto> getUnreadNotifications(String email) {
@@ -42,8 +49,17 @@ public class NotificationService {
                 notificationType, targetId, recipient, NotificationStatus.UNREAD);
 
         if (!alreadyNotified) {
-            notificationRepository.save(new Notification(notificationType, message, targetId, recipient));
+            notificationRepository.save(new Notification(notificationType, message, targetId, recipient, LocalDateTime.now(clock)));
         }
+    }
+
+    public void notifyManagers(NotificationType notificationType, long targetId) {
+        notifyManagers(notificationType, notificationType.getMessage(), targetId);
+    }
+
+    public void notifyManagers(NotificationType notificationType, String message, long targetId) {
+        managerRepository.findAll()
+                .forEach(manager -> notifyIfAbsent(notificationType, message, targetId, manager));
     }
 
     public void notifyInternshipOffered(InternshipApplication application) {
@@ -63,7 +79,7 @@ public class NotificationService {
         String message = String.format(type.getMessage(), companyName, internshipTitle);
 
         notificationRepository.save(
-                new Notification(type, message, application.getId(), student, companyName, internshipTitle));
+                new Notification(type, message, application.getId(), student, companyName, internshipTitle, LocalDateTime.now(clock)));
     }
 
     public void closeNotificationsOfTarget(TargetType targetType, long targetId) {

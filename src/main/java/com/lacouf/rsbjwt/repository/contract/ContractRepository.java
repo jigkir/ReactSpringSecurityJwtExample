@@ -23,10 +23,6 @@ public interface ContractRepository extends JpaRepository<Contract, Long> {
     @Query("select contract.internship.id from Contract contract where contract.internship.postedBy.credentials.email = :email")
     Set<Long> findInternshipIdsOfEmployer(@Param("email") String email);
 
-    long countByStudentAndStudentSignedAtIsNull(Student student);
-
-    long countByStudentAndStudentSignedAtIsNotNull(Student student);
-
     @Query("""
     select c.student.id as studentId, count(c) as total
     from Contract c
