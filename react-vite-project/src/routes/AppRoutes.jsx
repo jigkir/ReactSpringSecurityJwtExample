@@ -1,7 +1,4 @@
-
-
-
-import {generatePath, Navigate, Outlet, Route, useOutletContext} from "react-router-dom";
+import {Navigate, Outlet, Route, useOutletContext} from "react-router-dom";
 import {ACCOUNT_STATUS} from "../utils/status/AccountStatus.js";
 import Home from "../components/page/Home.jsx";
 import About from "../components/page/About.jsx";
@@ -24,12 +21,12 @@ import ManagerContracts from "../components/page/manager/Contracts.jsx";
 import ManagerStudentStatuses from "../components/page/manager/StudentStatuses.jsx";
 import PostInternship from "../components/page/employer/Internships.jsx";
 import Applications from "../components/page/employer/Applications.jsx";
-import ViewApplications from "../components/page/employer/ApplicationsOfInternship.jsx";
 import EmployerInterviews from "../components/page/employer/Interviews.jsx";
 import EmployerContracts from "../components/page/employer/Contracts.jsx";
 import EvaluationFile from "../components/features/evaluations/EvaluationFile.jsx";
 import WorkplaceEvaluationsManager from "../components/page/manager/Evaluations.jsx";
 import WorkplaceEvaluations from "../components/page/teacher/Evaluations.jsx";
+import {generatePath} from "react-router-dom";
 
 export const ROLE = {
     STUDENT: "STUDENT",
@@ -81,7 +78,6 @@ export const PATHS = {
 
     EMPLOYER_INTERNSHIPS: "/employer/internships",
     EMPLOYER_APPLICATIONS: "/employer/applications",
-    EMPLOYER_APPLICATION: "/employer/applications/:id",
     EMPLOYER_INTERVIEWS: "/employer/interviews",
     EMPLOYER_CONTRACTS: "/employer/contracts",
     EMPLOYER_CONTRACT: "/employer/contracts/:id",
@@ -91,13 +87,8 @@ export const PATHS = {
 };
 
 
-export const employerApplicationPath = (internshipId) =>
-    generatePath(PATHS.EMPLOYER_APPLICATION, {id: internshipId});
-
-
 export const contractFilePath = (pattern, contractId) => generatePath(pattern, {id: contractId});
 export const evaluationFilePath = (pattern, evaluationId) => generatePath(pattern, {id: evaluationId});
-
 
 
 export const ROUTES = [
@@ -201,10 +192,6 @@ export const ROUTES = [
         element: ({user}) => <Applications user={user}/>
     },
     {
-        path: PATHS.EMPLOYER_APPLICATION, roles: [ROLE.EMPLOYER],
-        element: ({user}) => <ViewApplications user={user}/>
-    },
-    {
         path: PATHS.EMPLOYER_INTERVIEWS, roles: [ROLE.EMPLOYER], nav: {EMPLOYER: "navbar.interviews"},
         home: [ROLE.EMPLOYER],
         element: ({user}) => <EmployerInterviews user={user}/>
@@ -219,9 +206,6 @@ export const ROUTES = [
 
     {path: PATHS.NOT_FOUND, element: () => <Navigate to={PATHS.ROOT} replace/>},
 ];
-
-
-
 
 
 function RequireRole({user, roles}) {
@@ -241,16 +225,10 @@ function RequireRole({user, roles}) {
 }
 
 
-
-
-
 export const getNavLinks = (role) =>
     ROUTES
         .filter((route) => route.nav?.[role])
         .map((route) => ({to: route.path, labelKey: route.nav[role]}));
-
-
-
 
 
 export function appRoutes(ctx) {

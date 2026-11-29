@@ -1,4 +1,3 @@
-
 const FOCUS_RING = "focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent";
 const FOCUS_RING_OFFSET = "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2";
 const TRANSITION = "transition-colors duration-200";
@@ -6,7 +5,6 @@ const TRANSITION_150 = "transition-colors duration-150";
 const ROUNDED = "rounded-lg";
 const BORDER = "border";
 const BRAND_BTN = "bg-indigo-600 hover:bg-indigo-700 text-white";
-
 
 
 export function getStatusBorder(status, dark = false) {
@@ -17,8 +15,6 @@ export function getStatusBorder(status, dark = false) {
 }
 
 
-
-
 export function getBrandSurface(dark) {
     return dark ? "bg-blue-950" : "bg-violet-200";
 }
@@ -26,8 +22,6 @@ export function getBrandSurface(dark) {
 export function getBrandFill(dark) {
     return dark ? "fill-blue-950" : "fill-violet-200";
 }
-
-
 
 
 export const REVEAL_FROM = {
@@ -58,8 +52,6 @@ export function getRevealClasses(from, revealed) {
 }
 
 
-
-
 const LINK_BTN_BASE = `inline-flex items-center gap-2 px-6 py-2.5 rounded-full font-semibold transition duration-200 active:scale-95 motion-reduce:active:scale-100 shadow-md hover:shadow-lg ${FOCUS_RING_OFFSET}`;
 
 export const PRIMARY_LINK_BTN = `${LINK_BTN_BASE} ${BRAND_BTN}`;
@@ -67,8 +59,6 @@ export const PRIMARY_LINK_BTN = `${LINK_BTN_BASE} ${BRAND_BTN}`;
 export function getSecondaryLinkBtn(dark) {
     return `${LINK_BTN_BASE} ${dark ? "border-2 border-slate-500 text-slate-200 hover:bg-slate-700" : "bg-white text-indigo-700 hover:bg-indigo-50"}`;
 }
-
-
 
 
 const field = {
@@ -154,8 +144,6 @@ export function getAuthClasses(dark) {
 }
 
 
-
-
 export function getNavbarClasses(dark) {
     return {
         header: dark
@@ -191,8 +179,6 @@ export function getNavbarClasses(dark) {
 }
 
 
-
-
 export function getNotificationMenuClasses(dark) {
     return {
         panel: `fixed left-4 right-4 top-14 md:absolute md:left-0 md:right-auto md:top-auto md:w-71 mt-2 z-50 rounded-xl border shadow-lg overflow-hidden ${dark ? "bg-slate-800 border-slate-700" : "bg-white border-gray-200"}`,
@@ -204,8 +190,6 @@ export function getNotificationMenuClasses(dark) {
         error: `px-4 py-3 text-sm ${dark ? "bg-red-900/30 text-red-300" : "bg-red-50 text-red-600"}`,
     };
 }
-
-
 
 
 const HOME_FOCUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
@@ -228,9 +212,6 @@ export function getHomeClasses(dark) {
         empty: `py-8 text-center ${dark ? "text-slate-400" : "text-gray-500"}`,
     };
 }
-
-
-
 
 
 const HOME_STATUS_TONES = {
@@ -285,16 +266,12 @@ export function getHomeSectionClasses(dark) {
 }
 
 
-
-
 export function getFooterClasses(dark) {
     return {
         footer: `mt-auto w-full py-3 text-center ${getBrandSurface(dark)}`,
         copyright: `text-sm font-bold ${dark ? "text-slate-200" : "text-gray-700"}`,
     };
 }
-
-
 
 
 export function getAboutClasses(dark) {
@@ -325,8 +302,6 @@ export function getAboutClasses(dark) {
 }
 
 
-
-
 export function getMainContainerClasses(dark) {
     return {
         page: `flex flex-1 flex-col items-center text-center ${dark ? "text-white" : "text-gray-900"}`,
@@ -344,8 +319,6 @@ export function getMainContainerClasses(dark) {
 }
 
 
-
-
 export function getPostInternshipClasses(dark) {
     return {
         page: `p-4 md:p-10 flex flex-col flex-1 w-full min-w-0`,
@@ -361,8 +334,6 @@ export function getPostInternshipClasses(dark) {
         loadingText: `text-center py-8 ${dark ? "text-slate-400" : "text-gray-500"}`,
     };
 }
-
-
 
 
 export function getInternshipCardClasses(dark, status = null) {
@@ -397,24 +368,31 @@ export function getInternshipCardClasses(dark, status = null) {
 }
 
 
-
-
 export function getInternshipFormClasses(dark) {
+    const input = `w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${dark ? "bg-slate-700 border-slate-600 text-white placeholder-slate-400" : "border-gray-300 text-gray-900"}`;
+
     return {
         wrapper: `max-w-5xl w-full mx-auto mb-6 rounded-xl border shadow-sm p-6 md:p-8 ${dark ? "bg-slate-800 border-slate-700" : "bg-white border-gray-200"}`,
         header: `border-b pb-4 mb-6 ${dark ? "border-slate-700" : "border-gray-200"}`,
         title: `text-2xl font-bold ${dark ? "text-white" : "text-gray-800"}`,
         errorBanner: `p-3 border rounded-lg flex items-center space-x-2 text-sm font-medium ${dark ? "bg-red-900/30 border-red-700 text-red-300" : "bg-red-50 border-red-200 text-red-600"}`,
         label: `block text-sm font-semibold mb-1 ${dark ? "text-slate-300" : "text-gray-700"}`,
-        input: `w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${dark ? "bg-slate-700 border-slate-600 text-white placeholder-slate-400" : "border-gray-300 text-gray-900"}`,
-        textarea: `w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${dark ? "bg-slate-700 border-slate-600 text-white placeholder-slate-400" : "border-gray-300 text-gray-900"}`,
+        input,
+        textarea: input,
         hint: `text-xs mt-1 ${dark ? "text-slate-400" : "text-gray-500"}`,
         grid2: "grid grid-cols-1 md:grid-cols-2 gap-4",
         footer: `flex flex-col-reverse gap-3 pt-6 border-t mt-6 sm:flex-row sm:items-center sm:justify-end ${dark ? "border-slate-700" : "border-gray-200"}`,
+        form: "space-y-4",
+        fieldError: "mt-1 text-xs text-red-500",
+        footerBtn: "w-full sm:w-auto",
+        phoneCard: "flex flex-wrap items-center justify-between gap-3",
+        phoneQuestion: `text-sm ${dark ? "text-slate-300" : "text-gray-700"}`,
+        phoneNumber: `whitespace-nowrap font-semibold ${dark ? "text-white" : "text-gray-900"}`,
+        phoneChoices: "flex flex-wrap gap-2",
+        phoneYesSelected: "ring-2 ring-green-400",
+        phoneNoSelected: "ring-2 ring-red-400",
     };
 }
-
-
 
 
 export const CV_BUTTON_BASE =
@@ -452,7 +430,6 @@ export const CV_BUTTON_TONES = {
 };
 
 
-
 export function getCvDocumentsClasses(dark) {
     return {
         card: `w-full rounded-xl border shadow-sm ${dark ? "bg-slate-800 border-slate-700" : "bg-white border-gray-200"}`,
@@ -482,8 +459,6 @@ export function getCvDocumentsClasses(dark) {
 }
 
 
-
-
 export function getCvPreviewClasses(dark) {
     return {
         dialog: `w-full max-w-5xl rounded-xl border shadow-xl ${dark ? "bg-slate-800 border-slate-700" : "bg-white border-gray-200"}`,
@@ -492,8 +467,6 @@ export function getCvPreviewClasses(dark) {
         muted: `px-6 py-8 text-center text-sm ${dark ? "text-slate-400" : "text-gray-500"}`,
     };
 }
-
-
 
 
 export function getCvUploadClasses(dark, isDragging) {
@@ -522,8 +495,6 @@ export function getCvUploadClasses(dark, isDragging) {
 }
 
 
-
-
 export function getApplicationCardClasses(dark, status = null) {
     const statusBorder = getStatusBorder(status, dark);
     const cardBorder = statusBorder
@@ -546,8 +517,6 @@ export function getApplicationCardClasses(dark, status = null) {
 }
 
 
-
-
 export function getDevClasses(dark) {
     return {
         toggle: (on) => `fixed bottom-4 left-4 z-40 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium shadow-md ${TRANSITION_150} ${FOCUS_RING_OFFSET} ${
@@ -561,3 +530,4 @@ export function getDevClasses(dark) {
         skel: dark ? "bg-slate-700" : "bg-gray-200",
     };
 }
+

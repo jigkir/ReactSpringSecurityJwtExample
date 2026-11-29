@@ -5,9 +5,9 @@ import {
     getApplicationCv,
     getApplications,
     getEmployerInterviewsByApplicationId,
-    getEmployerInternships
+    getEmployerInternships,
+    offerInternshipsToStudents
 } from "../../../shared/core/api/Api.jsx";
-import {employerApplicationPath} from "../../../../routes/AppRoutes.jsx";
 
 vi.mock('../../../shared/core/api/Api.jsx', () => ({
     getApplications: vi.fn(),
@@ -17,6 +17,7 @@ vi.mock('../../../shared/core/api/Api.jsx', () => ({
     getEmployerInterviewsByApplicationId: vi.fn(),
     createInterview: vi.fn(),
     updateInterview: vi.fn(),
+    offerInternshipsToStudents: vi.fn(),
 }));
 
 vi.mock('../../../../utils/hooks/usePolling.js', () => ({
@@ -84,7 +85,9 @@ const renderLoaded = async (applications = [alice, bob, carol], internships = IN
 
 beforeEach(() => {
     vi.clearAllMocks();
+    window.history.pushState({}, '', '/');
     getEmployerInterviewsByApplicationId.mockResolvedValue([]);
+    offerInternshipsToStudents.mockResolvedValue(undefined);
     URL.revokeObjectURL = vi.fn();
 });
 
@@ -183,14 +186,13 @@ describe('Applications page groups applications by internship', () => {
             .toBeInTheDocument();
     });
 
-    it('shouldLinkEachSectionToItsInternshipApplicationsPage', async () => {
+    it('shouldNotLinkToAPerInternshipPageAnymore', async () => {
 
         await renderLoaded();
-        const dataSection = await screen.findByRole('region', {name: 'Data Intern'});
+        await screen.findByRole('region', {name: 'Data Intern'});
 
 
-        expect(within(dataSection).getByRole('link', {name: 'applicationsPage.openInternship'}))
-            .toHaveAttribute('href', employerApplicationPath(20));
+        expect(screen.queryByRole('link', {name: 'applicationsPage.openInternship'})).not.toBeInTheDocument();
     });
 });
 
@@ -217,6 +219,18 @@ describe('Applications page filters', () => {
         expect(screen.getByText('Bob Jones')).toBeInTheDocument();
         expect(screen.queryByText('Alice Smith')).not.toBeInTheDocument();
         expect(screen.queryByRole('heading', {level: 2, name: 'Software Engineering Intern'})).not.toBeInTheDocument();
+    });
+
+    it('shouldPreselectTheInternshipGivenInTheUrl', async () => {
+
+        window.history.pushState({}, '', '/?internship=20');
+
+
+        await renderLoaded();
+
+
+        expect(await screen.findByText('Bob Jones')).toBeInTheDocument();
+        expect(screen.queryByText('Alice Smith')).not.toBeInTheDocument();
     });
 
     it('shouldShowAllInternshipsAgainWhenAllIsSelected', async () => {
@@ -284,6 +298,86 @@ describe('Applications page filters', () => {
 
         expect(screen.getByText('Alice Smith')).toBeInTheDocument();
         expect(screen.getByText('Bob Jones')).toBeInTheDocument();
+    });
+});
+
+describe('Applications page hiring by section', () => {
+    it('shouldShowOneHireButtonPerSection', async () => {
+
+        await renderLoaded();
+        await screen.findByRole('region', {name: 'Data Intern'});
+
+
+        expect(screen.getAllByRole('button', {name: 'viewApplication.hire'})).toHaveLength(2);
+    });
+
+    it('shouldDisableHireButtonWhenNobodyInTheSectionCanBeHired', async () => {
+
+        await renderLoaded([{...bob, employerDecision: 'INTERNSHIP_OFFERED'}], INTERNSHIPS);
+        const dataSection = await screen.findByRole('region', {name: 'Data Intern'});
+
+
+        expect(within(dataSection).getByRole('button', {name: 'viewApplication.hire'})).toBeDisabled();
+    });
+
+    it('shouldOnlyEnterSelectionModeInTheChosenSection', async () => {
+
+        await renderLoaded();
+        const softwareSection = await screen.findByRole('region', {name: 'Software Engineering Intern'});
+        const dataSection = screen.getByRole('region', {name: 'Data Intern'});
+
+
+        fireEvent.click(within(softwareSection).getByRole('button', {name: 'viewApplication.hire'}));
+
+
+        expect(within(softwareSection).getAllByRole('checkbox')).toHaveLength(3);
+        expect(within(dataSection).queryByRole('checkbox')).not.toBeInTheDocument();
+        expect(within(softwareSection).getByRole('button', {name: 'viewApplication.confirmHire'})).toBeDisabled();
+    });
+
+    it('shouldOfferSelectedApplicationsOfTheSectionWhenConfirmed', async () => {
+
+        await renderLoaded();
+        const softwareSection = await screen.findByRole('region', {name: 'Software Engineering Intern'});
+        fireEvent.click(within(softwareSection).getByRole('button', {name: 'viewApplication.hire'}));
+        fireEvent.click(within(softwareSection).getByLabelText('viewApplication.selectAll'));
+
+
+        fireEvent.click(within(softwareSection).getByRole('button', {name: 'viewApplication.confirmHire'}));
+
+
+        await waitFor(() => expect(offerInternshipsToStudents).toHaveBeenCalledTimes(1));
+        expect(offerInternshipsToStudents.mock.calls[0][0].slice().sort()).toEqual([1, 3]);
+        expect(await within(softwareSection).findByRole('status')).toHaveTextContent('viewApplication.hireSuccess');
+    });
+
+    it('shouldLeaveSelectionModeWhenCancelled', async () => {
+
+        await renderLoaded();
+        const dataSection = await screen.findByRole('region', {name: 'Data Intern'});
+        fireEvent.click(within(dataSection).getByRole('button', {name: 'viewApplication.hire'}));
+
+
+        fireEvent.click(within(dataSection).getByRole('button', {name: 'viewApplication.cancelHire'}));
+
+
+        expect(within(dataSection).queryByRole('checkbox')).not.toBeInTheDocument();
+        expect(offerInternshipsToStudents).not.toHaveBeenCalled();
+    });
+
+    it('shouldShowAnErrorInTheSectionWhenHiringFails', async () => {
+
+        offerInternshipsToStudents.mockRejectedValue({i18n: {key: 'error.server'}});
+        await renderLoaded();
+        const dataSection = await screen.findByRole('region', {name: 'Data Intern'});
+        fireEvent.click(within(dataSection).getByRole('button', {name: 'viewApplication.hire'}));
+        fireEvent.click(within(dataSection).getByLabelText('viewApplication.selectAll'));
+
+
+        fireEvent.click(within(dataSection).getByRole('button', {name: 'viewApplication.confirmHire'}));
+
+
+        expect(await within(dataSection).findByRole('alert')).toBeInTheDocument();
     });
 });
 

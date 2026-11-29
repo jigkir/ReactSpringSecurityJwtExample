@@ -5,7 +5,7 @@ import Button from "../../../styles/ui/Button.jsx";
 import Icon from "../../../styles/ui/Icon.jsx";
 import Badge from "../../../styles/ui/Badge.jsx";
 import {formatDate} from "../../../utils/documents/Documents.js";
-import {employerApplicationPath} from "../../../routes/AppRoutes.jsx";
+import {PATHS} from "../../../routes/AppRoutes.jsx";
 
 const STATUS_KEY_MAP = {
     PENDING: "internshipCard.status.pendingValidation",
@@ -228,8 +228,7 @@ function InternshipCard({
                         {internship.status === "APPROVED" && Number(totalApplications) > 0 && (
                             <Button
                                 as={NavLink}
-                                to={employerApplicationPath(internship.id)}
-                                state={{internshipData: internship}}
+                                to={`${PATHS.EMPLOYER_APPLICATIONS}?internship=${internship.id}`}
                                 tone="primary"
                                 dark={dark}
                                 className="w-fit"

@@ -420,8 +420,7 @@
     "unknownInternship": "Offre de stage inconnue",
     "fromInternship": "Candidatures pour l'offre",
     "applicationCount_one": "{{count}} candidature",
-    "applicationCount_other": "{{count}} candidatures",
-    "openInternship": "Voir tous les candidats de cette offre"
+    "applicationCount_other": "{{count}} candidatures"
   },
   "applicationCard": {
     "coverLetter": "Aperçu de la lettre de motivation",
@@ -739,6 +738,11 @@
     "errorTooShort": "Ajoutez un message et les détails de la rencontre (lien, numéro de téléphone ou adresse).",
     "errorTooLong": "Le message peut contenir jusqu'à 500 caractères et les détails jusqu'à 255.",
     "errorInvalidPhoneNumber": "Numéro de téléphone invalide",
+    "usePhoneQuestionStart": "Voulez-vous utiliser le",
+    "usePhoneQuestionEnd": "pour l'entrevue?",
+    "usePhoneYes": "Oui, utiliser ce numéro",
+    "usePhoneNo": "Non, utiliser un autre numéro",
+    "errorPhoneChoice": "Indiquez si vous voulez utiliser ce numéro de téléphone.",
     "loading": "Chargement de l'entrevue...",
     "loadError": "Impossible de charger l'entrevue. Veuillez réessayer.",
     "meetingTypes": {

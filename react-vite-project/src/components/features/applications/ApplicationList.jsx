@@ -1,15 +1,19 @@
-
-
-
 import {useCallback, useEffect, useMemo, useState} from "react";
-import {NavLink, useOutletContext} from "react-router-dom";
+import {useOutletContext, useSearchParams} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import ApplicationCard from "./ApplicationCard.jsx";
 import Icon from "../../../styles/ui/Icon.jsx";
+import Button from "../../../styles/ui/Button.jsx";
 import {getPostInternshipClasses} from "../../../styles/theme/AppStyles.jsx";
-import {getApplicationCv, getApplications, getEmployerInternships} from "../../shared/core/api/Api.jsx";
+import {
+    getApplicationCv,
+    getApplications,
+    getEmployerInternships,
+    offerInternshipsToStudents
+} from "../../shared/core/api/Api.jsx";
 import {base64ToBlobUrl} from "../../../utils/documents/Documents.js";
 import {matchesSearch, StatusColorSelect, toNum, useColorFilter} from "../../../utils/sorting/Sort.jsx";
+import {translateWarning} from "../../../utils/forms/CommonFields.jsx";
 import {ALL, colorOf, matchesColor} from "../../../utils/status/StatusColor.js";
 import {
     TARGET_TYPE,
@@ -19,16 +23,19 @@ import {
 import {usePolling} from "../../../utils/hooks/usePolling.js";
 import {useSession} from "../../../utils/session/useSession.js";
 import {useNewApplications} from "../../../utils/hooks/useNewApplications.js";
-import {employerApplicationPath} from "../../../routes/AppRoutes.jsx";
 
 
 const compareApplications = (isNew) => (a, b) =>
     Number(isNew(b)) - Number(isNew(a)) || (toNum(b.id) ?? 0) - (toNum(a.id) ?? 0);
 
+const canHireApplication = (application) =>
+    application.employerDecision !== "INTERNSHIP_OFFERED" && application.employerDecision !== "REJECTED";
+
 function Applications({user}) {
     const {dark} = useOutletContext();
     const {t} = useTranslation();
     const {refresh} = useNotifications();
+    const [searchParams] = useSearchParams();
     const s = getPostInternshipClasses(dark);
     const isLoggedIn = Boolean(user?.isLoggedIn);
 
@@ -40,8 +47,14 @@ function Applications({user}) {
     const [loadFailed, setLoadFailed] = useState(false);
     const [search, setSearch] = useState("");
     const [status, setStatus] = useColorFilter("status");
-    const [internshipFilter, setInternshipFilter] = useState(ALL);
+    const [internshipFilter, setInternshipFilter] = useState(() => searchParams.get("internship") ?? ALL);
     const [openPreviewIds, setOpenPreviewIds] = useState([]);
+
+    const [hireGroupId, setHireGroupId] = useState(null);
+    const [selectedIds, setSelectedIds] = useState([]);
+    const [hiring, setHiring] = useState(false);
+    const [hireSuccess, setHireSuccess] = useState(null);
+    const [hireError, setHireError] = useState(null);
 
     const shownApplicationIds = useMemo(
         () => (applications ? applications.map((application) => application.id) : null),
@@ -69,7 +82,16 @@ function Applications({user}) {
         if (isLoggedIn) void load();
     }, [isLoggedIn, load]);
 
-    usePolling(load, isLoggedIn);
+    usePolling(load, isLoggedIn && !hiring);
+
+    useEffect(() => {
+        if (!applications) return;
+        setSelectedIds((prev) => {
+            const next = prev.filter((id) =>
+                applications.some((application) => application.id === id && canHireApplication(application)));
+            return next.length === prev.length ? prev : next;
+        });
+    }, [applications]);
 
 
     const titleById = useMemo(
@@ -128,7 +150,6 @@ function Applications({user}) {
         setOpenPreviewIds((prev) => prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]);
 
 
-
     const getUrl = useCallback(async (appId) => {
         const cv = await getApplicationCv(appId);
         if (!cv?.content) throw new Error("missing content");
@@ -145,8 +166,111 @@ function Applications({user}) {
         void refresh();
     }, [clearNew, refresh]);
 
+    const eligibleIdsOf = (group) => group.apps.filter(canHireApplication).map((application) => application.id);
+
+    const startHiring = (group) => {
+        if (hiring || eligibleIdsOf(group).length === 0) return;
+        setHireGroupId(group.id);
+        setSelectedIds([]);
+        setHireSuccess(null);
+        setHireError(null);
+    };
+
+    const cancelHiring = () => {
+        if (hiring) return;
+        setHireGroupId(null);
+        setSelectedIds([]);
+        setHireError(null);
+    };
+
+    const toggleSelection = (applicationId) => {
+        if (hireGroupId === null || hiring) return;
+        setSelectedIds((prev) => prev.includes(applicationId)
+            ? prev.filter((id) => id !== applicationId)
+            : [...prev, applicationId]);
+        setHireSuccess(null);
+        setHireError(null);
+    };
+
+    const toggleSelectAll = (group) => {
+        if (hireGroupId !== group.id || hiring) return;
+        const eligibleIds = eligibleIdsOf(group);
+        const allSelected = eligibleIds.length > 0 && eligibleIds.every((id) => selectedIds.includes(id));
+        setSelectedIds(allSelected ? [] : eligibleIds);
+        setHireSuccess(null);
+        setHireError(null);
+    };
+
+    const handleHire = async (group) => {
+        if (hireGroupId !== group.id || hiring) return;
+
+        const eligibleIds = eligibleIdsOf(group);
+        const ids = selectedIds.filter((id) => eligibleIds.includes(id));
+        if (ids.length === 0) return;
+
+        setHiring(true);
+        setHireSuccess(null);
+        setHireError(null);
+
+        try {
+            await offerInternshipsToStudents(ids);
+
+            setApplications((prev) => (prev ?? []).map((application) => ids.includes(application.id)
+                ? {...application, employerDecision: "INTERNSHIP_OFFERED"}
+                : application));
+
+            setSelectedIds([]);
+            setHireGroupId(null);
+            setHireSuccess({groupId: group.id, count: ids.length});
+        } catch (err) {
+            setHireError({groupId: group.id, error: err.i18n ?? {key: "error.server"}});
+        } finally {
+            setHiring(false);
+        }
+
+        void load();
+    };
+
+
     const headerText = dark ? "text-white" : "text-gray-900";
     const mutedText = dark ? "text-slate-400" : "text-gray-500";
+
+    const renderHireToolbar = (group) => {
+        const eligibleIds = eligibleIdsOf(group);
+        const allSelected = eligibleIds.length > 0 && eligibleIds.every((id) => selectedIds.includes(id));
+
+        return (
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                    <label
+                        className={`flex items-center gap-2 cursor-pointer ${dark ? "text-slate-300" : "text-gray-700"}`}>
+                        <input
+                            type="checkbox"
+                            checked={allSelected}
+                            onChange={() => toggleSelectAll(group)}
+                            disabled={hiring || eligibleIds.length === 0}
+                            className="h-5 w-5 accent-blue-600 disabled:cursor-not-allowed"
+                        />
+                        {t("viewApplication.selectAll")}
+                    </label>
+                    <span className={`text-sm ${mutedText}`}>
+                        {t("viewApplication.selectedCount", {count: selectedIds.length})}
+                    </span>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                    <Button tone="danger" dark={dark} disabled={hiring} onClick={cancelHiring}
+                            className="w-full sm:w-auto">
+                        {t("viewApplication.cancelHire")}
+                    </Button>
+                    <Button tone="primary" dark={dark} disabled={selectedIds.length === 0 || hiring}
+                            onClick={() => handleHire(group)} className="w-full sm:w-auto">
+                        {hiring ? t("viewApplication.hiring") : t("viewApplication.confirmHire")}
+                    </Button>
+                </div>
+            </div>
+        );
+    };
 
     let body;
     if (loadFailed) {
@@ -158,46 +282,74 @@ function Applications({user}) {
     } else if (visibleGroups.length === 0) {
         body = <p className={s.emptyText}>{t("applicationsPage.noMatch")}</p>;
     } else {
-        body = visibleGroups.map((group) => (
-            <section key={group.id} className="space-y-3" aria-label={group.title}>
+        body = visibleGroups.map((group) => {
+            const inHireMode = hireGroupId === group.id;
+            const canStartHiring = !hiring && eligibleIdsOf(group).length > 0;
 
-                <div className="flex flex-wrap items-center gap-3">
-                    <div className="min-w-48 flex-1">
-                        <p className={`text-xs font-bold uppercase tracking-wide ${mutedText}`}>
-                            {t("applicationsPage.fromInternship")}
-                        </p>
-                        <h2 className={`text-xl font-bold wrap-break-word ${headerText}`}>{group.title}</h2>
+            return (
+                <section key={group.id} className="space-y-3" aria-label={group.title}>
+
+                    <div className="flex flex-wrap items-center gap-3">
+                        <div className="min-w-48 flex-1">
+                            <p className={`text-xs font-bold uppercase tracking-wide ${mutedText}`}>
+                                {t("applicationsPage.fromInternship")}
+                            </p>
+                            <h2 className={`text-xl font-bold wrap-break-word ${headerText}`}>{group.title}</h2>
+                        </div>
+                        <span
+                            className={`inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full text-sm font-semibold border ${
+                                dark ? "bg-sky-500/10 text-sky-200 border-sky-500/30" : "bg-sky-50 text-sky-800 border-sky-300"}`}>
+                            <Icon name="send" size={18}/>
+                            <span>{t("internshipCard.applicationCount")}</span>
+                            <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
+                                dark ? "bg-sky-400 text-slate-900" : "bg-sky-600 text-white"}`}>
+                                {group.total}
+                            </span>
+                        </span>
+                        {!inHireMode && (
+                            <Button tone="primary" dark={dark} disabled={!canStartHiring}
+                                    onClick={() => startHiring(group)}>
+                                {t("viewApplication.hire")}
+                            </Button>
+                        )}
                     </div>
-                    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium ${
-                        dark ? "bg-slate-700 text-slate-200" : "bg-gray-100 text-gray-700"}`}>
-                        <Icon name="send" size={16}/>
-                        {t("applicationsPage.applicationCount", {count: group.total})}
-                    </span>
-                    <NavLink
-                        to={employerApplicationPath(group.id)}
-                        className="px-3 py-1.5 text-sm rounded-lg font-medium flex items-center gap-1 transition-colors bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
-                    >
-                        {t("applicationsPage.openInternship")}
-                    </NavLink>
-                </div>
 
-                {group.apps.map((application) => (
-                    <ApplicationCard
-                        key={application.id}
-                        application={application}
-                        isNew={isNewApp(application)}
-                        dark={dark}
-                        filterColor={status}
-                        isPreviewOpen={openPreviewIds.includes(application.id)}
-                        onTogglePreview={() => togglePreview(application.id)}
-                        getUrl={getUrl}
-                        onInterviewSent={handleApplicationSeen}
-                        onDocumentOpened={handleApplicationSeen}
-                        showCvFileName={false}
-                    />
-                ))}
-            </section>
-        ));
+                    {inHireMode && renderHireToolbar(group)}
+
+                    {hireSuccess?.groupId === group.id && (
+                        <p role="status" className={`font-bold ${dark ? "text-green-400" : "text-green-700"}`}>
+                            {t("viewApplication.hireSuccess", {count: hireSuccess.count})}
+                        </p>
+                    )}
+
+                    {hireError?.groupId === group.id && (
+                        <p role="alert" className="text-red-500">
+                            {translateWarning(t, hireError.error)}
+                        </p>
+                    )}
+
+                    {group.apps.map((application) => (
+                        <ApplicationCard
+                            key={application.id}
+                            application={application}
+                            isNew={isNewApp(application)}
+                            dark={dark}
+                            filterColor={status}
+                            isPreviewOpen={openPreviewIds.includes(application.id)}
+                            onTogglePreview={() => togglePreview(application.id)}
+                            getUrl={getUrl}
+                            onInterviewSent={handleApplicationSeen}
+                            onDocumentOpened={handleApplicationSeen}
+                            showCvFileName={false}
+                            selectionMode={inHireMode}
+                            selected={selectedIds.includes(application.id)}
+                            onSelect={inHireMode ? toggleSelection : undefined}
+                            hiring={hiring}
+                        />
+                    ))}
+                </section>
+            );
+        });
     }
 
     return (

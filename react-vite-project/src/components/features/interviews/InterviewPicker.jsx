@@ -1,10 +1,15 @@
 import {getInternshipFormClasses} from "../../../styles/theme/AppStyles.jsx";
 import Button from "../../../styles/ui/Button.jsx";
+import Icon from "../../../styles/ui/Icon.jsx";
 import {useTranslation} from "react-i18next";
-import {Field, PhoneNumberField, translateWarning} from "../../../utils/forms/CommonFields.jsx";
+import {useOutletContext} from "react-router-dom";
+import {Field, PHONE_REGEX, PhoneNumberField, translateWarning} from "../../../utils/forms/CommonFields.jsx";
 import {useState} from "react";
 import AutoResizeTextarea from "../../../styles/ui/AutoResizeTextarea.jsx";
-import Icon from "../../../styles/ui/Icon.jsx";
+
+const digitsOnly = (value) => String(value ?? "").replace(/\D/g, "");
+
+const formatPhone = (digits) => `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
 
 const INITIAL_FORM = {
     interviewDate: "",
@@ -17,7 +22,7 @@ const INITIAL_FORM = {
 const toForm = (i) => i ? {
     interviewDate: i.interviewDate ?? "",
     message: i.message ?? "",
-    phoneNumber: i.phoneNumber ?? "",
+    phoneNumber: digitsOnly(i.interviewPhoneNumber),
     meetingType: i.meetingType ?? "",
     meetingDetails: i.meetingDetails ?? "",
 } : INITIAL_FORM;
@@ -36,7 +41,7 @@ const getNow = () => {
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
-function buildPayload(formData, interview) {
+function buildPayload(formData, interview, needsPhoneChoice) {
     const now = getNow();
     const isPastDate = (value, original) => value < now && value !== original;
 
@@ -52,8 +57,11 @@ function buildPayload(formData, interview) {
     }
 
     const isPhone = formData.meetingType === "PHONE";
-    if (isPhone && !/^[1-9]\d{9}$/.test(formData.phoneNumber)) {
-        return {error: {key: "interview.errorPhoneNumber"}};
+    if (isPhone && needsPhoneChoice) {
+        return {error: {key: "interview.errorPhoneChoice"}};
+    }
+    if (isPhone && !PHONE_REGEX.test(formData.phoneNumber)) {
+        return {error: {key: "interview.errorInvalidPhoneNumber"}};
     }
 
     if (message.length < MESSAGE_MIN || meetingDetails.length < 1) {
@@ -63,7 +71,6 @@ function buildPayload(formData, interview) {
     if (message.length > MESSAGE_MAX || meetingDetails.length > DETAILS_MAX) {
         return {error: {key: "interview.errorTooLong"}};
     }
-
 
 
     return {
@@ -81,16 +88,37 @@ function buildPayload(formData, interview) {
 function InterviewPicker({dark, onClose, onSendOffer, interview}) {
     const s = getInternshipFormClasses(dark);
     const {t} = useTranslation();
+    const {user} = useOutletContext();
     const [error, setError] = useState(null);
     const minDate = getNow();
     const [formData, setFormData] = useState(() => toForm(interview));
     const isEdit = Boolean(interview);
 
+    // Phone number saved on the employer's account (from sign up), only offered if it is valid
+    const profilePhone = digitsOnly(user?.phoneNumber);
+    const hasProfilePhone = PHONE_REGEX.test(profilePhone);
+
+    // null = not answered yet, true = use the account number, false = enter another number
+    const [useProfilePhone, setUseProfilePhone] = useState(() => {
+        if (!interview?.interviewPhoneNumber) return null;
+        return digitsOnly(interview.interviewPhoneNumber) === profilePhone;
+    });
+
+    const isPhone = formData.meetingType === "PHONE";
+    const needsPhoneChoice = isPhone && hasProfilePhone && useProfilePhone === null;
+    const showPhoneField = isPhone && (!hasProfilePhone || useProfilePhone === false);
+
+    const chooseProfilePhone = (yes) => {
+        setUseProfilePhone(yes);
+        setError(null);
+        setFormData((prev) => ({...prev, phoneNumber: yes ? profilePhone : ""}));
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError(null);
 
-        const {error: validationError, payload} = buildPayload(formData, interview);
+        const {error: validationError, payload} = buildPayload(formData, interview, needsPhoneChoice);
         if (validationError) return setError(validationError);
 
         const result = await onSendOffer(payload);
@@ -104,16 +132,18 @@ function InterviewPicker({dark, onClose, onSendOffer, interview}) {
 
     const handleChange = (e) => {
         const {name, value} = e.target;
-        setFormData((prev) => ({...prev, [name]: value}));
+        setFormData((prev) => ({
+            ...prev,
+            [name]: value,
+            ...(name === "meetingType" ? {phoneNumber: ""} : {}),
+        }));
+        if (name === "meetingType") {
+            setUseProfilePhone(null);
+            setError(null);
+        }
     };
 
-    const handlePhoneChange = (e) => {
-        const digits = e.target.value
-            .replace(/\D/g, "")
-            .replace(/^0+/, "")
-            .slice(0, 10);
-        setFormData((prev) => ({...prev, phoneNumber: digits}));
-    };
+    const phoneWarning = error?.key === "interview.errorInvalidPhoneNumber" ? translateWarning(t, error) : "";
 
     return (
         <section className={s.wrapper}>
@@ -121,7 +151,7 @@ function InterviewPicker({dark, onClose, onSendOffer, interview}) {
                 <h2 className={s.title}>{isEdit ? t("interview.editTitle") : t("interview.title")}</h2>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className={s.form}>
                 {error && (
                     <div className={s.errorBanner} role="alert">
                         <span>{translateWarning(t, error)}</span>
@@ -159,14 +189,42 @@ function InterviewPicker({dark, onClose, onSendOffer, interview}) {
                         ))}
                     </select>
                 </Field>
-                {formData.meetingType === "PHONE" && (
+
+                {isPhone && hasProfilePhone && (
+                    <div className={s.phoneCard}>
+                        <p className={s.phoneQuestion}>
+                            {t("interview.usePhoneQuestionStart")}{" "}
+                            <span className={s.phoneNumber}>
+                                <Icon name="call" size={16} className="mr-1 align-text-bottom"/>
+                                {formatPhone(profilePhone)}
+                            </span>{" "}
+                            {t("interview.usePhoneQuestionEnd")}
+                        </p>
+                        <div className={s.phoneChoices}>
+                            <Button type="button" dark={dark} tone="success" lockTone icon="check"
+                                    className={useProfilePhone === true ? s.phoneYesSelected : ""}
+                                    aria-pressed={useProfilePhone === true}
+                                    onClick={() => chooseProfilePhone(true)}>
+                                {t("interview.usePhoneYes")}
+                            </Button>
+                            <Button type="button" dark={dark} tone="danger" lockTone icon="close"
+                                    className={useProfilePhone === false ? s.phoneNoSelected : ""}
+                                    aria-pressed={useProfilePhone === false}
+                                    onClick={() => chooseProfilePhone(false)}>
+                                {t("interview.usePhoneNo")}
+                            </Button>
+                        </div>
+                    </div>
+                )}
+
+                {showPhoneField && (
                     <PhoneNumberField
                         value={formData.phoneNumber}
-                        onChange={handlePhoneChange}
-                        warning={translateWarning(t, error)}
+                        onChange={handleChange}
+                        warning={phoneWarning}
                         labelClass={s.label}
                         fieldClass={s.input}
-                        errorClass="mt-1 text-xs text-red-500"
+                        errorClass={s.fieldError}
                     />
                 )}
 
@@ -180,11 +238,11 @@ function InterviewPicker({dark, onClose, onSendOffer, interview}) {
 
 
                 <div className={s.footer}>
-                    <Button type="button" icon="close" tone="neutral" size="lg" dark={dark} onClick={onClose}
-                            className="w-full sm:w-auto">
+                    <Button type="button" icon="close" tone="neutral" dark={dark} onClick={onClose}
+                            className={s.footerBtn}>
                         {t("interview.cancelBtn")}
                     </Button>
-                    <Button type="submit" icon="send" tone="primary" size="lg" dark={dark} className="w-full sm:w-auto">
+                    <Button type="submit" icon="send" tone="primary" dark={dark} className={s.footerBtn}>
                         {isEdit ? t("interview.saveChanges") : t("interview.submitBtn")}
                     </Button>
                 </div>

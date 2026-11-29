@@ -6,10 +6,15 @@ import com.lacouf.rsbjwt.model.user.Student;
 import com.lacouf.rsbjwt.model.user.Teacher;
 import com.lacouf.rsbjwt.model.user.UserApp;
 
-public record UserResponseDto(long id, String firstName, String lastName, String email, String role, Discipline discipline) {
+public record UserResponseDto(long id, String firstName, String lastName, String email, String role,
+                              Discipline discipline, String phoneNumber) {
 
     public UserResponseDto(long id, String firstName, String lastName, String email, String role) {
-        this(id, firstName, lastName, email, role, null);
+        this(id, firstName, lastName, email, role, null, null);
+    }
+
+    public UserResponseDto(long id, String firstName, String lastName, String email, String role, Discipline discipline) {
+        this(id, firstName, lastName, email, role, discipline, null);
     }
 
     public static UserResponseDto of(UserApp userApp) {
@@ -19,7 +24,8 @@ public record UserResponseDto(long id, String firstName, String lastName, String
                 userApp.getLastName(),
                 userApp.getEmail(),
                 userApp.getRole().toString(),
-                disciplineOf(userApp)
+                disciplineOf(userApp),
+                phoneNumberOf(userApp)
         );
     }
 
@@ -31,5 +37,10 @@ public record UserResponseDto(long id, String firstName, String lastName, String
             case Employer employer -> employer.getDiscipline();
             default -> null;
         };
+    }
+
+    // Only employers expose their phone number (used to pre-fill phone interviews)
+    private static String phoneNumberOf(UserApp userApp) {
+        return userApp instanceof Employer employer ? employer.getPhoneNumber() : null;
     }
 }

@@ -31,6 +31,10 @@ export const EMAIL_REGEX = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
 export const PASSWORD_REGEX = /^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~])\S+$/;
 export const NAME_REGEX = /^(?=.*\p{L})[\p{L}\p{M}'’\-. ]+$/u;
 
+export const PHONE_LENGTH = 10;
+export const PHONE_PATTERN = `[1-9][0-9]{${PHONE_LENGTH - 1}}`;
+export const PHONE_REGEX = new RegExp(`^(?:${PHONE_PATTERN})$`);
+
 const NAME_DISALLOWED = /[^\p{L}\p{M}'’\-. ]/gu;
 const EMAIL_DISALLOWED = /[^A-Za-z0-9._%+\-@]/g;
 const PASSWORD_DISALLOWED = /\s/g;
@@ -49,6 +53,11 @@ export const sanitizeEmail = (v) => {
 };
 
 export const sanitizePassword = (v) => v.replace(PASSWORD_DISALLOWED, "");
+
+export const sanitizePhone = (v) => v
+    .replace(/\D/g, "")
+    .replace(/^0+/, "")
+    .slice(0, PHONE_LENGTH);
 
 
 const withSanitizer = (sanitize, onChange) => (e) => {
@@ -256,20 +265,21 @@ export const PhoneNumberField = ({
                                      value, onChange, warning, labelClass, errorClass, fieldClass,
                                  }) => {
     const {t} = useTranslation();
-    return (<Field
-        id="phoneNumber" label={t("employer.phoneNumber")} warning={warning}
-        labelClass={labelClass} errorClass={errorClass}
-    >
-        <input
-            id="phoneNumber" name="phoneNumber" type="tel"
-            inputMode="numeric"
-            pattern="[1-9]{1}[0-9]{9}"
-            value={value}
-            onChange={onChange}
-            maxLength={10} required className={fieldClass}
-        />
-    </Field>);
-}
+    return (
+        <Field id="phoneNumber" label={t("employer.phoneNumber")} warning={warning}
+               labelClass={labelClass} errorClass={errorClass}>
+            {/* No maxLength: it would cut a pasted "514-555-1234" before sanitizePhone runs */}
+            <input
+                id="phoneNumber" name="phoneNumber" type="tel"
+                inputMode="numeric"
+                pattern={PHONE_PATTERN}
+                value={value}
+                onChange={withSanitizer(sanitizePhone, onChange)}
+                required className={fieldClass}
+            />
+        </Field>
+    );
+};
 
 
 export const ConfirmPasswordField = ({
