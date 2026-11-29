@@ -108,7 +108,7 @@ public class ContractServiceTest {
         session.setId(1L);
 
         internship = new Internship("Software Developer", "Develop applications", "Java, Spring", 16, "Montreal", WorkMode.HYBRID,
-                LocalDate.now().plusMonths(4), LocalDate.now().plusMonths(2), new BigDecimal("25.00"), false, employer, session);
+                LocalDate.now().plusMonths(4), LocalDate.now().plusMonths(2), new BigDecimal("25.00"), false, employer, session, LocalDateTime.now());
         internship.setId(10L);
 
         Credentials studentCredentials = Credentials.builder()
@@ -636,7 +636,7 @@ public class ContractServiceTest {
         cv.setId(5L);
         cv.setFileName("cv.pdf");
 
-        InternshipApplication application = new InternshipApplication(internship, cv, student);
+        InternshipApplication application = new InternshipApplication(internship, cv, student, LocalDate.now());
         application.setId(APPLICATION_ID);
 
         return application;

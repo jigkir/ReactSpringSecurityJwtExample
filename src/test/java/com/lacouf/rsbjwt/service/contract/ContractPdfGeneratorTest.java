@@ -174,7 +174,7 @@ public class ContractPdfGeneratorTest {
     private static Contract contractOf(Internship internship) {
         Student student = new Student("Marie", "Tremblay", "2234567", credentials("marie@example.com", Role.STUDENT), Discipline.COMPUTER_SCIENCE, null);
 
-        InternshipApplication application = new InternshipApplication(internship, new CV(), student);
+        InternshipApplication application = new InternshipApplication(internship, new CV(), student, LocalDate.now());
         application.updateEmployerDecision(EmployerDecision.INTERNSHIP_OFFERED);
 
         Contract contract = new Contract(application, CREATED_AT);
@@ -187,7 +187,7 @@ public class ContractPdfGeneratorTest {
         AcademicSession session = new AcademicSession(Season.WINTER, 2027);
 
         return new Internship("Développeur web", description, "Java, React", 16, "Montréal", WorkMode.HYBRID,
-                LocalDate.of(2027, 1, 11), LocalDate.of(2026, 12, 1), hourlyRate, negotiable, employer, session);
+                LocalDate.of(2027, 1, 11), LocalDate.of(2026, 12, 1), hourlyRate, negotiable, employer, session, LocalDateTime.now());
     }
 
     private static Manager manager() {

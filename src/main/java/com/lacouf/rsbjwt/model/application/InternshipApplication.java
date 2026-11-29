@@ -54,12 +54,12 @@ public class InternshipApplication {
     public InternshipApplication() {
     }
 
-    public InternshipApplication(Internship internship, CV cv, Student student) {
+    public InternshipApplication(Internship internship, CV cv, Student student, LocalDate applicationDate) {
         this.internship = internship;
         this.cv = cv;
         this.student = student;
         this.internshipApplicationStatus = InternshipApplicationStatus.UNREAD;
-        this.applicationDate = LocalDate.now();
+        this.applicationDate = applicationDate;
         this.employerDecision = EmployerDecision.PENDING;
         this.studentInternshipConsent = StudentInternshipConsent.NOT_APPLICABLE;
     }

@@ -60,6 +60,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -118,7 +119,7 @@ public class ManagerServiceTest {
 
     @BeforeEach
     void setUp() {
-        managerService = new ManagerService(eventPublisher, managerRepository, cvRepository, internshipRepository, studentRepository, applicationRepository, internshipTrackingRepository, teacherRepository, interviewRepository, accountAccessService, notificationService, userAppService, new InternshipService(applicationRepository), academicSessionService, contractRepository);
+        managerService = new ManagerService(eventPublisher, managerRepository, cvRepository, internshipRepository, studentRepository, applicationRepository, internshipTrackingRepository, teacherRepository, interviewRepository, accountAccessService, notificationService, userAppService, new InternshipService(applicationRepository, Clock.systemDefaultZone()), academicSessionService, contractRepository, Clock.systemDefaultZone());
 
         currentSession = new AcademicSession(Season.WINTER, 2027);
         currentSession.setId(1L);
@@ -144,8 +145,8 @@ public class ManagerServiceTest {
                 new BigDecimal("25.00"),
                 false,
                 employer,
-                currentSession
-        );
+                currentSession,
+                LocalDateTime.now());
 
         internship.setId(1L);
     }
@@ -1220,7 +1221,7 @@ public class ManagerServiceTest {
     }
 
     private InternshipTracking tracking() {
-        InternshipApplication application = new InternshipApplication(internship, cv, cv.getStudent());
+        InternshipApplication application = new InternshipApplication(internship, cv, cv.getStudent(), LocalDate.now());
         application.setId(20L);
 
         InternshipTracking tracking = new InternshipTracking(new Contract(application, LocalDateTime.of(2026, 11, 10, 14, 30)));

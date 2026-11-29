@@ -49,6 +49,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -69,8 +70,9 @@ public class EmployerService {
     private final UserAppService userAppService;
     private final InternshipService internshipService;
     private final AcademicSessionService academicSessionService;
+    private final Clock clock;
 
-    public EmployerService(ApplicationEventPublisher eventPublisher, EmployerRepository employerRepository, InternshipRepository internshipRepository, ManagerRepository managerRepository, ContractRepository contractRepository, NotificationService notificationService, UserAppService userAppService, InternshipApplicationRepository internshipApplicationRepository, InterviewRepository interviewRepository, InternshipService internshipService, AcademicSessionService academicSessionService) {
+    public EmployerService(ApplicationEventPublisher eventPublisher, EmployerRepository employerRepository, InternshipRepository internshipRepository, ManagerRepository managerRepository, ContractRepository contractRepository, NotificationService notificationService, UserAppService userAppService, InternshipApplicationRepository internshipApplicationRepository, InterviewRepository interviewRepository, InternshipService internshipService, AcademicSessionService academicSessionService, Clock clock) {
         this.eventPublisher = eventPublisher;
         this.employerRepository = employerRepository;
         this.internshipRepository = internshipRepository;
@@ -82,6 +84,7 @@ public class EmployerService {
         this.interviewRepository = interviewRepository;
         this.internshipService = internshipService;
         this.academicSessionService = academicSessionService;
+        this.clock = clock;
     }
 
     public UserResponseDto save(EmployerSignUpDto employerDTO) throws UserAlreadyExistsException {
@@ -119,7 +122,8 @@ public class EmployerService {
                 internshipDto.compensationAmount(),
                 internshipDto.compensationNegotiable(),
                 employer,
-                academicSessionService.getTargetSessionContaining(internshipDto.startDate())
+                academicSessionService.getTargetSessionContaining(internshipDto.startDate()),
+                LocalDateTime.now(clock)
         );
 
         internshipRepository.save(internship);
@@ -371,7 +375,7 @@ public class EmployerService {
             throw new InterviewCancelledException(interviewId);
         }
 
-        if (interview.getInterviewDate().isBefore(LocalDateTime.now())) {
+        if (interview.getInterviewDate().isBefore(LocalDateTime.now(clock))) {
             throw new InterviewAlreadyPassedException(interviewId);
         }
 
@@ -390,7 +394,7 @@ public class EmployerService {
 
     private void cancelIfUpcoming(Interview interview) {
         if (interview.getInterviewStatus() == InterviewStatus.SCHEDULED
-                && interview.getInterviewDate().isAfter(LocalDateTime.now())) {
+                && interview.getInterviewDate().isAfter(LocalDateTime.now(clock))) {
             cancelAndSaveInterview(interview);
         }
     }

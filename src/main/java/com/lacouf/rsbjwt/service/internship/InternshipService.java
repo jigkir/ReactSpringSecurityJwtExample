@@ -11,6 +11,7 @@ import com.lacouf.rsbjwt.service.dto.request.internship.InternshipRequestDto;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 
 @Service
@@ -20,8 +21,11 @@ public class InternshipService {
 
     private final InternshipApplicationRepository internshipApplicationRepository;
 
-    public InternshipService(InternshipApplicationRepository internshipApplicationRepository) {
+    private final Clock clock;
+
+    public InternshipService(InternshipApplicationRepository internshipApplicationRepository, Clock clock) {
         this.internshipApplicationRepository = internshipApplicationRepository;
+        this.clock = clock;
     }
 
     public void validateNewInternship(InternshipRequestDto internshipRequestDto) throws InvalidInternshipDateException, InvalidCompensationException {
@@ -87,7 +91,7 @@ public class InternshipService {
     }
 
     private void validateDateIsInFuture(LocalDate date, String label) throws InvalidInternshipDateException {
-        if (!date.isAfter(LocalDate.now())) {
+        if (!date.isAfter(LocalDate.now(clock))) {
             throw new InvalidInternshipDateException(label);
         }
     }

@@ -68,6 +68,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -91,6 +92,8 @@ public class StudentServiceTest {
 
     @Spy
     private DocumentService documentService;
+    @Spy
+    private Clock clock = Clock.systemDefaultZone();
 
     @Mock
     private StudentRepository studentRepository;
@@ -173,7 +176,7 @@ public class StudentServiceTest {
         );
         dummyStudent.setId(1L);
 
-        internship = new Internship("Software Developer", "Develop applications", "Java, Spring", 16, "Montreal", WorkMode.HYBRID, START_DATE, APPLICATION_DEADLINE, new BigDecimal("25.00"), false, employer, currentSession);
+        internship = new Internship("Software Developer", "Develop applications", "Java, Spring", 16, "Montreal", WorkMode.HYBRID, START_DATE, APPLICATION_DEADLINE, new BigDecimal("25.00"), false, employer, currentSession, LocalDateTime.now());
         internship.setId(10L);
     }
 
@@ -1098,7 +1101,7 @@ public class StudentServiceTest {
         // Arrange
         internship.setStatus(ReviewStatus.APPROVED);
 
-        InternshipApplication application = new InternshipApplication(internship, approvedVisibleCv(5L), dummyStudent);
+        InternshipApplication application = new InternshipApplication(internship, approvedVisibleCv(5L), dummyStudent, LocalDate.now());
         application.setId(20L);
 
         when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(dummyStudent));
@@ -1128,7 +1131,7 @@ public class StudentServiceTest {
         newCv.setStatus(ReviewStatus.APPROVED);
         newCv.setVisibility(DocumentVisibility.VISIBLE);
 
-        InternshipApplication application = new InternshipApplication(internship, oldCv, dummyStudent);
+        InternshipApplication application = new InternshipApplication(internship, oldCv, dummyStudent, LocalDate.now());
 
         when(applicationRepository.findByIdAndStudent_Credentials_Email(applicationId, STUDENT_EMAIL))
                 .thenReturn(Optional.of(application));
@@ -1156,7 +1159,7 @@ public class StudentServiceTest {
         newCv.setStatus(ReviewStatus.PENDING); // Not approved
         newCv.setVisibility(DocumentVisibility.VISIBLE);
 
-        InternshipApplication application = new InternshipApplication(internship, oldCv, dummyStudent);
+        InternshipApplication application = new InternshipApplication(internship, oldCv, dummyStudent, LocalDate.now());
 
         when(applicationRepository.findByIdAndStudent_Credentials_Email(applicationId, STUDENT_EMAIL))
                 .thenReturn(Optional.of(application));
@@ -1179,7 +1182,7 @@ public class StudentServiceTest {
         long applicationId = 1L;
         long newCvId = 2L;
 
-        InternshipApplication application = new InternshipApplication(internship, new CV(), dummyStudent);
+        InternshipApplication application = new InternshipApplication(internship, new CV(), dummyStudent, LocalDate.now());
         application.markAsRead(); // Already read by employer
 
         when(applicationRepository.findByIdAndStudent_Credentials_Email(applicationId, STUDENT_EMAIL))
@@ -1301,7 +1304,7 @@ public class StudentServiceTest {
         CV hiddenCv = approvedVisibleCv(newCvId);
         hiddenCv.setVisibility(DocumentVisibility.HIDDEN);
 
-        InternshipApplication application = new InternshipApplication(internship, oldCv, dummyStudent);
+        InternshipApplication application = new InternshipApplication(internship, oldCv, dummyStudent, LocalDate.now());
 
         when(applicationRepository.findByIdAndStudent_Credentials_Email(applicationId, STUDENT_EMAIL))
                 .thenReturn(Optional.of(application));
@@ -1328,7 +1331,7 @@ public class StudentServiceTest {
 
         internship.setApplicationDeadline(LocalDate.now().minusDays(1));
 
-        InternshipApplication application = new InternshipApplication(internship, new CV(), dummyStudent);
+        InternshipApplication application = new InternshipApplication(internship, new CV(), dummyStudent, LocalDate.now());
 
         when(applicationRepository.findByIdAndStudent_Credentials_Email(applicationId, STUDENT_EMAIL))
                 .thenReturn(Optional.of(application));
@@ -1364,7 +1367,7 @@ public class StudentServiceTest {
         // Arrange
         internship.setStatus(ReviewStatus.APPROVED);
 
-        InternshipApplication application = new InternshipApplication(internship, new CV(), dummyStudent);
+        InternshipApplication application = new InternshipApplication(internship, new CV(), dummyStudent, LocalDate.now());
         application.setId(20L);
 
         LocalDateTime interviewDate = LocalDateTime.now().plusDays(7);
@@ -1639,7 +1642,7 @@ public class StudentServiceTest {
     @Test
     void shouldThrowApplicationNotOfferedExceptionWhenRefusingApplicationThatWasNeverOffered() {
         // Arrange
-        InternshipApplication application = new InternshipApplication(internship, approvedVisibleCv(5L), dummyStudent);
+        InternshipApplication application = new InternshipApplication(internship, approvedVisibleCv(5L), dummyStudent, LocalDate.now());
         application.setId(20L);
 
         when(applicationRepository.findByIdAndStudent_Credentials_Email(20L, STUDENT_EMAIL)).thenReturn(Optional.of(application));
@@ -1864,7 +1867,7 @@ public class StudentServiceTest {
     }
 
     private InternshipApplication offeredApplication(long applicationId) {
-        InternshipApplication application = new InternshipApplication(internship, approvedVisibleCv(5L), dummyStudent);
+        InternshipApplication application = new InternshipApplication(internship, approvedVisibleCv(5L), dummyStudent, LocalDate.now());
 
         application.setId(applicationId);
         application.updateEmployerDecision(EmployerDecision.INTERNSHIP_OFFERED);
@@ -1886,7 +1889,7 @@ public class StudentServiceTest {
     }
 
     private Interview interviewOn(long applicationId, long interviewId, LocalDateTime interviewDate) {
-        InternshipApplication application = new InternshipApplication(internship, new CV(), dummyStudent);
+        InternshipApplication application = new InternshipApplication(internship, new CV(), dummyStudent, LocalDate.now());
         application.setId(applicationId);
 
         Interview interview = new Interview(employer, application, "2124567273", "Please come to our office", interviewDate, MeetingType.IN_PERSON, "123 Main St");

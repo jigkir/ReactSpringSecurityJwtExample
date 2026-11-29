@@ -63,6 +63,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.NoSuchAlgorithmException;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -86,7 +87,9 @@ public class StudentService {
     private final AcademicSessionService academicSessionService;
     private final ContractService contractService;
 
-    public StudentService(StudentRepository studentRepository, UserAppService userAppService, CVRepository cvRepository, CoverLetterRepository coverLetterRepository, AcademicTranscriptRepository academicTranscriptRepository, ManagerRepository managerRepository, NotificationService notificationService, InternshipRepository internshipRepository, InternshipApplicationRepository applicationRepository, DocumentService documentService, InterviewRepository interviewRepository, AcademicSessionService academicSessionService, ContractService contractService) {
+    private final Clock clock;
+
+    public StudentService(StudentRepository studentRepository, UserAppService userAppService, CVRepository cvRepository, CoverLetterRepository coverLetterRepository, AcademicTranscriptRepository academicTranscriptRepository, ManagerRepository managerRepository, NotificationService notificationService, InternshipRepository internshipRepository, InternshipApplicationRepository applicationRepository, DocumentService documentService, InterviewRepository interviewRepository, AcademicSessionService academicSessionService, ContractService contractService, Clock clock) {
         this.userAppService = userAppService;
         this.cvRepository = cvRepository;
         this.studentRepository = studentRepository;
@@ -100,6 +103,7 @@ public class StudentService {
         this.interviewRepository = interviewRepository;
         this.academicSessionService = academicSessionService;
         this.contractService = contractService;
+        this.clock = clock;
     }
 
     public UserResponseDto save(StudentSignUpDto studentSignUpDto) throws UserAlreadyExistsException {
@@ -134,7 +138,7 @@ public class StudentService {
 
     @Transactional
     public void saveCV(DocumentUploadDto upload, Student student) throws InvalidFileTypeException, InvalidFileSizeException, NoSuchAlgorithmException, CorruptedFileException, EmptyFileException {
-        CV cv = new CV(upload.content(), upload.fileName(), LocalDateTime.now(), academicSessionService.getTargetSession());
+        CV cv = new CV(upload.content(), upload.fileName(), LocalDateTime.now(clock), academicSessionService.getTargetSession());
 
         cv.setStudent(student);
 
@@ -196,7 +200,7 @@ public class StudentService {
     }
 
     public void uploadCoverLetter(DocumentUploadDto upload, String email) throws UserNotFoundException, EmptyFileException, InvalidFileSizeException, InvalidFileTypeException, CorruptedFileException, NoSuchAlgorithmException {
-        CoverLetter coverLetter = new CoverLetter(upload.content(), upload.fileName(), LocalDateTime.now());
+        CoverLetter coverLetter = new CoverLetter(upload.content(), upload.fileName(), LocalDateTime.now(clock));
 
         coverLetter.setStudent(findByEmail(email));
 
@@ -218,7 +222,7 @@ public class StudentService {
     }
 
     public void uploadAcademicTranscript(DocumentUploadDto upload, String email) throws UserNotFoundException, EmptyFileException, InvalidFileSizeException, InvalidFileTypeException, CorruptedFileException, NoSuchAlgorithmException {
-        AcademicTranscript academicTranscript = new AcademicTranscript(upload.content(), upload.fileName(), LocalDateTime.now());
+        AcademicTranscript academicTranscript = new AcademicTranscript(upload.content(), upload.fileName(), LocalDateTime.now(clock));
 
         academicTranscript.setStudent(findByEmail(email));
 
@@ -257,7 +261,7 @@ public class StudentService {
             throw new ApplicationAlreadyExistsException();
         }
 
-        InternshipApplication application = new InternshipApplication(internship, cv, student);
+        InternshipApplication application = new InternshipApplication(internship, cv, student, LocalDate.now(clock));
         application.attachDocuments(coverLetter, academicTranscript);
         applicationRepository.save(application);
 
@@ -436,7 +440,7 @@ public class StudentService {
     }
 
     private void cancelOtherUpcomingInterviews(Student student, long acceptedApplicationId) {
-        interviewRepository.findByInternshipApplication_StudentAndInterviewStatusAndInterviewDateAfter(student, InterviewStatus.SCHEDULED, LocalDateTime.now())
+        interviewRepository.findByInternshipApplication_StudentAndInterviewStatusAndInterviewDateAfter(student, InterviewStatus.SCHEDULED, LocalDateTime.now(clock))
                 .stream()
                 .filter(interview -> interview.getInternshipApplication().getId() != acceptedApplicationId)
                 .forEach(this::cancelInterviewOfHiredStudent);
@@ -481,7 +485,7 @@ public class StudentService {
             throw new InterviewCancelledException(interview.getId());
         }
 
-        if (interview.getInterviewDate().isBefore(LocalDateTime.now())) {
+        if (interview.getInterviewDate().isBefore(LocalDateTime.now(clock))) {
             throw new InterviewAlreadyPassedException(interview.getId());
         }
     }
@@ -562,7 +566,7 @@ public class StudentService {
     }
 
     private boolean hasApplicationDeadlinePassed(Internship internship) {
-        return LocalDate.now().isAfter(internship.getApplicationDeadline());
+        return LocalDate.now(clock).isAfter(internship.getApplicationDeadline());
     }
 
     private void notifyManagersOfSubmittedCv(CV cv) {

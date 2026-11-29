@@ -59,6 +59,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.lacouf.rsbjwt.service.StudentStatusCalculator.ManagerStudentStatusCalculator.StudentActivity;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -87,8 +88,9 @@ public class ManagerService {
     private final UserAppService userAppService;
     private final InternshipService internshipService;
     private final AcademicSessionService academicSessionService;
+    private final Clock clock;
 
-    public ManagerService(ApplicationEventPublisher eventPublisher, ManagerRepository managerRepository, CVRepository cvRepository, InternshipRepository internshipRepository, StudentRepository studentRepository, InternshipApplicationRepository applicationRepository, InternshipTrackingRepository internshipTrackingRepository, TeacherRepository teacherRepository, InterviewRepository interviewRepository, AccountAccessService accountAccessService, NotificationService notificationService, UserAppService userAppService, InternshipService internshipService, AcademicSessionService academicSessionService, ContractRepository contractRepository) {
+    public ManagerService(ApplicationEventPublisher eventPublisher, ManagerRepository managerRepository, CVRepository cvRepository, InternshipRepository internshipRepository, StudentRepository studentRepository, InternshipApplicationRepository applicationRepository, InternshipTrackingRepository internshipTrackingRepository, TeacherRepository teacherRepository, InterviewRepository interviewRepository, AccountAccessService accountAccessService, NotificationService notificationService, UserAppService userAppService, InternshipService internshipService, AcademicSessionService academicSessionService, ContractRepository contractRepository, Clock clock) {
         this.eventPublisher = eventPublisher;
         this.managerRepository = managerRepository;
         this.cvRepository = cvRepository;
@@ -104,6 +106,7 @@ public class ManagerService {
         this.internshipService = internshipService;
         this.academicSessionService = academicSessionService;
         this.contractRepository = contractRepository;
+        this.clock = clock;
     }
 
     public UserResponseDto save(String firstName, String lastName, String email, String password, String phoneNumber) throws UserAlreadyExistsException {
@@ -293,7 +296,7 @@ public class ManagerService {
 
     @Transactional(readOnly = true)
     public List<ManagerStudentSummaryDto> getStudentsStatus() throws UserNotFoundException {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(clock);
 
         Map<Long, Long> applications = toMap(applicationRepository.countApplicationsGroupedByStudent());
         Map<Long, Long> offersPending = toMap(applicationRepository.countByDecisionAndConsentGroupedByStudent(
@@ -412,7 +415,7 @@ public class ManagerService {
     }
 
     private void notifyStudentOfOpenInternships(Student student) {
-        internshipRepository.findByPostedBy_DisciplineAndStatusAndDeletedFalseAndApplicationDeadlineGreaterThanEqual(student.getDiscipline(), ReviewStatus.APPROVED, LocalDate.now())
+        internshipRepository.findByPostedBy_DisciplineAndStatusAndDeletedFalseAndApplicationDeadlineGreaterThanEqual(student.getDiscipline(), ReviewStatus.APPROVED, LocalDate.now(clock))
                 .forEach(internship -> notifyStudentOfNewInternship(internship, student));
     }
 

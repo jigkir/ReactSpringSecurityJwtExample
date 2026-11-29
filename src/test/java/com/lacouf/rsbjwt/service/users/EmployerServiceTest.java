@@ -59,6 +59,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -144,9 +145,9 @@ public class EmployerServiceTest {
 
     @BeforeEach
     void createEmployerService() {
-        InternshipService internshipService = new InternshipService(internshipApplicationRepository);
+        InternshipService internshipService = new InternshipService(internshipApplicationRepository, Clock.systemDefaultZone());
 
-        employerService = new EmployerService(eventPublisher, employerRepository, internshipRepository, managerRepository, contractRepository, notificationService, userAppService, internshipApplicationRepository, interviewRepository, internshipService, academicSessionService);
+        employerService = new EmployerService(eventPublisher, employerRepository, internshipRepository, managerRepository, contractRepository, notificationService, userAppService, internshipApplicationRepository, interviewRepository, internshipService, academicSessionService, Clock.systemDefaultZone());
     }
 
     @Test
@@ -1067,7 +1068,7 @@ public class EmployerServiceTest {
         cv.setId(5L);
         cv.setFileName("cv.pdf");
 
-        InternshipApplication internshipApplication = new InternshipApplication(internship, cv, student);
+        InternshipApplication internshipApplication = new InternshipApplication(internship, cv, student, LocalDate.now());
         internshipApplication.setId(INTERNSHIP_APPLICATION_ID);
 
         return internshipApplication;
@@ -1389,7 +1390,7 @@ public class EmployerServiceTest {
     // ---------- Helpers ----------
 
     private static Internship createInternship() {
-        Internship newInternship = new Internship("Software Developer", "Develop applications", "Java, Spring", 16, "Montreal", WorkMode.HYBRID, START_DATE, APPLICATION_DEADLINE, new BigDecimal("25.00"), false, employer, currentSession);
+        Internship newInternship = new Internship("Software Developer", "Develop applications", "Java, Spring", 16, "Montreal", WorkMode.HYBRID, START_DATE, APPLICATION_DEADLINE, new BigDecimal("25.00"), false, employer, currentSession, LocalDateTime.now());
         newInternship.setId(10L);
 
         return newInternship;
