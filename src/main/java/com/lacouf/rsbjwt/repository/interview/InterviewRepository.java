@@ -33,10 +33,6 @@ public interface InterviewRepository extends JpaRepository<Interview, Long> {
 
     List<Interview> findByInternshipApplication_StudentAndInterviewStatusAndInterviewDateAfter(Student student, InterviewStatus interviewStatus, LocalDateTime date);
 
-    long countByInternshipApplication_StudentAndInterviewDateAfter(Student student, LocalDateTime date);
-
-    long countByInternshipApplication_StudentAndInternshipApplication_EmployerDecisionAndInterviewDateBefore(Student student, EmployerDecision employerDecision, LocalDateTime date);
-
     @Query("""
     select i.internshipApplication.student.id as studentId, count(i) as total
     from Interview i
