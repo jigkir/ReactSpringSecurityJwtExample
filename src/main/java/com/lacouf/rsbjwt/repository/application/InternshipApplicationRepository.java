@@ -30,14 +30,17 @@ public interface InternshipApplicationRepository extends JpaRepository<Internshi
 
     Optional<InternshipApplication> findByIdAndInternship_PostedBy_Credentials_EmailAndInternship_DeletedFalse(long id, String email);
 
-    List<InternshipApplication> findByInternship(Internship internship);
+    List<InternshipApplication> findByInternship_PostedBy_Credentials_EmailAndInternship_DeletedFalse(String email);
 
-    long countByInternship(Internship internship);
+    List<InternshipApplication> findByInternship(Internship internship);
 
     boolean existsByInternship(Internship internship);
 
     @Query("select internshipApplication.internship.id from InternshipApplication internshipApplication where internshipApplication.student = :student")
     Set<Long> findInternshipIdsByStudent(@Param("student") Student student);
+
+    @Query("select internshipApplication.internship.id from InternshipApplication internshipApplication where internshipApplication.internship.postedBy.credentials.email = :email")
+    Set<Long> findInternshipIdsOfEmployer(@Param("email") String email);
 
     @Query("select internshipApplication.internship.id from InternshipApplication internshipApplication where internshipApplication.internship.session = :session")
     Set<Long> findInternshipIdsByInternshipSession(@Param("session") AcademicSession session);
@@ -47,19 +50,19 @@ public interface InternshipApplicationRepository extends JpaRepository<Internshi
     List<InternshipApplication> findByStudentAndStudentInternshipConsent(Student student, StudentInternshipConsent studentInternshipConsent);
 
     @Query("""
-    select a.student.id as studentId, count(a) as total
-    from InternshipApplication a
-    group by a.student.id
-    """)
+            select a.student.id as studentId, count(a) as total
+            from InternshipApplication a
+            group by a.student.id
+            """)
     List<StudentCount> countApplicationsGroupedByStudent();
 
     @Query("""
-    select a.student.id as studentId, count(a) as total
-    from InternshipApplication a
-    where a.employerDecision = :decision
-      and a.studentInternshipConsent = :consent
-    group by a.student.id
-    """)
+            select a.student.id as studentId, count(a) as total
+            from InternshipApplication a
+            where a.employerDecision = :decision
+              and a.studentInternshipConsent = :consent
+            group by a.student.id
+            """)
     List<StudentCount> countByDecisionAndConsentGroupedByStudent(
             @Param("decision") EmployerDecision decision,
             @Param("consent") StudentInternshipConsent consent);

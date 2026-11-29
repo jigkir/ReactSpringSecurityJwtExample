@@ -68,6 +68,11 @@ public class EmployerController {
         return ResponseEntity.ok(employerService.getInternshipsOfEmployer(authentication.getName(), sessionId, language));
     }
 
+    @GetMapping("/internships/with-applications")
+    public ResponseEntity<Set<Long>> getInternshipIdsWithApplications(Authentication authentication) {
+        return ResponseEntity.ok(employerService.getInternshipIdsWithApplications(authentication.getName()));
+    }
+
     @GetMapping("/internships/with-contract")
     public ResponseEntity<Set<Long>> getInternshipIdsWithContract(Authentication authentication) {
         return ResponseEntity.ok(employerService.getInternshipIdsWithContract(authentication.getName()));

@@ -19,8 +19,6 @@ public interface InternshipRepository extends JpaRepository<Internship, Long> {
 
     Optional<Internship> findByIdAndDeletedFalse(long id);
 
-    List<Internship> findByPostedBy_Credentials_EmailAndDeletedIsFalse(String email);
-
     List<Internship> findByPostedBy_DisciplineAndStatusAndDeletedFalseAndApplicationDeadlineGreaterThanEqual(Discipline discipline, ReviewStatus status, LocalDate date);
 
     List<Internship> findByIdInAndDeletedFalseAndStatusAndPostedBy_Discipline(

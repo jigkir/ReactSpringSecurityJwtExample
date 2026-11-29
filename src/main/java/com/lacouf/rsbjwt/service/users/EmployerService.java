@@ -224,9 +224,14 @@ public class EmployerService {
     }
 
     public Map<Long, Long> countReceivedInternshipApplicationsByInternship(String email) {
-        return internshipRepository.findByPostedBy_Credentials_EmailAndDeletedIsFalse(email)
+        return internshipApplicationRepository.findByInternship_PostedBy_Credentials_EmailAndInternship_DeletedFalse(email)
                 .stream()
-                .collect(Collectors.toMap(Internship::getId, internshipApplicationRepository::countByInternship));
+                .filter(this::isVisibleToEmployer)
+                .collect(Collectors.groupingBy(application -> application.getInternship().getId(), Collectors.counting()));
+    }
+
+    public Set<Long> getInternshipIdsWithApplications(String email) {
+        return internshipApplicationRepository.findInternshipIdsOfEmployer(email);
     }
 
     public Set<Long> getInternshipIdsWithContract(String email) {

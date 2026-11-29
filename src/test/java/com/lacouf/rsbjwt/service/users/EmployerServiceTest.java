@@ -549,14 +549,42 @@ public class EmployerServiceTest {
     @Test
     void shouldCountReceivedInternshipApplicationsOfEachInternshipWhenEmployerHasApplications() {
         // Arrange
-        when(internshipRepository.findByPostedBy_Credentials_EmailAndDeletedIsFalse(EMPLOYER_EMAIL)).thenReturn(List.of(internship));
-        when(internshipApplicationRepository.countByInternship(internship)).thenReturn(2L);
+        when(internshipApplicationRepository.findByInternship_PostedBy_Credentials_EmailAndInternship_DeletedFalse(EMPLOYER_EMAIL))
+                .thenReturn(List.of(receivedInternshipApplication(), receivedInternshipApplication()));
 
         // Act
         Map<Long, Long> counts = employerService.countReceivedInternshipApplicationsByInternship(EMPLOYER_EMAIL);
 
         // Assert
         assert (Map.of(10L, 2L)).equals(counts);
+    }
+
+    @Test
+    void shouldNotCountApplicationOfStudentHiredElsewhere() {
+        // Arrange
+        InternshipApplication applicationOfHiredStudent = receivedInternshipApplication();
+        applicationOfHiredStudent.getStudent().markAsEmployed();
+
+        when(internshipApplicationRepository.findByInternship_PostedBy_Credentials_EmailAndInternship_DeletedFalse(EMPLOYER_EMAIL))
+                .thenReturn(List.of(receivedInternshipApplication(), applicationOfHiredStudent));
+
+        // Act
+        Map<Long, Long> counts = employerService.countReceivedInternshipApplicationsByInternship(EMPLOYER_EMAIL);
+
+        // Assert
+        assert (Map.of(10L, 1L)).equals(counts);
+    }
+
+    @Test
+    void shouldReturnIdsOfInternshipsWithApplicationsWhenEmployerHasApplications() {
+        // Arrange
+        when(internshipApplicationRepository.findInternshipIdsOfEmployer(EMPLOYER_EMAIL)).thenReturn(Set.of(10L));
+
+        // Act
+        Set<Long> internshipIds = employerService.getInternshipIdsWithApplications(EMPLOYER_EMAIL);
+
+        // Assert
+        assert (Set.of(10L)).equals(internshipIds);
     }
 
     @Test
