@@ -197,30 +197,6 @@ public class StudentController {
         return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/internship/{internshipId}/hidden")
-    public ResponseEntity<Void> hideInternship(Authentication authentication, @PathVariable long internshipId) throws UserNotFoundException, InternshipNotFoundException {
-        studentService.hideInternship(authentication.getName(), internshipId);
-        return ResponseEntity.noContent().build();
-    }
-
-    @DeleteMapping("/internship/{internshipId}/hidden")
-    public ResponseEntity<Void> unhideInternship(Authentication authentication, @PathVariable long internshipId) throws UserNotFoundException, InternshipNotFoundException {
-        studentService.unhideInternship(authentication.getName(), internshipId);
-        return ResponseEntity.noContent().build();
-    }
-
-    @PutMapping("/internship/{internshipId}/favorite")
-    public ResponseEntity<Void> addInternshipToFavorites(Authentication authentication, @PathVariable long internshipId) throws UserNotFoundException, InternshipNotFoundException {
-        studentService.addInternshipToFavorites(authentication.getName(), internshipId);
-        return ResponseEntity.noContent().build();
-    }
-
-    @DeleteMapping("/internship/{internshipId}/favorite")
-    public ResponseEntity<Void> removeInternshipFromFavorites(Authentication authentication, @PathVariable long internshipId) throws UserNotFoundException, InternshipNotFoundException {
-        studentService.removeInternshipFromFavorites(authentication.getName(), internshipId);
-        return ResponseEntity.noContent().build();
-    }
-
     @GetMapping("/interviews")
     public ResponseEntity<List<InterviewStudentResponseDto>> getInterviews(Authentication authentication) throws UserNotFoundException {
         List<InterviewStudentResponseDto> interviews = studentService.getInterviews(authentication.getName());

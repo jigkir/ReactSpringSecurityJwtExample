@@ -561,7 +561,7 @@ public class StudentControllerTest {
         //Arrange
         InternshipResponseDto internship = new InternshipResponseDto(10L, "Test", "This is a Test internship to test that it works", "Java", 12, "Montreal", WorkMode.HYBRID, LocalDate.now().plusMonths(2), LocalDate.now().plusWeeks(2), new BigDecimal(12), false, ReviewStatus.APPROVED, "", 10L, "employer@test.com", Discipline.COMPUTER_SCIENCE, LocalDateTime.now());
 
-        when(studentService.getInternships(STUDENT_EMAIL, null, "en")).thenReturn(List.of(new StudentInternshipResponseDto(internship, false, true, false)));
+        when(studentService.getInternships(STUDENT_EMAIL, null, "en")).thenReturn(List.of(new StudentInternshipResponseDto(internship, true)));
 
         //Act + Assert
         mockMvc.perform(get("/api/student/internship")
@@ -569,8 +569,7 @@ public class StudentControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.size()").value(1))
                 .andExpect(jsonPath("$[0].title").value("Test"))
-                .andExpect(jsonPath("$[0].hidden").value(true))
-                .andExpect(jsonPath("$[0].favorite").value(false));
+                .andExpect(jsonPath("$[0].viewed").value(true));
     }
 
     @Test

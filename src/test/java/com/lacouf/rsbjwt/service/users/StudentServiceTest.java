@@ -865,23 +865,21 @@ public class StudentServiceTest {
     }
 
     @Test
-    void shouldReturnHiddenAndFavoriteFlagsWhenGettingInternships() throws UserNotFoundException, AcademicSessionNotFoundException {
+    void shouldReturnViewedFlagWhenGettingInternships() throws UserNotFoundException, AcademicSessionNotFoundException {
         // Arrange
         internship.setStatus(ReviewStatus.APPROVED);
 
         when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(dummyStudent));
         when(academicSessionService.findSessionOrCurrent(null)).thenReturn(currentSession);
         when(internshipRepository.findByPostedBy_DisciplineAndSessionAndDeletedIsFalse(dummyStudent.getDiscipline(), currentSession)).thenReturn(List.of(internship));
-        when(studentRepository.findHiddenInternshipIds(dummyStudent)).thenReturn(Set.of(10L));
+        when(studentRepository.findViewedInternshipIds(dummyStudent)).thenReturn(Set.of(10L));
 
         // Act
         StudentInternshipResponseDto studentInternshipResponseDto = studentService.getInternships(STUDENT_EMAIL, null, null).getFirst();
 
         // Assert
         assert ("Software Developer").equals(studentInternshipResponseDto.internship().title());
-        assert studentInternshipResponseDto.hidden();
-        assert !studentInternshipResponseDto.favorite();
-        assert !studentInternshipResponseDto.viewed();
+        assert studentInternshipResponseDto.viewed();
     }
 
 
@@ -900,56 +898,6 @@ public class StudentServiceTest {
         // Assert
         assert internships.size() == 1;
         assert internships.getFirst().internship().id() == 10L;
-    }
-
-    @Test
-    void shouldHideInternshipWhenStudentHidesIt() throws Exception {
-        // Arrange
-        Student student = studentWithVisibleInternship();
-
-        // Act
-        studentService.hideInternship(STUDENT_EMAIL, 10L);
-
-        // Assert
-        verify(student).removeFromFavorites(internship);
-        verify(student).hide(internship);
-    }
-
-    @Test
-    void shouldUnhideInternshipWhenStudentUnhidesIt() throws Exception {
-        // Arrange
-        Student student = studentWithVisibleInternship();
-
-        // Act
-        studentService.unhideInternship(STUDENT_EMAIL, 10L);
-
-        // Assert
-        verify(student).unhide(internship);
-    }
-
-    @Test
-    void shouldAddInternshipToFavoritesWhenStudentMarksIt() throws Exception {
-        // Arrange
-        Student student = studentWithVisibleInternship();
-
-        // Act
-        studentService.addInternshipToFavorites(STUDENT_EMAIL, 10L);
-
-        // Assert
-        verify(student).unhide(internship);
-        verify(student).addToFavorites(internship);
-    }
-
-    @Test
-    void shouldRemoveInternshipFromFavoritesWhenStudentUnmarksIt() throws Exception {
-        // Arrange
-        Student student = studentWithVisibleInternship();
-
-        // Act
-        studentService.removeInternshipFromFavorites(STUDENT_EMAIL, 10L);
-
-        // Assert
-        verify(student).removeFromFavorites(internship);
     }
 
     @Test
@@ -1842,15 +1790,6 @@ public class StudentServiceTest {
         cv.setVisibility(DocumentVisibility.VISIBLE);
         cv.setStudent(dummyStudent);
         return cv;
-    }
-
-    private Student studentWithVisibleInternship() {
-        Student student = spy(dummyStudent);
-
-        when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(student));
-        when(internshipRepository.findByIdAndDeletedFalseAndStatusAndPostedBy_Discipline(10L, ReviewStatus.APPROVED, Discipline.COMPUTER_SCIENCE)).thenReturn(Optional.of(internship));
-
-        return student;
     }
 
     private static String calculateHash(byte[] bytes) throws NoSuchAlgorithmException {

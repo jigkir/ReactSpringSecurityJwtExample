@@ -152,7 +152,7 @@ public class StudentService {
         List<CV> cvs = cvRepository.findByUser(findByEmail(email));
         List<StudentCvResponseDto> studentCvResponseDtos = new ArrayList<>();
 
-        String targetLang =  TraductionService.normalizeLang(lang);
+        String targetLang = TraductionService.normalizeLang(lang);
 
         for (CV cv : cvs) {
             if (!documentService.isReadable(cv)) {
@@ -300,8 +300,6 @@ public class StudentService {
         String targetLang = TraductionService.normalizeLang(lang);
 
         Set<Long> viewedInternshipIds = studentRepository.findViewedInternshipIds(student);
-        Set<Long> hiddenInternshipIds = studentRepository.findHiddenInternshipIds(student);
-        Set<Long> favoriteInternshipIds = studentRepository.findFavoriteInternshipIds(student);
         Set<Long> appliedInternshipIds = applicationRepository.findInternshipIdsByStudent(student);
 
         AcademicSession session = academicSessionService.findSessionOrCurrent(sessionId);
@@ -328,8 +326,6 @@ public class StudentService {
             internshipResponses.add(StudentInternshipResponseDto.of(
                     internship,
                     viewedInternshipIds.contains(internshipId),
-                    hiddenInternshipIds.contains(internshipId),
-                    favoriteInternshipIds.contains(internshipId),
                     translation));
         }
         return internshipResponses;
@@ -342,38 +338,6 @@ public class StudentService {
         internshipRepository
                 .findByIdInAndDeletedFalseAndStatusAndPostedBy_Discipline(internshipIds, ReviewStatus.APPROVED, student.getDiscipline())
                 .forEach(student::markViewed);
-    }
-
-    @Transactional
-    public void hideInternship(String email, long internshipId) throws UserNotFoundException, InternshipNotFoundException {
-        Student student = findByEmail(email);
-        Internship internship = findInternshipVisibleTo(student, internshipId);
-
-        student.removeFromFavorites(internship);
-        student.hide(internship);
-    }
-
-    @Transactional
-    public void unhideInternship(String email, long internshipId) throws UserNotFoundException, InternshipNotFoundException {
-        Student student = findByEmail(email);
-
-        student.unhide(findInternshipVisibleTo(student, internshipId));
-    }
-
-    @Transactional
-    public void addInternshipToFavorites(String email, long internshipId) throws UserNotFoundException, InternshipNotFoundException {
-        Student student = findByEmail(email);
-        Internship internship = findInternshipVisibleTo(student, internshipId);
-
-        student.unhide(internship);
-        student.addToFavorites(internship);
-    }
-
-    @Transactional
-    public void removeInternshipFromFavorites(String email, long internshipId) throws UserNotFoundException, InternshipNotFoundException {
-        Student student = findByEmail(email);
-
-        student.removeFromFavorites(findInternshipVisibleTo(student, internshipId));
     }
 
     @Transactional(readOnly = true)
@@ -632,12 +596,6 @@ public class StudentService {
 
         return documentRepository.findByIdAndUser_Credentials_EmailAndVisibility(documentId, email, DocumentVisibility.VISIBLE)
                 .orElseThrow(() -> new DocumentNotFoundException(documentId));
-    }
-
-    private Internship findInternshipVisibleTo(Student student, long internshipId) throws InternshipNotFoundException {
-        return internshipRepository
-                .findByIdAndDeletedFalseAndStatusAndPostedBy_Discipline(internshipId, ReviewStatus.APPROVED, student.getDiscipline())
-                .orElseThrow(() -> new InternshipNotFoundException(internshipId));
     }
 
     private Interview findStudentInterview(String email, long interviewId) throws InterviewNotFoundException {
