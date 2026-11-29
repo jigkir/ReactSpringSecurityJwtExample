@@ -35,7 +35,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import com.lacouf.rsbjwt.exception.interview.InterviewAlreadyAcceptedException;
 import com.lacouf.rsbjwt.exception.interview.InterviewAlreadyRejectedException;
-import com.lacouf.rsbjwt.exception.interview.InterviewInvalidDateException;
 import com.lacouf.rsbjwt.exception.interview.InterviewInvalidMessageException;
 import com.lacouf.rsbjwt.exception.interview.InterviewNotFoundException;
 
@@ -222,7 +221,7 @@ public class StudentController {
     }
 
     @PutMapping("/applications/offers/{applicationId}/accept")
-    public ResponseEntity<Void> acceptOffer(Authentication authentication, @PathVariable long applicationId) throws StudentAlreadyEmployedException, ApplicationRejectedException, ContractAlreadyExistsException, InternshipApplicationNotFoundException, StudentConsentNotPendingException, ApplicationNotOfferedException {
+    public ResponseEntity<Void> acceptOffer(Authentication authentication, @PathVariable long applicationId) throws StudentAlreadyEmployedException, ApplicationRejectedException, ContractAlreadyExistsException, InternshipApplicationNotFoundException, StudentConsentNotPendingException, ApplicationNotOfferedException, InternshipNotFoundException {
         studentService.acceptOffer(authentication.getName(), applicationId);
         return ResponseEntity.noContent().build();
     }

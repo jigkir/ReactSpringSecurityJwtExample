@@ -1,6 +1,7 @@
 package com.lacouf.rsbjwt.service.contract;
 
 import com.lacouf.rsbjwt.exception.contract.*;
+import com.lacouf.rsbjwt.exception.internship.InternshipNotFoundException;
 import com.lacouf.rsbjwt.exception.session.AcademicSessionNotFoundException;
 import com.lacouf.rsbjwt.exception.signature.IncorrectSignaturePasswordException;
 import com.lacouf.rsbjwt.exception.user.UserNotFoundException;
@@ -458,6 +459,17 @@ public class ContractServiceTest {
 
         // Act + Assert
         assertThrows(StudentAlreadyEmployedException.class, () -> contractService.createContract(offeredApplication()));
+
+        verify(contractRepository, never()).save(any(Contract.class));
+    }
+
+    @Test
+    void shouldThrowInternshipNotFoundExceptionWhenInternshipWasDeleted() {
+        // Arrange
+        internship.markAsDeleted();
+
+        // Act + Assert
+        assertThrows(InternshipNotFoundException.class, () -> contractService.createContract(offeredApplication()));
 
         verify(contractRepository, never()).save(any(Contract.class));
     }

@@ -360,7 +360,7 @@ public class StudentService {
     }
 
     @Transactional
-    public void acceptOffer(String email, long applicationId) throws InternshipApplicationNotFoundException, StudentAlreadyEmployedException, ApplicationRejectedException, ContractAlreadyExistsException, StudentConsentNotPendingException, ApplicationNotOfferedException {
+    public void acceptOffer(String email, long applicationId) throws InternshipApplicationNotFoundException, StudentAlreadyEmployedException, ApplicationRejectedException, ContractAlreadyExistsException, StudentConsentNotPendingException, ApplicationNotOfferedException, InternshipNotFoundException {
 
         InternshipApplication application = findInternshipApplicationByIdAndEmail(applicationId, email);
 

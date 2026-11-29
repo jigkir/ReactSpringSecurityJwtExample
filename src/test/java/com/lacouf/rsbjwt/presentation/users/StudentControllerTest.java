@@ -36,7 +36,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -881,6 +880,17 @@ public class StudentControllerTest {
     void shouldReturnNotFoundWhenAcceptingNonExistentOffer() throws Exception {
         // Arrange
         doThrow(new InternshipApplicationNotFoundException(20L))
+                .when(studentService).acceptOffer(STUDENT_EMAIL, 20L);
+
+        // Act & Assert
+        mockMvc.perform(put("/api/student/applications/offers/20/accept").principal(authentication))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenAcceptingOfferOfDeletedInternship() throws Exception {
+        // Arrange
+        doThrow(new InternshipNotFoundException(10L))
                 .when(studentService).acceptOffer(STUDENT_EMAIL, 20L);
 
         // Act & Assert

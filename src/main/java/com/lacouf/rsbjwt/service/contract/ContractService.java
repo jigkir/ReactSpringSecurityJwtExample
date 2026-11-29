@@ -1,6 +1,7 @@
 package com.lacouf.rsbjwt.service.contract;
 
 import com.lacouf.rsbjwt.exception.contract.*;
+import com.lacouf.rsbjwt.exception.internship.InternshipNotFoundException;
 import com.lacouf.rsbjwt.exception.session.AcademicSessionNotFoundException;
 import com.lacouf.rsbjwt.exception.signature.IncorrectSignaturePasswordException;
 import com.lacouf.rsbjwt.exception.user.UserNotFoundException;
@@ -10,6 +11,7 @@ import com.lacouf.rsbjwt.model.contract.Contract;
 import com.lacouf.rsbjwt.model.document.DocumentLanguage;
 import com.lacouf.rsbjwt.model.contract.ContractParty;
 import com.lacouf.rsbjwt.model.evaluation.intern.InternEvaluation;
+import com.lacouf.rsbjwt.model.internship.Internship;
 import com.lacouf.rsbjwt.model.internship_tracking.InternshipTracking;
 import com.lacouf.rsbjwt.model.notification.NotificationType;
 import com.lacouf.rsbjwt.model.user.Student;
@@ -57,7 +59,7 @@ public class ContractService {
     }
 
     @Transactional
-    public void createContract(InternshipApplication application) throws ContractAlreadyExistsException, StudentAlreadyEmployedException, ApplicationRejectedException, ApplicationNotOfferedException {
+    public void createContract(InternshipApplication application) throws ContractAlreadyExistsException, StudentAlreadyEmployedException, ApplicationRejectedException, ApplicationNotOfferedException, InternshipNotFoundException {
         checkIfContractCanBeCreated(application);
 
         Contract contract = contractRepository.save(new Contract(application, LocalDateTime.now(clock)));
@@ -137,7 +139,13 @@ public class ContractService {
         notificationService.notifyIfAbsent(evaluation.getToFillNotification(), evaluation.getId(), tracking.getEmployer());
     }
 
-    private void checkIfContractCanBeCreated(InternshipApplication application) throws ContractAlreadyExistsException, StudentAlreadyEmployedException, ApplicationRejectedException, ApplicationNotOfferedException {
+    private void checkIfContractCanBeCreated(InternshipApplication application) throws ContractAlreadyExistsException, StudentAlreadyEmployedException, ApplicationRejectedException, ApplicationNotOfferedException, InternshipNotFoundException {
+        Internship internship = application.getInternship();
+
+        if (internship.isDeleted()) {
+            throw new InternshipNotFoundException(internship.getId());
+        }
+
         if (contractRepository.existsByStudentAndInternship(application.getStudent(), application.getInternship())) {
             throw new ContractAlreadyExistsException(application.getId());
         }
