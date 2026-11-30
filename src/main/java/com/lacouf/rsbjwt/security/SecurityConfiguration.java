@@ -150,10 +150,6 @@ public class SecurityConfiguration {
         //    Required if your frontend sends credentials.
         configuration.setAllowCredentials(true);
 
-        // 5. (Optional) Specify exposed headers
-        //    If your frontend needs to read headers from the response (e.g., a custom header)
-        // configuration.setExposedHeaders(List.of("Custom-Header"));
-
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         // Apply this configuration to all paths /**
         source.registerCorsConfiguration("/**", configuration);
