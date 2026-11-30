@@ -14,9 +14,9 @@ import com.lacouf.rsbjwt.exception.interview.*;
 import com.lacouf.rsbjwt.exception.session.AcademicSessionNotFoundException;
 import com.lacouf.rsbjwt.exception.user.UserAlreadyExistsException;
 import com.lacouf.rsbjwt.exception.user.UserNotFoundException;
+import com.lacouf.rsbjwt.service.dto.request.RejectionDto;
 import com.lacouf.rsbjwt.service.dto.request.document.DocumentUploadDto;
 import com.lacouf.rsbjwt.service.dto.request.internship.ViewedInternshipsDto;
-import com.lacouf.rsbjwt.service.dto.request.interview.InterviewRejectionDto;
 import com.lacouf.rsbjwt.service.dto.request.signup.StudentSignUpDto;
 import com.lacouf.rsbjwt.service.dto.response.application.InternshipApplicationResponseDto;
 import com.lacouf.rsbjwt.service.dto.response.document.DocumentFileResponseDto;
@@ -208,7 +208,7 @@ public class StudentController {
     }
 
     @PutMapping("/interviews/{interviewId}/refuse")
-    public ResponseEntity<Void> rejectInterviewOffer(Authentication authentication, @PathVariable long interviewId, @Valid @RequestBody InterviewRejectionDto rejection) throws InterviewAlreadyRejectedException, InterviewNotFoundException, InterviewCancelledException, InterviewAlreadyAcceptedException, InterviewAlreadyPassedException {
+    public ResponseEntity<Void> rejectInterviewOffer(Authentication authentication, @PathVariable long interviewId, @Valid @RequestBody RejectionDto rejection) throws InterviewAlreadyRejectedException, InterviewNotFoundException, InterviewCancelledException, InterviewAlreadyAcceptedException, InterviewAlreadyPassedException {
         studentService.rejectInterviewOffer(authentication.getName(), interviewId, rejection.comment());
         return ResponseEntity.noContent().build();
     }

@@ -34,7 +34,7 @@ public class CV extends Document {
     private AcademicSession session;
 
     @Enumerated(EnumType.STRING)
-    private TranslationStatus  translationStatus;
+    private TranslationStatus translationStatus;
 
     @ElementCollection
     @CollectionTable(name = "cv_translations", joinColumns = @JoinColumn(name = "cv_id"))
@@ -59,6 +59,16 @@ public class CV extends Document {
 
     public void setStudent(Student student) {
         setUser(student);
+    }
+
+    public void approve() {
+        this.status = ReviewStatus.APPROVED;
+        this.rejectionComment = null;
+    }
+
+    public void reject(String comment) {
+        this.status = ReviewStatus.REJECTED;
+        this.rejectionComment = comment;
     }
 
     public void replaceTranslations(Map<String, TranslatedContent> newOnes) {

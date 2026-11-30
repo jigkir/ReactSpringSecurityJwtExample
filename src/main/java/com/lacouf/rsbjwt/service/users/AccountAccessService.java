@@ -21,8 +21,6 @@ import java.util.List;
 
 @Service
 public class AccountAccessService {
-    private static final String ACCESS_REQUEST_MESSAGE = "%s %s (%s) signed in and is waiting for access approval.";
-
     private final StudentRepository studentRepository;
     private final UserAppRepository userAppRepository;
 
@@ -99,9 +97,10 @@ public class AccountAccessService {
     }
 
     private void notifyManagersOfAccessRequest(Student student) {
-        String message = String.format(ACCESS_REQUEST_MESSAGE, student.getFirstName(), student.getLastName(), student.getEmail());
+        NotificationType type = NotificationType.STUDENT_ACCESS_REQUESTED;
+        String message = String.format(type.getMessage(), student.getFirstName(), student.getLastName(), student.getEmail());
 
-        notificationService.notifyManagers(NotificationType.STUDENT_ACCESS_REQUESTED, message, student.getId());
+        notificationService.notifyManagers(type, message, student.getId());
     }
 
     private StudentAccessResponseDto saveAndCloseAccessRequest(Student student) {

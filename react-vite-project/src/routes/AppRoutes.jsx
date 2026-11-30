@@ -26,35 +26,35 @@
  * module (no `const X = PATHS.FOO;` outside a function): at load time it does not exist yet.
  */
 
-import {generatePath, Navigate, Outlet, Route, useOutletContext} from "react-router-dom";
-import {ACCOUNT_STATUS} from "../utils/AccountStatus.js";
-import Home from "../components/Home.jsx";
-import About from "../components/About.jsx";
+import {Navigate, Outlet, Route, useOutletContext} from "react-router-dom";
+import {ACCOUNT_STATUS} from "../utils/status/AccountStatus.js";
+import Home from "../components/page/Home.jsx";
+import About from "../components/page/About.jsx";
 import Login from "../components/page/auth/Login.jsx";
 import Signup from "../components/page/auth/Signup.jsx";
 import Logout from "../components/page/auth/Logout.jsx";
-import ErrorPage from "../components/ErrorPage.jsx";
+import ErrorPage from "../components/page/ErrorPage.jsx";
 import ExpiredUser from "../components/page/ExpiredUser.jsx";
-import Users from "../components/page/Users.jsx";
-import Tracking from "../components/page/Tracking.jsx";
-import Portfolio from "../components/page/portfolio/Portfolio.jsx";
-import ContractFile from "../components/contracts/ContractFile.jsx";
+import Users from "../components/page/manager/Users.jsx";
+import Tracking from "../components/page/manager/Tracking.jsx";
+import Portfolio from "../components/page/student/Portfolio.jsx";
+import ContractFile from "../components/features/contracts/ContractFile.jsx";
 import StudentInternships from "../components/page/student/Internships.jsx";
 import StudentInterviews from "../components/page/student/Interviews.jsx";
 import StudentOffers from "../components/page/student/Offers.jsx";
-import StudentContracts from "../components/page/student/contracts/Contracts.jsx";
-import ManagerCv from "../components/page/manager/Cv.jsx";
+import StudentContracts from "../components/page/student/Contracts.jsx";
+import ManagerCv from "../components/page/manager/Cvs.jsx";
 import ManagerInternships from "../components/page/manager/Internships.jsx";
 import ManagerContracts from "../components/page/manager/Contracts.jsx";
 import ManagerStudentStatuses from "../components/page/manager/StudentStatuses.jsx";
-import PostInternship from "../components/page/employer/internship/PostInternship.jsx";
-import Applications from "../components/page/employer/application/Applications.jsx";
-import ViewApplications from "../components/page/employer/application/ViewApplications.jsx";
-import EmployerInterviews from "../components/page/employer/interview/EmployerInterviews.jsx";
-import EmployerContracts from "../components/page/employer/contracts/Contracts.jsx";
-import WorkplaceEvaluationFile from "../components/WorkplaceEvaluation/WorkplaceEvaluationFile.jsx";
-import WorkplaceEvaluationsManager from "../components/page/manager/WorkplaceEvaluation/WorkplaceEvaluation.jsx";
-import WorkplaceEvaluations from "../components/page/teacher/WorkplaceEvaluations.jsx";
+import PostInternship from "../components/page/employer/Internships.jsx";
+import Applications from "../components/page/employer/Applications.jsx";
+import EmployerInterviews from "../components/page/employer/Interviews.jsx";
+import EmployerContracts from "../components/page/employer/Contracts.jsx";
+import EvaluationFile from "../components/features/evaluations/EvaluationFile.jsx";
+import WorkplaceEvaluationsManager from "../components/page/manager/Evaluations.jsx";
+import WorkplaceEvaluations from "../components/page/teacher/Evaluations.jsx";
+import {generatePath} from "react-router-dom";
 
 export const ROLE = {
     STUDENT: "STUDENT",
@@ -106,7 +106,6 @@ export const PATHS = {
     // Employer
     EMPLOYER_INTERNSHIPS: "/employer/internships",
     EMPLOYER_APPLICATIONS: "/employer/applications",
-    EMPLOYER_APPLICATION: "/employer/applications/:id",
     EMPLOYER_INTERVIEWS: "/employer/interviews",
     EMPLOYER_CONTRACTS: "/employer/contracts",
     EMPLOYER_CONTRACT: "/employer/contracts/:id",
@@ -115,12 +114,9 @@ export const PATHS = {
     NOT_FOUND: "*",
 };
 
-/** "/employer/applications/12": the applications of one internship offer. */
-export const employerApplicationPath = (internshipId) =>
-    generatePath(PATHS.EMPLOYER_APPLICATION, {id: internshipId});
-
 /** URL of a contract page from a pattern of PATHS (STUDENT_CONTRACT, MANAGER_CONTRACT, EMPLOYER_CONTRACT). */
 export const contractFilePath = (pattern, contractId) => generatePath(pattern, {id: contractId});
+export const evaluationFilePath = (pattern, evaluationId) => generatePath(pattern, {id: evaluationId});
 // endregion
 
 // region The routes (order = order of the navbar links)
@@ -174,7 +170,7 @@ export const ROUTES = [
         home: [ROLE.TEACHER],
         element: () => <WorkplaceEvaluations/>
     },
-    {path: PATHS.TEACHER_EVALUATION, roles: [ROLE.TEACHER], element: () => <WorkplaceEvaluationFile/>},
+    {path: PATHS.TEACHER_EVALUATION, roles: [ROLE.TEACHER], element: () => <EvaluationFile/>},
 
     // ───────── Manager ─────────
     {
@@ -197,7 +193,7 @@ export const ROUTES = [
         home: [ROLE.MANAGER],
         element: () => <WorkplaceEvaluationsManager/>
     },
-    {path: PATHS.MANAGER_EVALUATION, roles: [ROLE.MANAGER], element: () => <WorkplaceEvaluationFile/>},
+    {path: PATHS.MANAGER_EVALUATION, roles: [ROLE.MANAGER], element: () => <EvaluationFile/>},
     {
         path: PATHS.MANAGER_USERS, roles: [ROLE.MANAGER], nav: {MANAGER: "navbar.users"}, home: [ROLE.MANAGER],
         element: ({user}) => <Users user={user}/>
@@ -223,10 +219,6 @@ export const ROUTES = [
         path: PATHS.EMPLOYER_APPLICATIONS, roles: [ROLE.EMPLOYER], nav: {EMPLOYER: "navbar.applications"},
         home: [ROLE.EMPLOYER],
         element: ({user}) => <Applications user={user}/>
-    },
-    {
-        path: PATHS.EMPLOYER_APPLICATION, roles: [ROLE.EMPLOYER],
-        element: ({user}) => <ViewApplications user={user}/>
     },
     {
         path: PATHS.EMPLOYER_INTERVIEWS, roles: [ROLE.EMPLOYER], nav: {EMPLOYER: "navbar.interviews"},

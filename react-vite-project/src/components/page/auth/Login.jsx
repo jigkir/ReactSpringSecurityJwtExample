@@ -1,20 +1,20 @@
 import {useState} from "react";
 import {Navigate, useNavigate, useOutletContext} from "react-router-dom";
-import {getAuthClasses} from "../../../styles/AppStyles.jsx";
-import Button from "../../../styles/Button.jsx";
-import {getCurrentUser, getCvCount, login} from "../../api/Api.jsx";
-import {devLoginAs} from "../../api/DevApi.jsx";
+import {getAuthClasses} from "../../../styles/theme/AppStyles.jsx";
+import Button from "../../../styles/ui/Button.jsx";
+import {getCurrentUser, getCvCount, login} from "../../shared/core/api/Api.jsx";
+import {devLoginAs} from "../../shared/core/api/DevApi.jsx";
 import {
     EmailField,
     PasswordField,
     SubmitButton,
     translateWarning,
     validateField,
-} from "../../../utils/CommonFields.jsx";
+} from "../../../utils/forms/CommonFields.jsx";
 import {useTranslation} from "react-i18next";
-import {i18nError} from "../../../utils/i18nError.jsx";
-import {useDevMode} from "../../dev/DevMode.jsx";
-import DevLoginPanel from "../../dev/DevLoginPanel.jsx";
+import {i18nError} from "../../../utils/i18n/i18nError.jsx";
+import {useDevMode} from "../../shared/core/dev/DevMode.jsx";
+import DevLoginPanel from "../../shared/core/dev/DevLoginPanel.jsx";
 import {PATHS} from "../../../routes/AppRoutes.jsx";
 
 const DEFAULT_WARNINGS = {email: "", password: ""};

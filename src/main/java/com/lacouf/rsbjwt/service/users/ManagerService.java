@@ -151,8 +151,7 @@ public class ManagerService {
 
         boolean isFirstApprovedCv = !hasVisibleApprovedCv(cv.getStudent());
 
-        cv.setStatus(ReviewStatus.APPROVED);
-        cv.setRejectionComment(null);
+        cv.approve();
 
         notifyStudentOfCvReviewDecision(cv, NotificationType.CV_APPROVED, NotificationType.CV_APPROVED.getMessage());
 
@@ -175,8 +174,7 @@ public class ManagerService {
             return toManagerCvResponseDto(cv);
         }
 
-        cv.setStatus(ReviewStatus.REJECTED);
-        cv.setRejectionComment(comment);
+        cv.reject(comment);
 
         notifyStudentOfCvReviewDecision(cv, NotificationType.CV_REJECTED, comment);
         eventPublisher.publishEvent(CVChangedEvent.of(cv));
