@@ -3,73 +3,34 @@
  * and validation helpers for the teacher's workplace evaluation form
  * (Évaluation du milieu de stage).
  */
-
-/** TO REVIEW !!!!!!
-export const CONTRACT_ROLES = {
-    MANAGER: {basePath: "/manager/evaluations"},
-   TEACHER: {basePath: "/teacher/evaluations"}
-};
-*/
-
-export const EVALUATION_RATINGS = [
-    "TOTALLY_AGREE",
-    "SOMEWHAT_AGREE",
-    "SOMEWHAT_DISAGREE",
-    "TOTALLY_DISAGREE",
-    "CANNOT_SAY",
-];
-
 export const DISAGREE_RATINGS = new Set([
     "SOMEWHAT_DISAGREE",
     "TOTALLY_DISAGREE",
 ]);
-
-export const PREFERRED_STAGE_OPTIONS = ["FIRST", "SECOND"];
-
-export const INTERN_CAPACITY_OPTIONS = [
-    "ONE",
-    "TWO",
-    "THREE",
-    "MORE_THAN_THREE",
-];
-
 // Each criterion maps to formData.criteria[key] and i18n keys
 export const EVALUATION_CRITERIA = [
-    { key: "tasksMatchAgreement" },
-    { key: "onboardingMeasures" },
-    { key: "healthAndSafetyCompliant" },
-    { key: "workClimatePleasant" },
-    { key: "publicTransitAccessible" },
-    { key: "supervisorCommunicationSmooth" },
-    { key: "equipmentAdequate" },
-    { key: "workloadAcceptable" },
-    { key: "salaryInteresting", extra: "hourlySalary" },
-    { key: "supervisionSufficient", extra: "supervisionHoursPerWeek" },
+    {key: "tasksMatchAgreement"},
+    {key: "onboardingMeasures"},
+    {key: "healthAndSafetyCompliant"},
+    {key: "workClimatePleasant"},
+    {key: "publicTransitAccessible"},
+    {key: "supervisorCommunicationSmooth"},
+    {key: "equipmentAdequate"},
+    {key: "workloadAcceptable"},
+    {key: "salaryInteresting", extra: "hourlySalary"},
+    {key: "supervisionSufficient", extra: "supervisionHoursPerWeek"},
 ];
 
 /** TO REVIEW !!!!!!
-export const getEvaluationRole = (user) => {
-    const role = (user?.role ?? "").toString().replace("ROLE_", "");
-    return CONTRACT_ROLES[role] ?? CONTRACT_ROLES.MANAGER;
-}
-*/
+ export const getEvaluationRole = (user) => {
+ const role = (user?.role ?? "").toString().replace("ROLE_", "");
+ return CONTRACT_ROLES[role] ?? CONTRACT_ROLES.MANAGER;
+ }
+ */
 
-export const createEmptyShiftRange = () => ({ from: "", to: "" });
-
-const toScreamingSnakeCase = (str) =>
-    str.replace(/[A-Z]/g, (letter) => `_${letter}`).toUpperCase();
-
+export const createEmptyShiftRange = () => ({from: "", to: ""});
 const toCamelCase = (str) =>
     str.toLowerCase().replace(/_([a-z0-9])/g, (_, char) => char.toUpperCase());
-
-const emptyToNull = (val) => {
-    if (val == null) return null;
-    const str = String(val).trim();
-    if (str === "") return null;
-    const num = Number(str);
-    return Number.isNaN(num) ? null : num;
-};
-
 const emptyToString = (val) => (val == null ? "" : val);
 
 /**
@@ -146,7 +107,7 @@ export const normalizeFetchedEvaluation = (backendData = {}) => {
                 backendData.generalObservations?.variableShifts ??
                 backendData.variableShifts ??
                 null,
-            ...(normalizedShiftRanges ? { shiftRanges: normalizedShiftRanges } : {}),
+            ...(normalizedShiftRanges ? {shiftRanges: normalizedShiftRanges} : {}),
         },
     };
 };
@@ -202,28 +163,28 @@ export const createInitialEvaluation = (existing = {}) => {
 };
 
 export const hasDisagreement = (criteria = {}) =>
-    EVALUATION_CRITERIA.some(({ key }) => DISAGREE_RATINGS.has(criteria[key]));
+    EVALUATION_CRITERIA.some(({key}) => DISAGREE_RATINGS.has(criteria[key]));
 
 /**
  * Validates the evaluation form before submission.
  * Returns an object of { fieldKey: translationKey } (empty object when valid).
  */
-export function validateEvaluation(formData, { requireComplete = false } = {}) {
+export function validateEvaluation(formData, {requireComplete = false} = {}) {
     if (!formData) {
-        return requireComplete ? { form: "workplaceEvaluation.errors.ratingRequired" } : {};
+        return requireComplete ? {form: "workplaceEvaluation.errors.ratingRequired"} : {};
     }
     const normalized = createInitialEvaluation(formData);
     const errors = {};
-    const { criteria, comments, generalObservations } = normalized;
+    const {criteria, comments, generalObservations} = normalized;
 
     if (requireComplete) {
-        for (const { key } of EVALUATION_CRITERIA) {
+        for (const {key} of EVALUATION_CRITERIA) {
             if (!criteria[key]) {
                 errors[`criteria.${key}`] = "workplaceEvaluation.errors.ratingRequired";
             }
         }
 
-        const { month1, month2, month3 } = criteria.supervisionHoursPerWeek;
+        const {month1, month2, month3} = criteria.supervisionHoursPerWeek;
         if (
             String(month1).trim() === "" ||
             String(month2).trim() === "" ||
@@ -274,46 +235,4 @@ export function validateEvaluation(formData, { requireComplete = false } = {}) {
     }
 
     return errors;
-}
-
-/**
- * Normalizes form state into the JSON payload expected by the backend.
- */
-export function buildEvaluationPayload(formData) {
-    const normalized = createInitialEvaluation(formData);
-    const { criteria, comments, generalObservations } = normalized;
-
-    const ratings = {};
-    for (const { key } of EVALUATION_CRITERIA) {
-        const value = criteria[key];
-        if (value !== "" && value != null) {
-            ratings[toScreamingSnakeCase(key)] = value;
-        }
-    }
-
-    return {
-        ratings,
-        supervisionHoursPerWeek: {
-            month1: emptyToNull(criteria.supervisionHoursPerWeek.month1),
-            month2: emptyToNull(criteria.supervisionHoursPerWeek.month2),
-            month3: emptyToNull(criteria.supervisionHoursPerWeek.month3),
-        },
-        hourlySalary: emptyToNull(criteria.hourlySalary),
-        comments: (comments ?? "").trim(),
-        generalObservations: {
-            preferredForStage: generalObservations.preferredForStage || null,
-            openToInternCount: generalObservations.openToInternCount || null,
-            wouldWelcomeSameInternAgain: generalObservations.wouldWelcomeSameInternAgain,
-            variableShifts: generalObservations.variableShifts,
-            shiftRanges:
-                generalObservations.variableShifts === true
-                    ? (generalObservations.shiftRanges ?? [])
-                        .filter((r) => r.from?.trim() && r.to?.trim())
-                        .map((r) => ({
-                            from: r.from.trim(),
-                            to: r.to.trim(),
-                        }))
-                    : [],
-        },
-    };
 }
