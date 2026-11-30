@@ -451,6 +451,7 @@
     "retryBtn": "Reload offers",
     "notFound": "This offer no longer exists. The list has been refreshed.",
     "actionFailed": "The action failed. Please try again.",
+    "noActionsAvailable": "No actions available: students have already applied to this offer.",
     "rejectAsk": "Why are you rejecting this offer? The employer will see this reason and can fix the offer.",
     "editRejectAsk": "Edit the reason for rejection. The employer will see the update.",
     "rejectPlaceholder": "Reason for rejection (required)",

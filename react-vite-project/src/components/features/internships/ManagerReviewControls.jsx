@@ -24,6 +24,7 @@ function ManagerReviewControls({internship, dark, onEdit, onReviewed, onError}) 
     const {id, title} = internship;
     const isApproved = internship.status === "APPROVED";
     const isRejected = internship.status === "REJECTED";
+    const hasApplications = internship.hasApplications === true;
 
     const decide = async (request) => {
         setBusy(true);
@@ -44,6 +45,14 @@ function ManagerReviewControls({internship, dark, onEdit, onReviewed, onError}) 
         setComment(internship.rejectionComment ?? "");
         setRejecting(true);
     };
+
+    if (hasApplications) {
+        return (
+            <p className={`w-full text-sm ${dark ? "text-slate-400" : "text-slate-600"}`} role="note">
+                {t("managerInternships.noActionsAvailable")}
+            </p>
+        );
+    }
 
     if (rejecting) {
         return (
