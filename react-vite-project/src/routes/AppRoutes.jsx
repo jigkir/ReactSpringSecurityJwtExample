@@ -220,10 +220,6 @@ export const ROUTES = [
         home: [ROLE.EMPLOYER],
         element: ({user}) => <Applications user={user}/>
     },
-    // {
-    //     path: PATHS.EMPLOYER_APPLICATION, roles: [ROLE.EMPLOYER],
-    //     element: ({user}) => <ViewApplications user={user}/>
-    // },
     {
         path: PATHS.EMPLOYER_INTERVIEWS, roles: [ROLE.EMPLOYER], nav: {EMPLOYER: "navbar.interviews"},
         home: [ROLE.EMPLOYER],

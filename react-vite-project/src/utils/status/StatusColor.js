@@ -35,8 +35,6 @@ export const colorOf = (value) => COLOR_BY_STATUS[value] ?? COLOR.YELLOW;
 /** True when `selected` is ALL or equals the item's color (an item without color only matches ALL). */
 export const matchesColor = (itemColor, selected = ALL) => selected === ALL || itemColor === selected;
 
-export const isColorValue = (value) => COLOR_VALUES.includes(value);
-
 // ─── Card border from the filter color ────────────────────────────────────────
 
 // Status understood by getInternshipCardClasses / getStatusBorder for each filter color

@@ -314,10 +314,6 @@ export function useCvFilters(docs) {
     };
 }
 
-export function sortApplication(applications, id) {
-    return applications.filter(app => app.internshipId === id);
-}
-
 // ─── 5. Manager student statuses ─────────────────────────────────────────────
 
 export function filterStudentStatuses(list, {

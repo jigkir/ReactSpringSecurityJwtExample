@@ -14,26 +14,23 @@ import {createInitialEvaluation, validateEvaluation} from "../evaluations/Workpl
 export const EVALUATION_ROLES = {
     TEACHER: {
         can: {fill: true, sign: true, openFile: true},
-        fetchList: (...args) => fetchWorkplaceEvaluations(...args),
-        fetchFile: (...args) => getWorkplaceEvaluationFile(...args),
-        save: (...args) => saveWorkplaceEvaluations(...args),
-        sign: (...args) => signWorkplaceEvaluation(...args),
-        devSign: (...args) => devSignWorkplaceEvaluation(...args),
+        fetchList: fetchWorkplaceEvaluations,
+        fetchFile: getWorkplaceEvaluationFile,
+        save: saveWorkplaceEvaluations,
+        sign: signWorkplaceEvaluation,
+        devSign: devSignWorkplaceEvaluation,
         i18nPrefix: "workplaceEvaluation",
         subtitleKey: "workplaceEvaluation.subtitle",
         statusPage: "teacherEvaluations",
         actionsKey: "teacher",
-        get basePath() {
-            return PATHS.TEACHER_EVALUATIONS;
-        },
         get filePath() {
             return PATHS.TEACHER_EVALUATION;
         },
     },
     MANAGER: {
         can: {fill: false, sign: false, openFile: true},
-        fetchList: (...args) => fetchWorkplaceEvaluationsManager(...args),
-        fetchFile: (...args) => getWorkplaceEvaluationFileManager(...args),
+        fetchList: fetchWorkplaceEvaluationsManager,
+        fetchFile: getWorkplaceEvaluationFileManager,
         save: null,
         sign: null,
         devSign: null,
@@ -41,9 +38,6 @@ export const EVALUATION_ROLES = {
         subtitleKey: "workplaceEvaluation.subtitlemanager",
         statusPage: "managerEvaluations",
         actionsKey: null,
-        get basePath() {
-            return PATHS.MANAGER_EVALUATIONS;
-        },
         get filePath() {
             return PATHS.MANAGER_EVALUATION;
         },

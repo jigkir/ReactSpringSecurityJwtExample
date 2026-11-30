@@ -21,13 +21,6 @@ export const EVALUATION_CRITERIA = [
     {key: "supervisionSufficient", extra: "supervisionHoursPerWeek"},
 ];
 
-/** TO REVIEW !!!!!!
- export const getEvaluationRole = (user) => {
- const role = (user?.role ?? "").toString().replace("ROLE_", "");
- return CONTRACT_ROLES[role] ?? CONTRACT_ROLES.MANAGER;
- }
- */
-
 export const createEmptyShiftRange = () => ({from: "", to: ""});
 const toCamelCase = (str) =>
     str.toLowerCase().replace(/_([a-z0-9])/g, (_, char) => char.toUpperCase());

@@ -44,13 +44,13 @@ const consentOf = (offer) => CONSENT_ICON[offer.studentInternshipConsent] ? offe
 const offerColor = (offer) => colorOf(consentOf(offer));
 
 // <Offers />  full page (route /offers), filterable by status color (initial value from ?status=)
-function OfferList({user}) {
+function OfferList() {
     const {dark} = useOutletContext();
     const {t} = useTranslation();
     const {refresh: refreshNotifications} = useNotifications();
     const {hash} = useLocation();
     const s = getPostInternshipClasses(dark);
-    const role = getOfferRole(user);
+    const role = getOfferRole();
 
     const [status, setStatus] = useColorFilter("status");
     // While a color is selected, every card gets a full border of that color

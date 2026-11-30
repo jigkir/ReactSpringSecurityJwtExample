@@ -2,10 +2,10 @@ import {acceptOffer, denyOffer, getStudentOffers} from "../../components/shared/
 
 export const OFFER_ROLES = {
     STUDENT: {
-        fetchList: (...args) => getStudentOffers(...args),
-        accept: (...args) => acceptOffer(...args),
-        deny: (...args) => denyOffer(...args),
+        fetchList: getStudentOffers,
+        accept: acceptOffer,
+        deny: denyOffer,
     },
 };
 
-export const getOfferRole = (user) => OFFER_ROLES.STUDENT;
+export const getOfferRole = () => OFFER_ROLES.STUDENT;

@@ -2,10 +2,10 @@ import {getUsers, reactivateUser, denyUser} from "../../components/shared/core/a
 
 export const USER_ROLES = {
     MANAGER: {
-        fetchList: (...args) => getUsers(...args),
-        reactivate: (...args) => reactivateUser(...args),
-        deny: (...args) => denyUser(...args),
+        fetchList: getUsers,
+        reactivate: reactivateUser,
+        deny: denyUser,
     },
 };
 
-export const getUserRole = (user) => USER_ROLES.MANAGER;
+export const getUserRole = () => USER_ROLES.MANAGER;

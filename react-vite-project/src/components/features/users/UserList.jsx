@@ -21,7 +21,7 @@ function UserList({user}) {
     const isLoggedIn = Boolean(user?.isLoggedIn);
     const {dark} = useOutletContext();
     const s = getPostInternshipClasses(dark);
-    const role = getUserRole(user);
+    const role = getUserRole();
 
     const fetchUsers = useCallback(async () => {
         if (!isLoggedIn) return null;

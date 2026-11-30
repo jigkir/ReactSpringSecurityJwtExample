@@ -27,7 +27,7 @@ import PdfFilePage from "../../shared/documents/PdfFilePage.jsx";
 const ContractFile = () => {
     const {dark, user} = useOutletContext();
     const {id} = useParams();
-    const {basePath} = getContractRole(user);
+    const {filePath} = getContractRole(user);
     const contractId = Number(id);
 
     // Opening the contract closes its notification (must be memoized)
@@ -36,7 +36,7 @@ const ContractFile = () => {
 
     return (
         <PdfFilePage
-            dark={dark} id={contractId} backTo={basePath}
+            dark={dark} id={contractId} backTo={filePath.replace(/\/:id$/, "")}
             titleKey="managerContracts.file.title" subtitleKey="managerContracts.file.subtitle"
             backKey="managerContracts.file.back" docType="contract"
             fetchFile={getContractFile}
