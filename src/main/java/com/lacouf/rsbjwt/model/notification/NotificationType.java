@@ -18,7 +18,7 @@ public enum NotificationType {
     INTERVIEW_REFUSED(TargetType.INTERVIEW, "Interview Refused", "A student has refused your interview invitation."),
     INTERVIEW_CANCELLED_STUDENT_HIRED(TargetType.INTERVIEW, "Interview Cancelled", "An interview was cancelled because the student was hired elsewhere."),
 
-    STUDENT_ACCESS_REQUESTED(TargetType.STUDENT_ACCOUNT, "Student Access Requested", null),
+    STUDENT_ACCESS_REQUESTED(TargetType.STUDENT_ACCOUNT, "Student Access Requested", "%s %s (%s) signed in and is waiting for access approval."),
 
     NEW_CONTRACT(TargetType.CONTRACT, "New Contract", "A new internship contract has been added. You can sign it once the student and the employer have signed."),
     CONTRACT_TO_SIGN_BY_MANAGER(TargetType.CONTRACT, "Contract Ready To Sign", "The student and the employer have signed: the contract is ready for your signature."),
