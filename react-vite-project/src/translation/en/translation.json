@@ -631,7 +631,6 @@
   "employerInternship": {
     "openInterviewPicker": "Invite to an interview",
     "editInterviewPicker": "Edit interview invitation",
-    "closeInterviewPicker": "Close interview form",
     "cancelInterview": "Cancel Interview"
   },
   "internshipFilters": {

@@ -2,9 +2,9 @@ import {useTranslation} from "react-i18next";
 import Button from "../../../styles/ui/Button.jsx";
 
 function InterviewActions({
-                                             dark, role, isStudentAwaiting, isEmployerEditable, busy, rejecting,
-                                             onAccept, onStartReject, onDeny, onCloseForm, onEdit, onCancel, editing,
-                                         }) {
+                              dark, role, isStudentAwaiting, isEmployerEditable, busy, rejecting,
+                              onAccept, onStartReject, onDeny, onCloseForm, onEdit, onCancel, editing,
+                          }) {
     const {t} = useTranslation();
     if (!role) return null;
     if (role.can.accept && role.can.reject && isStudentAwaiting) {
@@ -31,10 +31,11 @@ function InterviewActions({
     if (role.can.edit && isEmployerEditable) {
         return (
             <div className="mt-4 flex justify-end gap-2">
-                <Button tone={editing ? "danger" : "warning"} dark={dark} icon={editing ? "close" : "edit"}
-                        aria-expanded={editing} onClick={onEdit}>
-                    {editing ? t("employerInternship.closeInterviewPicker") : t("employerInternship.editInterviewPicker")}
-                </Button>
+                {!editing && (
+                    <Button tone="warning" dark={dark} icon="edit" onClick={onEdit}>
+                        {t("employerInternship.editInterviewPicker")}
+                    </Button>
+                )}
                 {role.can.cancel && (
                     <Button tone="danger" dark={dark} icon="close" disabled={busy} onClick={onCancel}>
                         {t("employerInternship.cancelInterview")}
