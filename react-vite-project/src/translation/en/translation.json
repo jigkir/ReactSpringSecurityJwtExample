@@ -401,6 +401,7 @@
     "managerUsersLink": "Review student access",
     "managerTrackingLink": "Assign teachers to internships",
     "teacherEvaluationsLink": "Evaluate internship workplaces",
+    "managerEvaluationsLink": "Workplace evaluations",
     "managerStudentStatusesLink": "Track students"
   },
   "applicationsPage": {
@@ -419,8 +420,7 @@
     "unknownInternship": "Unknown internship",
     "fromInternship": "Applications for the offer",
     "applicationCount_one": "{{count}} application",
-    "applicationCount_other": "{{count}} applications",
-    "openInternship": "View all candidates for this offer"
+    "applicationCount_other": "{{count}} applications"
   },
   "applicationCard": {
     "coverLetter": "Preview cover letter",
@@ -738,6 +738,11 @@
     "errorTooShort": "Add a message and the meeting details (link, phone number or address).",
     "errorTooLong": "The message can have up to 500 characters and the details up to 255.",
     "errorInvalidPhoneNumber": "Invalid phone number",
+    "usePhoneQuestionStart": "Do you want to use",
+    "usePhoneQuestionEnd": "for the interview?",
+    "usePhoneYes": "Yes, use this number",
+    "usePhoneNo": "No, use another number",
+    "errorPhoneChoice": "Please answer whether you want to use this phone number.",
     "loading": "Loading interview...",
     "loadError": "Unable to load interview. Please try again.",
     "meetingTypes": {
@@ -834,6 +839,7 @@
     "loadError": "Could not load interviews.",
     "empty": "You have not scheduled any interviews yet.",
     "noMatch": "No interviews match this filter.",
+    "confirmCancel": "Do you really want to cancel this interview?",
     "statusAria": "Filter by status",
     "invalidDate": "Invalid date",
     "message": "Meeting message",
