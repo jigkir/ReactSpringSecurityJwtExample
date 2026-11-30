@@ -77,7 +77,7 @@ function ManagerReviewControls({internship, dark, onEdit, onReviewed, onError}) 
 
     return (
         <>
-            {onEdit && (
+            {onEdit && !isRejected && (
                 <Button tone="warning" dark={dark} icon="edit" disabled={busy}
                         aria-label={t("managerInternships.editBtnAria", {title})}
                         onClick={() => onEdit(internship)}>
@@ -85,7 +85,7 @@ function ManagerReviewControls({internship, dark, onEdit, onReviewed, onError}) 
                 </Button>
             )}
             {isRejected ? (
-                <Button tone="neutral" lockTone dark={dark} icon="edit" disabled={busy}
+                <Button tone="warning" dark={dark} icon="edit" disabled={busy}
                         aria-label={t("managerInternships.editReasonBtnAria", {title})}
                         onClick={startRejecting}>
                     {t("managerInternships.editReasonBtn")}
