@@ -1,15 +1,15 @@
-import {Navigate, useNavigate, useOutletContext} from "react-router-dom";
+import {Link, Navigate, useOutletContext} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import Icon from "../../styles/ui/Icon.jsx";
-import Button from "../../styles/ui/Button.jsx";
 import {ACCOUNT_STATUS} from "../../utils/status/AccountStatus.js";
 import {PATHS} from "../../routes/AppRoutes.jsx";
+import {getNavbarClasses} from "../../styles/theme/AppStyles.jsx";
 
 function ExpiredUser({user}) {
-    const navigate = useNavigate();
     const {t} = useTranslation();
 
     const {dark, accountStatus} = useOutletContext();
+    const theme = getNavbarClasses(dark);
 
     if (!localStorage.getItem("token")) return <Navigate to={PATHS.LOGIN} replace/>;
     if (accountStatus === null) return <div aria-busy="true"/>;
@@ -46,12 +46,14 @@ function ExpiredUser({user}) {
                     <div className={`inline-flex items-center gap-2.5 px-4 py-2 rounded-full border transition-colors ${
                         isPending
                             ? 'bg-amber-500/10 border-amber-500/20 text-amber-300'
-                            : 'bg-red-500/10 border-red-500/20 text-red-300'
+                            : dark
+                                ? 'bg-red-500/15 border-red-400/40 text-red-200'
+                                : 'bg-red-100 border-red-200 text-red-800'
                     }`}>
                         <span className="relative flex items-center justify-center">
                             <Icon name={isPending ? "alarm" : "error"} size={20}/>
                         </span>
-                        <span className="text-xs font-medium tracking-wide">
+                        <span className="text-sm font-semibold tracking-wide">
                             {isPending ? t("expiredUser.pendingBadge") : t("expiredUser.rejectedBadge")}
                         </span>
                     </div>
@@ -61,16 +63,19 @@ function ExpiredUser({user}) {
                 <h1 className="text-2xl font-bold text-slate-100 mb-2">{title}</h1>
 
 
-                <p className={`${dark ? "text-slate-400" : "text-slate-300"} text-sm mb-8 leading-relaxed`}>
+                <p className={`${dark ? "text-slate-400" : "text-slate-100"} text-sm mb-8 leading-relaxed`}>
                     {description}
                 </p>
 
 
                 <div className="flex justify-center">
-                    <Button dark={dark} tone="primary" size="lg" icon="logout" onClick={() => navigate(PATHS.LOGOUT)}
-                            className=" mx-auto">
-                        {t("expiredUser.signOut")}
-                    </Button>
+                    <Link to={PATHS.LOGOUT}
+                          className={`${theme.toggleBase} ${theme.toggleBtn} gap-2 text-base px-5 py-2.5 ${dark ? "text-red-400!" : "border border-red-200! bg-red-50! hover:bg-red-100! text-red-700!"}`}
+                          aria-label={t("navbar.disconnect")}
+                          title={t("navbar.disconnect")}>
+                        <Icon name="logout" size={18}/>
+                        <span>{t("navbar.disconnect")}</span>
+                    </Link>
                 </div>
 
             </div>
