@@ -155,16 +155,4 @@ public class Internship {
     public Optional<TranslatedContent> getTranslation(String lang) {
         return Optional.ofNullable(translations.get(lang));
     }
-
-    public void setId(long id) {
-        this.id = id;
-    }
-
-    public void setStatus(ReviewStatus status) {
-        this.status = status;
-    }
-
-    public void setApplicationDeadline(LocalDate deadline) {
-        this.applicationDeadline = deadline;
-    }
 }

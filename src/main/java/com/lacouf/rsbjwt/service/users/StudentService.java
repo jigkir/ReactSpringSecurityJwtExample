@@ -389,10 +389,8 @@ public class StudentService {
     @Transactional
     public void acceptInterviewOffer(String email, long interviewId) throws InterviewNotFoundException, InterviewAlreadyAcceptedException, InterviewCancelledException, InterviewAlreadyRejectedException, InterviewAlreadyPassedException {
         Interview interview = findStudentInterview(email, interviewId);
+
         verifyInterviewIsAwaitingAnswer(interview);
-        if (interview.getStudentDecision() == StudentDecision.ACCEPTED) {
-            throw new InterviewAlreadyAcceptedException(interviewId);
-        }
 
         interview.setStudentDecision(StudentDecision.ACCEPTED);
         interview.setRejectionMessage(null);

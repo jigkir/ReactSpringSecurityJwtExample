@@ -58,6 +58,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -171,7 +172,7 @@ public class StudentServiceTest {
         dummyStudent.setId(1L);
 
         internship = new Internship("Software Developer", "Develop applications", "Java, Spring", 16, "Montreal", WorkMode.HYBRID, START_DATE, APPLICATION_DEADLINE, new BigDecimal("25.00"), false, employer, currentSession, LocalDateTime.now());
-        internship.setId(10L);
+        ReflectionTestUtils.setField(internship, "id", 10L);
     }
 
     // ==========================================
@@ -353,7 +354,7 @@ public class StudentServiceTest {
         approvedCv.setVisibility(DocumentVisibility.VISIBLE);
         approvedCv.setStudent(dummyStudent);
 
-        internship.setStatus(ReviewStatus.APPROVED);
+        internship.approve();
 
         when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(dummyStudent));
         when(cvRepository.findByIdAndUser_Credentials_Email(5L, STUDENT_EMAIL)).thenReturn(Optional.of(approvedCv));
@@ -814,7 +815,7 @@ public class StudentServiceTest {
         when(internshipRepository.findByPostedBy_DisciplineAndSessionAndDeletedIsFalse(dummyStudent.getDiscipline(), currentSession)).thenReturn(List.of(internship));
 
         //Act + Assert
-        internship.setStatus(ReviewStatus.APPROVED);
+        internship.approve();
 
         assert !studentService.getInternships(dummyStudent.getEmail(), null, null).isEmpty();
     }
@@ -837,7 +838,7 @@ public class StudentServiceTest {
         when(academicSessionService.findSessionOrCurrent(null)).thenReturn(currentSession);
         when(internshipRepository.findByPostedBy_DisciplineAndSessionAndDeletedIsFalse(dummyStudent.getDiscipline(), currentSession)).thenReturn(List.of(internship));
 
-        internship.setApplicationDeadline(LocalDate.now().minusDays(1L));
+        ReflectionTestUtils.setField(internship, "applicationDeadline", LocalDate.now().minusDays(1L));
 
         //Act + Assert
         assert studentService.getInternships(dummyStudent.getEmail(), null, null).isEmpty();
@@ -846,8 +847,8 @@ public class StudentServiceTest {
     @Test
     void shouldGetInternshipAfterDeadlineWhenStudentAppliedToIt() throws UserNotFoundException, AcademicSessionNotFoundException {
         // Arrange
-        internship.setStatus(ReviewStatus.APPROVED);
-        internship.setApplicationDeadline(LocalDate.now().minusDays(1L));
+        internship.approve();
+        ReflectionTestUtils.setField(internship, "applicationDeadline", LocalDate.now().minusDays(1L));
 
         when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(dummyStudent));
         when(academicSessionService.findSessionOrCurrent(null)).thenReturn(currentSession);
@@ -864,7 +865,7 @@ public class StudentServiceTest {
     @Test
     void shouldReturnViewedFlagWhenGettingInternships() throws UserNotFoundException, AcademicSessionNotFoundException {
         // Arrange
-        internship.setStatus(ReviewStatus.APPROVED);
+        internship.approve();
 
         when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(dummyStudent));
         when(academicSessionService.findSessionOrCurrent(null)).thenReturn(currentSession);
@@ -883,7 +884,7 @@ public class StudentServiceTest {
     @Test
     void shouldGetInternshipsOfChosenSessionWhenSessionIsChosen() throws UserNotFoundException, AcademicSessionNotFoundException {
         // Arrange
-        internship.setStatus(ReviewStatus.APPROVED);
+        internship.approve();
 
         when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(dummyStudent));
         when(academicSessionService.findSessionOrCurrent(1L)).thenReturn(currentSession);
@@ -906,7 +907,7 @@ public class StudentServiceTest {
         approvedCv.setVisibility(DocumentVisibility.VISIBLE);
         approvedCv.setStudent(dummyStudent);
 
-        internship.setStatus(ReviewStatus.APPROVED);
+        internship.approve();
 
         when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(dummyStudent));
         when(cvRepository.findByIdAndUser_Credentials_Email(5L, STUDENT_EMAIL)).thenReturn(Optional.of(approvedCv));
@@ -945,7 +946,7 @@ public class StudentServiceTest {
         AcademicTranscript academicTranscript = new AcademicTranscript();
         academicTranscript.setId(8L);
 
-        internship.setStatus(ReviewStatus.APPROVED);
+        internship.approve();
 
         when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(dummyStudent));
         when(cvRepository.findByIdAndUser_Credentials_Email(5L, STUDENT_EMAIL)).thenReturn(Optional.of(approvedCv));
@@ -1021,7 +1022,7 @@ public class StudentServiceTest {
         approvedCv.setVisibility(DocumentVisibility.VISIBLE);
         approvedCv.setStudent(dummyStudent);
 
-        internship.setStatus(ReviewStatus.APPROVED);
+        internship.approve();
 
         when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(dummyStudent));
         when(cvRepository.findByIdAndUser_Credentials_Email(5L, STUDENT_EMAIL)).thenReturn(Optional.of(approvedCv));
@@ -1049,7 +1050,7 @@ public class StudentServiceTest {
         approvedCv.setVisibility(DocumentVisibility.VISIBLE);
         approvedCv.setStudent(dummyStudent);
 
-        internship.setStatus(ReviewStatus.APPROVED);
+        internship.approve();
 
         when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(dummyStudent));
         when(cvRepository.findByIdAndUser_Credentials_Email(5L, STUDENT_EMAIL)).thenReturn(Optional.of(approvedCv));
@@ -1074,8 +1075,8 @@ public class StudentServiceTest {
         approvedCv.setVisibility(DocumentVisibility.VISIBLE);
         approvedCv.setStudent(dummyStudent);
 
-        internship.setStatus(ReviewStatus.APPROVED);
-        internship.setApplicationDeadline(LocalDate.now().minusDays(1)); // Deadline in the past
+        internship.approve();
+        ReflectionTestUtils.setField(internship, "applicationDeadline", LocalDate.now().minusDays(1)); // Deadline in the past
 
         when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(dummyStudent));
         when(cvRepository.findByIdAndUser_Credentials_Email(5L, STUDENT_EMAIL)).thenReturn(Optional.of(approvedCv));
@@ -1093,7 +1094,7 @@ public class StudentServiceTest {
     @Test
     void shouldGetInternshipApplicationsOfChosenSession() throws Exception {
         // Arrange
-        internship.setStatus(ReviewStatus.APPROVED);
+        internship.approve();
 
         InternshipApplication application = new InternshipApplication(internship, approvedVisibleCv(5L), dummyStudent, LocalDate.now());
         application.setId(20L);
@@ -1113,7 +1114,7 @@ public class StudentServiceTest {
     @Test
     void shouldUpdateInternshipApplicationSuccessfully() throws Exception {
         // Arrange
-        internship.setStatus(ReviewStatus.APPROVED);
+        internship.approve();
         long applicationId = 1L;
         long newCvId = 2L;
 
@@ -1142,7 +1143,7 @@ public class StudentServiceTest {
     @Test
     void shouldThrowExceptionWhenUpdatingWithUnapprovedCv() {
         // Arrange
-        internship.setStatus(ReviewStatus.APPROVED);
+        internship.approve();
         long applicationId = 1L;
         long newCvId = 2L;
 
@@ -1172,7 +1173,7 @@ public class StudentServiceTest {
     @Test
     void shouldThrowExceptionWhenUpdatingAlreadyReadApplication() {
         // Arrange
-        internship.setStatus(ReviewStatus.APPROVED);
+        internship.approve();
         long applicationId = 1L;
         long newCvId = 2L;
 
@@ -1233,7 +1234,7 @@ public class StudentServiceTest {
     @Test
     void shouldThrowInternshipNotFoundWhenApplyingToDeletedInternship() {
         // Arrange
-        internship.setStatus(ReviewStatus.APPROVED);
+        internship.approve();
         internship.markAsDeleted();
 
         when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(dummyStudent));
@@ -1250,8 +1251,6 @@ public class StudentServiceTest {
     @Test
     void shouldThrowInternshipNotFoundWhenApplyingToUnapprovedInternship() {
         // Arrange
-        internship.setStatus(ReviewStatus.PENDING);
-
         when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(dummyStudent));
         when(cvRepository.findByIdAndUser_Credentials_Email(5L, STUDENT_EMAIL)).thenReturn(Optional.of(approvedVisibleCv(5L)));
         when(internshipRepository.findById(10L)).thenReturn(Optional.of(internship));
@@ -1273,7 +1272,7 @@ public class StudentServiceTest {
         );
         otherStudent.setId(2L);
 
-        internship.setStatus(ReviewStatus.APPROVED);
+        internship.approve();
 
         when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(otherStudent));
         when(cvRepository.findByIdAndUser_Credentials_Email(5L, STUDENT_EMAIL)).thenReturn(Optional.of(approvedVisibleCv(5L)));
@@ -1290,7 +1289,7 @@ public class StudentServiceTest {
     @Test
     void shouldThrowExceptionWhenUpdatingWithHiddenCv() {
         // Arrange
-        internship.setStatus(ReviewStatus.APPROVED);
+        internship.approve();
         long applicationId = 1L;
         long newCvId = 2L;
 
@@ -1319,11 +1318,11 @@ public class StudentServiceTest {
     @Test
     void shouldThrowExceptionWhenUpdatingAfterDeadlineHasPassed() {
         // Arrange
-        internship.setStatus(ReviewStatus.APPROVED);
+        internship.approve();
         long applicationId = 1L;
         long newCvId = 2L;
 
-        internship.setApplicationDeadline(LocalDate.now().minusDays(1));
+        ReflectionTestUtils.setField(internship, "applicationDeadline", LocalDate.now().minusDays(1));
 
         InternshipApplication application = new InternshipApplication(internship, new CV(), dummyStudent, LocalDate.now());
 
@@ -1359,7 +1358,7 @@ public class StudentServiceTest {
     @Test
     void shouldReturnStudentInterviews() throws UserNotFoundException {
         // Arrange
-        internship.setStatus(ReviewStatus.APPROVED);
+        internship.approve();
 
         InternshipApplication application = new InternshipApplication(internship, new CV(), dummyStudent, LocalDate.now());
         application.setId(20L);
@@ -1400,7 +1399,7 @@ public class StudentServiceTest {
     @Test
     void shouldGetOffersWhereEmployerOfferedInternship() throws Exception {
         // Arrange
-        internship.setStatus(ReviewStatus.APPROVED);
+        internship.approve();
 
         InternshipApplication application = offeredApplication();
 
@@ -1418,7 +1417,7 @@ public class StudentServiceTest {
     @Test
     void shouldReturnCompanyNameOfOfferedInternship() throws Exception {
         // Arrange
-        internship.setStatus(ReviewStatus.APPROVED);
+        internship.approve();
 
         when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(dummyStudent));
         when(applicationRepository.findByStudentAndEmployerDecision(dummyStudent, EmployerDecision.INTERNSHIP_OFFERED)).thenReturn(List.of(offeredApplication()));
@@ -1449,7 +1448,7 @@ public class StudentServiceTest {
     @Test
     void shouldNotReturnOfferWhenInternshipWasDeleted() throws Exception {
         // Arrange
-        internship.setStatus(ReviewStatus.APPROVED);
+        internship.approve();
         internship.markAsDeleted();
 
         when(studentRepository.findByCredentialsEmail(STUDENT_EMAIL)).thenReturn(Optional.of(dummyStudent));

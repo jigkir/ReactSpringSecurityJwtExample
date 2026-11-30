@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -161,7 +162,7 @@ public class InternshipTranslationServiceTest {
 
     private static Internship internshipWithId(long id) {
         Internship internship = new Internship();
-        internship.setId(id);
+        ReflectionTestUtils.setField(internship, "id", id);
 
         return internship;
     }
