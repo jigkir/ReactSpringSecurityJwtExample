@@ -204,7 +204,7 @@ function InterviewCard({
                         }
                     }}
                     onCloseForm={() => onCloseForm ? onCloseForm() : setLocalRejecting(false)}
-                    onEdit={() => setEditingLocal((value) => !value)}
+                    onEdit={() => setEditingLocal(true)}
                     onCancel={async () => {
                         if (!window.confirm(t("employerInterviews.confirmCancel"))) return;
                         setBusyLocal(true);

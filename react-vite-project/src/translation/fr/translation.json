@@ -631,7 +631,6 @@
   "employerInternship": {
     "openInterviewPicker": "Convoquer en entrevue",
     "editInterviewPicker": "Modifier la convocation",
-    "closeInterviewPicker": "Fermer le formulaire d'entrevue",
     "cancelInterview": "Annuler l'entrevue"
   },
   "internshipFilters": {
