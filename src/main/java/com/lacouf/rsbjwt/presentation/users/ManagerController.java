@@ -7,8 +7,7 @@ import com.lacouf.rsbjwt.exception.internship_tracking.InternshipTrackingNotFoun
 import com.lacouf.rsbjwt.exception.internship_tracking.TeacherDisciplineMismatchException;
 import com.lacouf.rsbjwt.exception.session.AcademicSessionNotFoundException;
 import com.lacouf.rsbjwt.exception.user.UserNotFoundException;
-import com.lacouf.rsbjwt.service.dto.request.document.student.cv.CvRejectionDto;
-import com.lacouf.rsbjwt.service.dto.request.internship.InternshipRejectionDto;
+import com.lacouf.rsbjwt.service.dto.request.RejectionDto;
 import com.lacouf.rsbjwt.service.dto.request.internship.InternshipRequestDto;
 import com.lacouf.rsbjwt.service.dto.response.document.DocumentFileResponseDto;
 import com.lacouf.rsbjwt.service.dto.response.document.student.cv.ManagerCvResponseDto;
@@ -64,7 +63,7 @@ public class ManagerController {
     }
 
     @PutMapping("/cvs/{cvId}/reject")
-    public ResponseEntity<ManagerCvResponseDto> rejectCv(@PathVariable long cvId, @Valid @RequestBody CvRejectionDto rejection) throws DocumentNotFoundException, CVUsedInApplicationException {
+    public ResponseEntity<ManagerCvResponseDto> rejectCv(@PathVariable long cvId, @Valid @RequestBody RejectionDto rejection) throws DocumentNotFoundException, CVUsedInApplicationException {
         return ResponseEntity.ok(managerService.rejectCv(cvId, rejection.comment()));
     }
 
@@ -89,7 +88,7 @@ public class ManagerController {
     }
 
     @PutMapping("/internships/{internshipId}/reject")
-    public ResponseEntity<InternshipResponseDto> rejectInternship(@PathVariable long internshipId, @Valid @RequestBody InternshipRejectionDto rejection) throws InternshipNotFoundException, PastSessionInternshipNotEditableException, InternshipWithApplicationsNotRejectableException {
+    public ResponseEntity<InternshipResponseDto> rejectInternship(@PathVariable long internshipId, @Valid @RequestBody RejectionDto rejection) throws InternshipNotFoundException, PastSessionInternshipNotEditableException, InternshipWithApplicationsNotRejectableException {
         return ResponseEntity.ok(managerService.rejectInternship(internshipId, rejection.comment()));
     }
 
