@@ -451,6 +451,7 @@
     "retryBtn": "Recharger les offres",
     "notFound": "Cette offre n'existe plus. La liste a été actualisée.",
     "actionFailed": "L'action a échoué. Veuillez réessayer.",
+    "noActionsAvailable": "Aucune action disponible : des étudiants ont déjà postulé à cette offre.",
     "rejectAsk": "Pourquoi refusez-vous cette offre ? L'employeur verra ce motif et pourra corriger l'offre.",
     "editRejectAsk": "Modifier le motif du refus. L'employeur verra la mise à jour.",
     "rejectPlaceholder": "Motif du refus (obligatoire)",

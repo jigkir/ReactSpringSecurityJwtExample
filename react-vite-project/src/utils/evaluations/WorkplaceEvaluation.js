@@ -21,6 +21,23 @@ export const EVALUATION_CRITERIA = [
     {key: "supervisionSufficient", extra: "supervisionHoursPerWeek"},
 ];
 
+export const EVALUATION_RATINGS = [
+    "TOTALLY_AGREE",
+    "SOMEWHAT_AGREE",
+    "SOMEWHAT_DISAGREE",
+    "TOTALLY_DISAGREE",
+    "CANNOT_SAY",
+];
+
+export const PREFERRED_STAGE_OPTIONS = ["FIRST", "SECOND"];
+
+export const INTERN_CAPACITY_OPTIONS = [
+    "ONE",
+    "TWO",
+    "THREE",
+    "MORE_THAN_THREE",
+];
+
 export const createEmptyShiftRange = () => ({from: "", to: ""});
 const toCamelCase = (str) =>
     str.toLowerCase().replace(/_([a-z0-9])/g, (_, char) => char.toUpperCase());
@@ -228,4 +245,51 @@ export function validateEvaluation(formData, {requireComplete = false} = {}) {
     }
 
     return errors;
+}
+
+const toScreamingSnakeCase = (str) =>
+    str.replace(/[A-Z]/g, (letter) => `_${letter}`).toUpperCase();
+
+const emptyToNull = (value) => {
+    if (value == null || String(value).trim() === "") return null;
+    const number = Number(value);
+    return Number.isNaN(number) ? null : number;
+};
+
+export function buildEvaluationPayload(formData) {
+    const normalized = createInitialEvaluation(formData);
+    const {criteria, comments, generalObservations} = normalized;
+    const ratings = {};
+
+    for (const {key} of EVALUATION_CRITERIA) {
+        const value = criteria[key];
+        if (value !== "" && value != null) {
+            ratings[toScreamingSnakeCase(key)] = value;
+        }
+    }
+
+    return {
+        ratings,
+        supervisionHoursPerWeek: {
+            month1: emptyToNull(criteria.supervisionHoursPerWeek.month1),
+            month2: emptyToNull(criteria.supervisionHoursPerWeek.month2),
+            month3: emptyToNull(criteria.supervisionHoursPerWeek.month3),
+        },
+        hourlySalary: emptyToNull(criteria.hourlySalary),
+        comments: (comments ?? "").trim(),
+        generalObservations: {
+            preferredForStage: generalObservations.preferredForStage || null,
+            openToInternCount: generalObservations.openToInternCount || null,
+            wouldWelcomeSameInternAgain: generalObservations.wouldWelcomeSameInternAgain,
+            variableShifts: generalObservations.variableShifts,
+            shiftRanges: generalObservations.variableShifts === true
+                ? (generalObservations.shiftRanges ?? [])
+                    .filter((range) => range.from?.trim() && range.to?.trim())
+                    .map((range) => ({
+                        from: range.from.trim(),
+                        to: range.to.trim(),
+                    }))
+                : [],
+        },
+    };
 }
