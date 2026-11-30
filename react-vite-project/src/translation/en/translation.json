@@ -98,6 +98,8 @@
     "internshipOfferedNotification": "Job offer received",
     "internshipOfferedNotificationDetail": "{{company}} — {{title}}",
     "contractToSignNotification": "{{amount}} contract(s) to sign",
+    "workplaceEvaluationToFillNotification": "{{amount}} workplace evaluation(s) to fill",
+    "workplaceEvaluationSignedNotification": "{{amount}} workplace evaluation(s) signed",
     "newContractNotification": "{{amount}} new contract(s) added",
     "contractReadyToSignNotification": "{{amount}} contract(s) ready to sign",
     "newContractNotificationDetail": "You can sign it once the student and the employer have signed it.",

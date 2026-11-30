@@ -37,22 +37,6 @@ public class Student extends UserApp {
     )
     private Set<Internship> viewedInternships;
 
-    @ManyToMany
-    @JoinTable(
-            name = "StudentHiddenInternship",
-            joinColumns = @JoinColumn(name = "studentId"),
-            inverseJoinColumns = @JoinColumn(name = "internshipId")
-    )
-    private Set<Internship> hiddenInternships;
-
-    @ManyToMany
-    @JoinTable(
-            name = "StudentFavoriteInternship",
-            joinColumns = @JoinColumn(name = "studentId"),
-            inverseJoinColumns = @JoinColumn(name = "internshipId")
-    )
-    private Set<Internship> favoriteInternships;
-
     @ManyToOne
     @JoinColumn(name = "access_session_id")
     private AcademicSession accessSession;
@@ -65,8 +49,6 @@ public class Student extends UserApp {
         this.studentId = studentId;
         this.discipline = discipline;
         this.viewedInternships = new HashSet<>();
-        this.hiddenInternships = new HashSet<>();
-        this.favoriteInternships = new HashSet<>();
         this.studentInternshipStatus = StudentInternshipStatus.NOT_EMPLOYED;
         grantAccess(session);
     }
@@ -89,22 +71,6 @@ public class Student extends UserApp {
 
     public void markViewed(Internship internship) {
         viewedInternships.add(internship);
-    }
-
-    public void hide(Internship internship) {
-        hiddenInternships.add(internship);
-    }
-
-    public void unhide(Internship internship) {
-        hiddenInternships.remove(internship);
-    }
-
-    public void addToFavorites(Internship internship) {
-        favoriteInternships.add(internship);
-    }
-
-    public void removeFromFavorites(Internship internship) {
-        favoriteInternships.remove(internship);
     }
 
     public void markAsEmployed() {

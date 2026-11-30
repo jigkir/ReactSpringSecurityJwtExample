@@ -38,6 +38,9 @@ const NOTIFICATION_TYPE = {
     CONTRACT_TO_SIGN_BY_MANAGER: "CONTRACT_TO_SIGN_BY_MANAGER",
     CONTRACT_TO_SIGN_BY_EMPLOYER: "CONTRACT_TO_SIGN_BY_EMPLOYER",
     CONTRACT_TO_SIGN_BY_STUDENT: "CONTRACT_TO_SIGN_BY_STUDENT",
+
+    WORKPLACE_EVALUATION_TO_FILL: "WORKPLACE_EVALUATION_TO_FILL",
+    WORKPLACE_EVALUATION_SIGNED: "WORKPLACE_EVALUATION_SIGNED",
 };
 
 export const TARGET_TYPE = {
@@ -47,6 +50,7 @@ export const TARGET_TYPE = {
     STUDENT_ACCOUNT: "STUDENT_ACCOUNT",
     INTERVIEW: "INTERVIEW",
     CONTRACT: "CONTRACT",
+    WORKPLACE_EVALUATION: "WORKPLACE_EVALUATION",
 };
 
 // A notification closes when its page is opened (clicking it opens that page).
@@ -93,6 +97,14 @@ const buildNotificationItems = () => ({
             labelKey: "navbar.contractReadyToSignNotification",
             detailKey: "navbar.contractReadyToSignNotificationDetail",
             to: PATHS.MANAGER_CONTRACTS,
+            sessionScoped: true,
+        },
+        {
+            id: "workplaceEvaluationSigned",
+            notificationType: NOTIFICATION_TYPE.WORKPLACE_EVALUATION_SIGNED,
+            targetType: TARGET_TYPE.WORKPLACE_EVALUATION,
+            labelKey: "navbar.workplaceEvaluationSignedNotification",
+            to: PATHS.MANAGER_EVALUATIONS,
             sessionScoped: true,
         },
     ],
@@ -208,7 +220,15 @@ const buildNotificationItems = () => ({
             sessionScoped: true,
         },
     ],
-    [ROLE.TEACHER]: []
+    [ROLE.TEACHER]: [
+        {
+            id: "workplaceEvaluationToFill",
+            notificationType: NOTIFICATION_TYPE.WORKPLACE_EVALUATION_TO_FILL,
+            targetType: TARGET_TYPE.WORKPLACE_EVALUATION,
+            labelKey: "navbar.workplaceEvaluationToFillNotification",
+            to: PATHS.TEACHER_EVALUATIONS,
+        },
+    ],
 });
 
 // Built on first use: PATHS does not exist yet while the modules load (circular import)

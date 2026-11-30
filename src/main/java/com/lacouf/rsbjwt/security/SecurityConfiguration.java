@@ -94,7 +94,7 @@ public class SecurityConfiguration {
                         .requestMatchers(GET, SESSIONS_PATH).authenticated()
 
                         // NOTIFICATIONS
-                        .requestMatchers(NOTIFICATIONS_PATH).hasAnyAuthority(Role.STUDENT.name(), Role.MANAGER.name(), Role.EMPLOYER.name())
+                        .requestMatchers(NOTIFICATIONS_PATH).hasAnyAuthority(Role.STUDENT.name(), Role.MANAGER.name(), Role.EMPLOYER.name(), Role.TEACHER.name())
 
                         // CONTRACTS
                         .requestMatchers(CONTRACTS_PATH).hasAnyAuthority(Role.MANAGER.name(), Role.EMPLOYER.name(), Role.STUDENT.name())

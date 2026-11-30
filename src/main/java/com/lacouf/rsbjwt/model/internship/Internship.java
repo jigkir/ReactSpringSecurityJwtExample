@@ -87,7 +87,7 @@ public class Internship {
     @ToString.Exclude
     private Map<String, TranslatedContent> translations = new HashMap<>();
 
-    public Internship(String title, String description, String requiredSkills, int durationInWeeks, String location, WorkMode workMode, LocalDate startDate, LocalDate applicationDeadline, BigDecimal compensationAmount, boolean compensationNegotiable, Employer employer, AcademicSession session) {
+    public Internship(String title, String description, String requiredSkills, int durationInWeeks, String location, WorkMode workMode, LocalDate startDate, LocalDate applicationDeadline, BigDecimal compensationAmount, boolean compensationNegotiable, Employer employer, AcademicSession session, LocalDateTime uploadDate) {
         this.title = title;
         this.description = description;
         this.requiredSkills = requiredSkills;
@@ -102,7 +102,7 @@ public class Internship {
         this.status = ReviewStatus.PENDING;
         this.postedBy = employer;
         this.deleted = false;
-        this.uploadDate = LocalDateTime.now();
+        this.uploadDate = uploadDate;
     }
 
     public void update(String title, String description, String requiredSkills, int durationInWeeks,

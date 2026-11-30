@@ -30,7 +30,6 @@ import com.lacouf.rsbjwt.repository.contract.ContractRepository;
 import com.lacouf.rsbjwt.repository.interview.InterviewRepository;
 import com.lacouf.rsbjwt.repository.users.EmployerRepository;
 import com.lacouf.rsbjwt.repository.internship.InternshipRepository;
-import com.lacouf.rsbjwt.repository.users.ManagerRepository;
 import com.lacouf.rsbjwt.service.dto.request.interview.InterviewRequestDto;
 import com.lacouf.rsbjwt.service.dto.response.application.ReceivedInternshipApplicationResponseDto;
 import com.lacouf.rsbjwt.service.dto.response.document.DocumentFileResponseDto;
@@ -49,6 +48,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -60,7 +60,6 @@ public class EmployerService {
 
     private final EmployerRepository employerRepository;
     private final InternshipRepository internshipRepository;
-    private final ManagerRepository managerRepository;
     private final InternshipApplicationRepository internshipApplicationRepository;
     private final InterviewRepository interviewRepository;
     private final ContractRepository contractRepository;
@@ -69,12 +68,12 @@ public class EmployerService {
     private final UserAppService userAppService;
     private final InternshipService internshipService;
     private final AcademicSessionService academicSessionService;
+    private final Clock clock;
 
-    public EmployerService(ApplicationEventPublisher eventPublisher, EmployerRepository employerRepository, InternshipRepository internshipRepository, ManagerRepository managerRepository, ContractRepository contractRepository, NotificationService notificationService, UserAppService userAppService, InternshipApplicationRepository internshipApplicationRepository, InterviewRepository interviewRepository, InternshipService internshipService, AcademicSessionService academicSessionService) {
+    public EmployerService(ApplicationEventPublisher eventPublisher, EmployerRepository employerRepository, InternshipRepository internshipRepository, ContractRepository contractRepository, NotificationService notificationService, UserAppService userAppService, InternshipApplicationRepository internshipApplicationRepository, InterviewRepository interviewRepository, InternshipService internshipService, AcademicSessionService academicSessionService, Clock clock) {
         this.eventPublisher = eventPublisher;
         this.employerRepository = employerRepository;
         this.internshipRepository = internshipRepository;
-        this.managerRepository = managerRepository;
         this.contractRepository = contractRepository;
         this.notificationService = notificationService;
         this.userAppService = userAppService;
@@ -82,6 +81,7 @@ public class EmployerService {
         this.interviewRepository = interviewRepository;
         this.internshipService = internshipService;
         this.academicSessionService = academicSessionService;
+        this.clock = clock;
     }
 
     public UserResponseDto save(EmployerSignUpDto employerDTO) throws UserAlreadyExistsException {
@@ -102,7 +102,7 @@ public class EmployerService {
     }
 
     @Transactional
-    public InternshipResponseDto saveInternship(InternshipRequestDto internshipDto, String employerEmail) throws UserNotFoundException, InvalidInternshipDateException, InvalidCompensationException, InternshipStartDateOutsideTargetSessionException {
+    public InternshipResponseDto saveInternship(InternshipRequestDto internshipDto, String employerEmail) throws UserNotFoundException, StartDateNotInFutureException, ApplicationDeadlineNotInFutureException, InvalidCompensationException, InternshipStartDateOutsideTargetSessionException {
         internshipService.validateNewInternship(internshipDto);
 
         Employer employer = employerRepository.findByCredentialsEmail(employerEmail).orElseThrow(UserNotFoundException::new);
@@ -119,7 +119,8 @@ public class EmployerService {
                 internshipDto.compensationAmount(),
                 internshipDto.compensationNegotiable(),
                 employer,
-                academicSessionService.getTargetSessionContaining(internshipDto.startDate())
+                academicSessionService.getTargetSessionContaining(internshipDto.startDate()),
+                LocalDateTime.now(clock)
         );
 
         internshipRepository.save(internship);
@@ -131,7 +132,7 @@ public class EmployerService {
     }
 
     @Transactional
-    public InternshipResponseDto updateInternship(long id, InternshipRequestDto dto, String employerEmail) throws InternshipNotFoundException, InvalidInternshipDateException, InvalidCompensationException, InternshipStartDateOutsideTargetSessionException, PastSessionInternshipNotEditableException, InternshipWithApplicationsNotEditableException {
+    public InternshipResponseDto updateInternship(long id, InternshipRequestDto dto, String employerEmail) throws InternshipNotFoundException, StartDateNotInFutureException, ApplicationDeadlineNotInFutureException, InvalidCompensationException, InternshipStartDateOutsideTargetSessionException, PastSessionInternshipNotEditableException, InternshipWithApplicationsNotEditableException {
         Internship internship = internshipRepository
                 .findByIdAndPostedBy_Credentials_EmailAndDeletedFalse(id, employerEmail)
                 .orElseThrow(() -> new InternshipNotFoundException(id));
@@ -224,9 +225,14 @@ public class EmployerService {
     }
 
     public Map<Long, Long> countReceivedInternshipApplicationsByInternship(String email) {
-        return internshipRepository.findByPostedBy_Credentials_EmailAndDeletedIsFalse(email)
+        return internshipApplicationRepository.findByInternship_PostedBy_Credentials_EmailAndInternship_DeletedFalse(email)
                 .stream()
-                .collect(Collectors.toMap(Internship::getId, internshipApplicationRepository::countByInternship));
+                .filter(this::isVisibleToEmployer)
+                .collect(Collectors.groupingBy(application -> application.getInternship().getId(), Collectors.counting()));
+    }
+
+    public Set<Long> getInternshipIdsWithApplications(String email) {
+        return internshipApplicationRepository.findInternshipIdsOfEmployer(email);
     }
 
     public Set<Long> getInternshipIdsWithContract(String email) {
@@ -366,7 +372,7 @@ public class EmployerService {
             throw new InterviewCancelledException(interviewId);
         }
 
-        if (interview.getInterviewDate().isBefore(LocalDateTime.now())) {
+        if (interview.getInterviewDate().isBefore(LocalDateTime.now(clock))) {
             throw new InterviewAlreadyPassedException(interviewId);
         }
 
@@ -385,7 +391,7 @@ public class EmployerService {
 
     private void cancelIfUpcoming(Interview interview) {
         if (interview.getInterviewStatus() == InterviewStatus.SCHEDULED
-                && interview.getInterviewDate().isAfter(LocalDateTime.now())) {
+                && interview.getInterviewDate().isAfter(LocalDateTime.now(clock))) {
             cancelAndSaveInterview(interview);
         }
     }
@@ -406,8 +412,7 @@ public class EmployerService {
     }
 
     private void notifyManagersOfSubmittedInternship(Internship internship) {
-        managerRepository.findAll()
-                .forEach(manager -> notificationService.notifyIfAbsent(NotificationType.INTERNSHIP_SUBMITTED_FOR_REVIEW, internship.getId(), manager));
+        notificationService.notifyManagers(NotificationType.INTERNSHIP_SUBMITTED_FOR_REVIEW, internship.getId());
     }
 
     private void notifyStudentOfInterview(Interview interview, NotificationType notificationType) {

@@ -5,6 +5,7 @@ import com.lacouf.rsbjwt.exception.GlobalExceptionHandler;
 import com.lacouf.rsbjwt.exception.document.DocumentNotFoundException;
 import com.lacouf.rsbjwt.exception.document.student.cv.CVUsedInApplicationException;
 import com.lacouf.rsbjwt.exception.internship.InternshipNotFoundException;
+import com.lacouf.rsbjwt.exception.internship.InternshipWithApplicationsNotRejectableException;
 import com.lacouf.rsbjwt.exception.internship.PastSessionInternshipNotEditableException;
 import com.lacouf.rsbjwt.exception.internship_tracking.InternshipTrackingNotFoundException;
 import com.lacouf.rsbjwt.exception.internship_tracking.TeacherDisciplineMismatchException;
@@ -322,6 +323,17 @@ public class ManagerControllerTest {
         mockMvc.perform(put("/api/manager/internships/99/reject")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"comment\": \"A ghost?!?\"}")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldReturnConflictWhenRejectingInternshipWithApplications() throws Exception {
+        // Arrange
+        when(managerService.rejectInternship(1L, "Too late.")).thenThrow(new InternshipWithApplicationsNotRejectableException(1L));
+
+        // Act + assert
+        mockMvc.perform(put("/api/manager/internships/1/reject")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"comment\": \"Too late.\"}")).andExpect(status().isConflict());
     }
 
     @Test

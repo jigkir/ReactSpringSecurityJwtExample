@@ -6,15 +6,9 @@ import com.lacouf.rsbjwt.model.internship.TranslatedContent;
 
 public record StudentInternshipResponseDto(
         @JsonUnwrapped InternshipResponseDto internship,
-        boolean viewed,
-        boolean hidden,
-        boolean favorite
+        boolean viewed
 ) {
-    public static StudentInternshipResponseDto of(Internship internship, boolean viewed, boolean hidden, boolean favorite) {
-        return of(internship, viewed, hidden, favorite, null);
-    }
-
-    public static StudentInternshipResponseDto of(Internship internship, boolean viewed, boolean hidden, boolean favorite, TranslatedContent translation) {
-        return new StudentInternshipResponseDto(InternshipResponseDto.of(internship, translation), viewed, hidden, favorite);
+    public static StudentInternshipResponseDto of(Internship internship, boolean viewed, TranslatedContent translation) {
+        return new StudentInternshipResponseDto(InternshipResponseDto.of(internship, translation), viewed);
     }
 }

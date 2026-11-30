@@ -404,6 +404,11 @@ export async function getApplicationCount() {
     return handleResponse(response);
 }
 
+export async function getInternshipIdsWithApplications() {
+    const response = await fetcher("employer/internships/with-applications", {method: "GET"});
+    return handleResponse(response);
+}
+
 export async function getInternshipIdsWithContract() {
     const response = await fetcher("employer/internships/with-contract", {method: "GET"});
     return handleResponse(response);
@@ -532,46 +537,52 @@ export async function denyUser(studentId) {
 //endregion
 
 //region Internship Tracking
-export async function getInternshipTrackings(){
-    return handleResponse(await fetcher(`manager/internship-trackings`, {method:"GET"}));
+export async function getInternshipTrackings() {
+    return handleResponse(await fetcher(`manager/internship-trackings`, {method: "GET"}));
 }
 
-export async function getAssignableTeachers(trackingId){
+export async function getAssignableTeachers(trackingId) {
     return handleResponse(await fetcher(`manager/internship-trackings/${trackingId}/teachers`, {method: "GET"}));
 }
 
-export async function assignTeacher(trackingId,teacherId){
+export async function assignTeacher(trackingId, teacherId) {
     return handleEmpty(await fetcher(`manager/internship-trackings/${trackingId}/teacher/${teacherId}`, {method: "PUT"}));
 }
+
 //endregion
 
 
 //region Workplace evaluation teacher
 export async function fetchWorkplaceEvaluations(sessionId) {
-    return handleResponse(await fetcher(`teacher/workplace-evaluations?sessionId=${sessionId}`,{method:"GET"}));
+    return handleResponse(await fetcher(`teacher/workplace-evaluations?sessionId=${sessionId}`, {method: "GET"}));
 }
 
-export async function saveWorkplaceEvaluations(evaluationId, form){
-    return handleEmpty(await fetcher(`teacher/workplace-evaluations/${evaluationId}`, {method:"PUT",
+export async function saveWorkplaceEvaluations(evaluationId, form) {
+    return handleEmpty(await fetcher(`teacher/workplace-evaluations/${evaluationId}`, {
+        method: "PUT",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(form)}))
+        body: JSON.stringify(form)
+    }))
 }
 
-export async function signWorkplaceEvaluation(evaluationId, signature){
-    return handleEmpty(await fetcher(`teacher/workplace-evaluations/${evaluationId}/signature`,{method:"PUT",
+export async function signWorkplaceEvaluation(evaluationId, signature) {
+    return handleEmpty(await fetcher(`teacher/workplace-evaluations/${evaluationId}/signature`, {
+        method: "PUT",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(signature)}))
+        body: JSON.stringify(signature)
+    }))
 }
 
-export async function getWorkplaceEvaluationFile(evaluationId, language){
+export async function getWorkplaceEvaluationFile(evaluationId, language) {
     return handleResponse(await fetcher(`teacher/workplace-evaluations/${evaluationId}/file?language=${language}`))
 }
+
 //endregion
 
-export async function fetchWorkplaceEvaluationsManager(sessionId){
-    return handleResponse(await fetcher(`manager/workplace-evaluations?sessionId=${sessionId}`,{method:"GET"}));
+export async function fetchWorkplaceEvaluationsManager(sessionId) {
+    return handleResponse(await fetcher(`manager/workplace-evaluations?sessionId=${sessionId}`, {method: "GET"}));
 }
 
-export async function getWorkplaceEvaluationFileManager(evaluationId, language){
+export async function getWorkplaceEvaluationFileManager(evaluationId, language) {
     return handleResponse(await fetcher(`manager/workplace-evaluations/${evaluationId}/file?language=${language}`))
 }

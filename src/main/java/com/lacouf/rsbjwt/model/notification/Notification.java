@@ -47,7 +47,7 @@ public class Notification {
     @JoinColumn(name = "user_id", nullable = false)
     private UserApp user;
 
-    public Notification(NotificationType notificationType, String message, Long targetId, UserApp user) {
+    public Notification(NotificationType notificationType, String message, Long targetId, UserApp user, LocalDateTime createdAt) {
         this.title = notificationType.getTitle();
         this.message = message;
         this.status = NotificationStatus.UNREAD;
@@ -55,12 +55,12 @@ public class Notification {
         this.targetType = notificationType.getTargetType();
         this.targetId = targetId;
         this.user = user;
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = createdAt;
     }
 
     public Notification(NotificationType notificationType, String message, Long targetId, UserApp user,
-                        String companyName, String internshipTitle) {
-        this(notificationType, message, targetId, user);
+                        String companyName, String internshipTitle, LocalDateTime createdAt) {
+        this(notificationType, message, targetId, user, createdAt);
         this.companyName = companyName;
         this.internshipTitle = internshipTitle;
     }
