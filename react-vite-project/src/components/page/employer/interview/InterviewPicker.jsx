@@ -133,7 +133,7 @@ function InterviewPicker({dark, onClose, onSendOffer, interview}) {
                     <AutoResizeTextarea
                         id="message" name="message" rows={3} value={formData.message}
                         onChange={handleChange}
-                        className={s.textarea} required
+                        className={s.input} required
                     />
                 </Field>
 
@@ -174,7 +174,7 @@ function InterviewPicker({dark, onClose, onSendOffer, interview}) {
                     <AutoResizeTextarea
                         id="meetingDetails" name="meetingDetails" rows={3} value={formData.meetingDetails}
                         onChange={handleChange}
-                        className={s.textarea} required
+                        className={s.input} required
                     />
                 </Field>
 

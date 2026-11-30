@@ -1,6 +1,6 @@
 import {useTranslation} from "react-i18next";
 import {useOutletContext} from "react-router-dom";
-import {getPostInternshipClasses} from "../../../styles/AppStyles.jsx";
+import {getInputClass, getPostInternshipClasses} from "../../../styles/AppStyles.jsx";
 import {StatusColorSelect, useStudentStatusFilters} from "../../../utils/Sort.jsx";
 import {ALL} from "../../../utils/StatusColor.js";
 import StudentStatusCard from "./StudentStatusCard.jsx";
@@ -12,11 +12,7 @@ function StudentStatuses() {
 
     const s = getPostInternshipClasses(dark);
 
-    const inputClass = `w-full rounded-lg border px-3 py-2 text-sm ${
-        dark
-            ? "bg-slate-800 border-slate-600 text-white"
-            : "bg-white border-slate-300 text-slate-900"
-    }`;
+    const inputClass = getInputClass(dark);
 
     // Temporary data until the backend is implemented.
     const students = MOCK_STUDENTS;

@@ -9,10 +9,11 @@
 
 import {useTranslation} from "react-i18next";
 import Icon from "../../../styles/Icon.jsx";
+import {getSecondaryMutedText} from "../../../styles/AppStyles.jsx";
 
 function RequiredFilesNotice({dark}) {
     const {t} = useTranslation();
-    const muted = dark ? "text-slate-300" : "text-gray-700";
+    const secondaryMuted = getSecondaryMutedText(dark);
 
     return (
         <section role="status"
@@ -22,7 +23,7 @@ function RequiredFilesNotice({dark}) {
                 <Icon name="upload_file" size={28} className="text-indigo-500 shrink-0"/>
                 <div className="min-w-0 flex-1">
                     <h2 className="text-lg font-bold">{t("portfolio.onboarding.title")}</h2>
-                    <p className={`text-sm mt-1 ${muted}`}>{t("portfolio.onboarding.intro")}</p>
+                    <p className={`text-sm mt-1 ${secondaryMuted}`}>{t("portfolio.onboarding.intro")}</p>
                 </div>
             </div>
 
@@ -34,7 +35,7 @@ function RequiredFilesNotice({dark}) {
                         {t("portfolio.onboarding.requiredLabel")}
                     </p>
                     <p className="font-semibold mt-1">{t("portfolio.onboarding.requiredFile")}</p>
-                    <p className={`text-sm mt-1 ${muted}`}>{t("portfolio.onboarding.requiredHint")}</p>
+                    <p className={`text-sm mt-1 ${secondaryMuted}`}>{t("portfolio.onboarding.requiredHint")}</p>
                 </div>
 
                 {/* Optional */}
@@ -47,7 +48,7 @@ function RequiredFilesNotice({dark}) {
                         <li>{t("portfolio.types.COVER_LETTER")}</li>
                         <li>{t("portfolio.types.TRANSCRIPT")}</li>
                     </ul>
-                    <p className={`text-sm mt-1 ${muted}`}>{t("portfolio.onboarding.optionalHint")}</p>
+                    <p className={`text-sm mt-1 ${secondaryMuted}`}>{t("portfolio.onboarding.optionalHint")}</p>
                 </div>
             </div>
         </section>

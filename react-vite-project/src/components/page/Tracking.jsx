@@ -163,7 +163,7 @@ function Tracking() {
 
     let body;
     if (loading) {
-        body = <p className={s.loadingText}>{t("tracking.loading")}</p>;
+        body = <p className={s.emptyText}>{t("tracking.loading")}</p>;
     } else if (error) {
         body = <p className={s.errorText}>{t("tracking.error")}</p>;
     } else if (internships.length === 0) {

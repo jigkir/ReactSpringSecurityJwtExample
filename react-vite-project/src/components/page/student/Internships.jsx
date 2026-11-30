@@ -172,7 +172,7 @@ function StudentInternships() {
 
     const list = (
         <div className={s.scrollArea}>
-            {loading && (<p className={s.loadingText} aria-busy="true">
+            {loading && (<p className={s.emptyText} aria-busy="true">
                 {t("studentInternship.loading")}
             </p>)}
 

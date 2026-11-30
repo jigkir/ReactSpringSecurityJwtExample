@@ -197,7 +197,7 @@ function EmployerInterviews({user}) {
     if (loadFailed && interviews === null) {
         body = <p className={s.errorText} role="alert">{t("employerInterviews.loadError")}</p>;
     } else if (interviews === null) {
-        body = <p className={s.loadingText} aria-busy="true">{t("employerInterviews.loading")}</p>;
+        body = <p className={s.emptyText} aria-busy="true">{t("employerInterviews.loading")}</p>;
     } else if (interviews.length === 0) {
         body = <p className={s.emptyText}>{t("employerInterviews.empty")}</p>;
     } else if (visible.length === 0) {

@@ -98,7 +98,7 @@ export function getAuthClasses(dark) {
 
         labelClass: [
             "block text-sm font-medium mb-1",
-            dark ? "text-slate-300" : "text-gray-700",
+            getSecondaryMutedText(dark),
         ].join(" "),
 
         errorClass: [
@@ -121,7 +121,7 @@ export function getAuthClasses(dark) {
 
         passwordHintClass: [
             "mt-1 text-xs",
-            dark ? "text-slate-400" : "text-gray-500",
+            getMutedText(dark)
         ].join(" "),
 
         submitClass: [
@@ -199,7 +199,7 @@ export function getNotificationMenuClasses(dark) {
         link: `min-w-0 flex-1 wrap-break-word`,
         list: `divide-y ${dark ? "divide-slate-700" : "divide-gray-100"}`,
         item: `flex items-center gap-3 px-4 py-3 text-sm ${TRANSITION_150} ${dark ? "text-slate-200 hover:bg-slate-700/60" : "text-gray-700 hover:bg-gray-50"}`,
-        empty: `px-4 py-6 text-center text-sm ${dark ? "text-slate-400" : "text-gray-500"}`,
+        empty: `px-4 py-6 text-center text-sm ${getMutedText(dark)}`,
         redDot: `absolute -top-2 -right-2 h-4 w-4 rounded-full bg-red-500 text-xs text-white`,
         error: `px-4 py-3 text-sm ${dark ? "bg-red-900/30 text-red-300" : "bg-red-50 text-red-600"}`,
     };
@@ -220,12 +220,12 @@ export function getHomeClasses(dark) {
         bannerIcon: `hidden h-14 w-14 shrink-0 items-center justify-center rounded-full sm:flex ${
             dark ? "bg-white/10 text-amber-300" : "bg-white/70 text-amber-500"}`,
         heading: "text-2xl font-bold md:text-3xl",
-        subtitle: `mt-1 text-sm md:text-base ${dark ? "text-slate-300" : "text-gray-700"}`,
+        subtitle: `mt-1 text-sm md:text-base ${getSecondaryMutedText(dark)}`,
 
         // Page cards, full width
         cards: "grid grid-cols-1 content-start gap-6 sm:grid-cols-2 xl:grid-cols-3",
         cardsLoading: "invisible",
-        empty: `py-8 text-center ${dark ? "text-slate-400" : "text-gray-500"}`,
+        empty: `py-8 text-center ${getMutedText(dark)}`,
     };
 }
 
@@ -298,12 +298,13 @@ export function getFooterClasses(dark) {
 
 // region About
 export function getAboutClasses(dark) {
+    const secondaryMuted = getSecondaryMutedText(dark)
     return {
         page: `flex flex-1 justify-center px-4 py-16 md:py-24 ${dark ? "text-white" : "text-gray-900"}`,
         container: "w-full max-w-6xl flex flex-col",
         hero: "flex flex-col items-center gap-8 text-center",
         title: "text-5xl md:text-7xl font-bold tracking-tight",
-        description: `max-w-3xl text-lg md:text-2xl font-semibold leading-relaxed ${dark ? "text-slate-300" : "text-gray-600"}`,
+        description: `max-w-3xl text-lg md:text-2xl font-semibold leading-relaxed ${secondaryMuted}`,
         descriptionReveal: "delay-200",
         question: "mt-20 md:mt-28 text-3xl md:text-5xl font-bold text-center",
         questionReveal: "delay-300",
@@ -317,7 +318,7 @@ export function getAboutClasses(dark) {
         card: `rounded-3xl p-8 md:p-10 text-center transition duration-300 hover:-translate-y-1 hover:shadow-2xl motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${dark ? "border border-indigo-500/40 bg-indigo-500/10 shadow-md" : "bg-violet-300/60 shadow-[5px_10px_25px_rgba(167,139,255,0.6)]"}`,
         number: `block text-5xl md:text-6xl font-black ${dark ? "text-indigo-400/40" : "text-violet-400"}`,
         roleTitle: `mt-2 text-2xl md:text-3xl font-bold ${dark ? "text-indigo-200" : "text-indigo-950"}`,
-        roleSummary: `mt-4 text-lg md:text-xl font-medium leading-relaxed ${dark ? "text-slate-300" : "text-gray-700"}`,
+        roleSummary: `mt-4 text-lg md:text-xl font-medium leading-relaxed ${secondaryMuted}`,
         footer: "mt-20 md:mt-28 flex flex-col sm:flex-row items-center sm:justify-between gap-4 pt-4",
         version: `text-xs font-medium px-3 py-1 rounded-full ${dark ? "bg-slate-700 text-white" : "bg-gray-100 text-black"}`,
         backBtn: `${LINK_BTN_BASE} border-2 ${dark ? "bg-blue-900 border-blue-900 text-white hover:bg-blue-800" : "bg-indigo-900 border-indigo-900 text-white hover:bg-indigo-800"}`,
@@ -347,6 +348,7 @@ export function getMainContainerClasses(dark) {
 
 // region PostInternship
 export function getPostInternshipClasses(dark) {
+    const muted = getMutedText(dark);
     return {
         page: `p-4 md:p-10 flex flex-col flex-1 w-full min-w-0`,
         headerSection: `max-w-5xl w-full mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 border-b pb-6 shrink-0 ${dark ? "border-slate-700" : "border-gray-400"}`,
@@ -355,10 +357,9 @@ export function getPostInternshipClasses(dark) {
         listSection: "max-w-5xl w-full mx-auto flex-1 flex flex-col",
         listHeading: `text-xl font-semibold mb-4 shrink-0 ${dark ? "text-white" : "text-gray-800"}`,
         scrollArea: "flex-1 space-y-4",
-        emptyText: `text-center py-8 ${dark ? "text-slate-400" : "text-gray-500"}`,
+        emptyText: `text-center py-8 ${muted}`,
         errorText: `p-4 rounded-lg text-center ${dark ? "bg-red-900/20 text-red-400" : "bg-red-50 text-red-500"}`,
         infoBanner: `mb-4 p-4 rounded-lg border-l-4 flex items-center gap-3 font-semibold ${dark ? "bg-indigo-900/30 border-indigo-500 text-indigo-200" : "bg-indigo-200 border-indigo-700 text-indigo-900 shadow-sm"}`,
-        loadingText: `text-center py-8 ${dark ? "text-slate-400" : "text-gray-500"}`,
     };
 }
 
@@ -369,14 +370,14 @@ export function getInternshipCardClasses(dark, status = null) {
     const statusBorder = getStatusBorder(status, dark);
     const cardBorder = statusBorder
         ? `border-2 ${statusBorder}`
-        : `border ${dark ? "border-slate-700" : "border-gray-200"}`;
+        : getDivider(dark, "");
 
     return {
         card: `rounded-xl shadow-sm p-6 text-left space-y-3 overflow-hidden min-w-0 ${cardBorder} ${dark ? "bg-slate-800" : "bg-white"}`,
         topRow: "flex justify-between items-start gap-4 min-w-0",
         title: `text-xl font-bold wrap-break-word min-w-0 w-full ${dark ? "text-white" : "text-gray-900"}`,
         description: `text-base mt-1 wrap-break-word whitespace-normal min-w-0 ${dark ? "text-slate-400" : "text-gray-600"}`,
-        skillsRow: `text-base ${dark ? "text-slate-300" : "text-gray-700"}`,
+        skillsRow: `text-base ${getSecondaryMutedText(dark)}`,
         skillBadge: `px-2 py-0.5 rounded font-medium ${dark ? "bg-blue-900/40 text-blue-300" : "bg-blue-50 text-blue-700"}`,
         detailsRow: `flex flex-wrap gap-2 text-base pt-1 border-t ${dark ? "text-slate-400 border-slate-700" : "text-gray-500 border-gray-100"}`,
         detailBadge: `px-2.5 py-1 rounded flex items-center gap-1.5 ${dark ? "bg-slate-700 text-slate-300" : "bg-gray-100 text-gray-500"}`,
@@ -402,15 +403,14 @@ export function getInternshipCardClasses(dark, status = null) {
 export function getInternshipFormClasses(dark) {
     return {
         wrapper: `max-w-5xl w-full mx-auto mb-6 rounded-xl border shadow-sm p-6 md:p-8 ${dark ? "bg-slate-800 border-slate-700" : "bg-white border-gray-200"}`,
-        header: `border-b pb-4 mb-6 ${dark ? "border-slate-700" : "border-gray-200"}`,
+        header: `pb-4 mb-6 ${getDivider(dark, "-b")}`,
         title: `text-2xl font-bold ${dark ? "text-white" : "text-gray-800"}`,
         errorBanner: `p-3 border rounded-lg flex items-center space-x-2 text-sm font-medium ${dark ? "bg-red-900/30 border-red-700 text-red-300" : "bg-red-50 border-red-200 text-red-600"}`,
-        label: `block text-sm font-semibold mb-1 ${dark ? "text-slate-300" : "text-gray-700"}`,
+        label: `block text-sm font-semibold mb-1 ${getSecondaryMutedText(dark)}`,
         input: `w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${dark ? "bg-slate-700 border-slate-600 text-white placeholder-slate-400" : "border-gray-300 text-gray-900"}`,
-        textarea: `w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${dark ? "bg-slate-700 border-slate-600 text-white placeholder-slate-400" : "border-gray-300 text-gray-900"}`,
-        hint: `text-xs mt-1 ${dark ? "text-slate-400" : "text-gray-500"}`,
+        hint: `text-xs mt-1 ${getMutedText(dark)}`,
         grid2: "grid grid-cols-1 md:grid-cols-2 gap-4",
-        footer: `flex flex-col-reverse gap-3 pt-6 border-t mt-6 sm:flex-row sm:items-center sm:justify-end ${dark ? "border-slate-700" : "border-gray-200"}`,
+        footer: `flex flex-col-reverse gap-3 pt-6  mt-6 sm:flex-row sm:items-center sm:justify-end ${getDivider(dark, "-t")}`,
     };
 }
 
@@ -456,13 +456,13 @@ export const CV_BUTTON_TONES = {
 export function getCvDocumentsClasses(dark) {
     return {
         card: `w-full rounded-xl border shadow-sm ${dark ? "bg-slate-800 border-slate-700" : "bg-white border-gray-200"}`,
-        header: `flex items-center justify-between gap-4 px-6 py-4 border-b ${dark ? "border-slate-700" : "border-gray-200"}`,
+        header: `flex items-center justify-between gap-4 px-6 py-4 ${getDivider(dark, "-b")}`,
         title: `text-base font-semibold ${dark ? "text-white" : "text-gray-900"}`,
         list: `divide-y ${dark ? "divide-slate-700" : "divide-gray-200"}`,
         row: `flex flex-col gap-4 px-6 py-4 md:flex-row md:items-center transition-colors duration-150 ${dark ? "hover:bg-slate-700/40" : "hover:bg-gray-50"}`,
         name: `max-w-full truncate text-left text-sm font-semibold ${dark ? "text-white" : "text-gray-900"}`,
         meta: `mt-1 text-sm ${dark ? "text-slate-400" : "text-gray-600"}`,
-        muted: `px-6 py-8 text-center text-sm ${dark ? "text-slate-400" : "text-gray-500"}`,
+        muted: `px-6 py-8 text-center text-sm ${getMutedText(dark)}`,
         skel: dark ? "bg-slate-700" : "bg-gray-200",
         rejectionBox: `mt-2 rounded-lg border-l-4 px-3 py-2 ${dark ? "border-red-500 bg-red-900/30" : "border-red-500 bg-red-50"}`,
         rejectionLabel: `text-xs font-bold uppercase tracking-wide ${dark ? "text-red-300" : "text-red-700"}`,
@@ -472,7 +472,7 @@ export function getCvDocumentsClasses(dark) {
         pillBase: "inline-flex max-w-full items-center rounded-full px-3 py-1 text-xs font-medium",
         pillPublic: dark ? "bg-amber-500/20 text-amber-200" : "bg-amber-100 text-amber-800",
         pillPrivate: dark ? "bg-slate-700 text-slate-200" : "bg-gray-100 text-gray-700",
-        confirmText: `text-sm ${dark ? "text-slate-300" : "text-gray-700"}`,
+        confirmText: `text-sm ${getSecondaryMutedText(dark)}`,
         statusPill: (status) => {
             if (status === "APPROVED") return dark ? "bg-green-500/20 text-green-300" : "bg-green-100 text-green-800";
             if (status === "REJECTED") return dark ? "bg-red-500/20 text-red-300" : "bg-red-100 text-red-800";
@@ -483,13 +483,40 @@ export function getCvDocumentsClasses(dark) {
 
 // endregion
 
+//region Divider
+export function getDivider(dark, side){
+    return `border${side} ${dark ? "border-slate-700" : "border-gray-200"}`;
+}
+//endregion
+
+//region Muted Text
+export function getMutedText(dark){
+    return dark ? "text-slate-400" : "text-gray-500";
+}
+
+export function getSecondaryMutedText(dark){
+    return dark ? "text-slate-300" : "text-gray-700";
+}
+
+//endregion
+
+//region InputClass
+export function getInputClass(dark){
+    `w-full rounded-lg border px-3 py-2 text-sm ${
+        dark
+            ? "bg-slate-800 border-slate-600 text-white"
+            : "bg-white border-slate-300 text-slate-900"
+    }`
+}
+//endregion
+
 // region CvPreview
 export function getCvPreviewClasses(dark) {
     return {
         dialog: `w-full max-w-5xl rounded-xl border shadow-xl ${dark ? "bg-slate-800 border-slate-700" : "bg-white border-gray-200"}`,
         body: `rounded-xl p-4 ${dark ? "bg-slate-900" : "bg-gray-100"}`,
         viewer: "w-full overflow-x-auto rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500",
-        muted: `px-6 py-8 text-center text-sm ${dark ? "text-slate-400" : "text-gray-500"}`,
+        muted: `px-6 py-8 text-center text-sm ${getMutedText(dark)}`,
     };
 }
 
@@ -497,6 +524,7 @@ export function getCvPreviewClasses(dark) {
 
 // region CvUpload
 export function getCvUploadClasses(dark, isDragging) {
+    const muted = getMutedText(dark);
     return {
         iconColor: dark ? "text-indigo-400" : "text-indigo-600",
         fileCard: [
@@ -512,9 +540,9 @@ export function getCvUploadClasses(dark, isDragging) {
                 : dark ? "border-slate-600 hover:border-indigo-500 hover:bg-slate-700/30"
                     : "border-gray-300 hover:border-indigo-400 hover:bg-indigo-50",
         ].join(" "),
-        hint: `text-sm mt-1 ${dark ? "text-slate-400" : "text-gray-500"}`,
+        hint: `text-sm mt-1 ${muted}`,
         fileName: `text-sm font-medium truncate break-all ${dark ? "text-white" : "text-gray-800"}`,
-        fileMeta: `text-xs mt-0.5 ${dark ? "text-slate-400" : "text-gray-500"}`,
+        fileMeta: `text-xs mt-0.5 ${muted}`,
         subtitle: `text-center text-sm mb-6 ${dark ? "text-slate-300" : "text-gray-600"}`,
         dragHintText: `text-sm font-medium ${dark ? "text-slate-200" : "text-gray-700"}`,
         successText: dark ? "text-green-400" : "text-green-600",
@@ -528,7 +556,7 @@ export function getApplicationCardClasses(dark, status = null) {
     const statusBorder = getStatusBorder(status, dark);
     const cardBorder = statusBorder
         ? `border-2 ${statusBorder}`
-        : `border ${dark ? "border-slate-700" : "border-gray-200"}`;
+        : getDivider(dark, "");
 
     return {
         card: [
@@ -537,7 +565,7 @@ export function getApplicationCardClasses(dark, status = null) {
             dark ? "bg-slate-800 text-white" : "bg-white text-gray-900",
         ].join(" "),
         title: `text-lg font-semibold ${dark ? "text-white" : "text-gray-900"}`,
-        description: `text-sm mt-0.5 ${dark ? "text-slate-400" : "text-gray-500"}`,
+        description: `text-sm mt-0.5 ${getMutedText(dark)}`,
         fileName: [
             "text-xs font-medium px-2.5 py-1 rounded-md truncate max-w-[200px]",
             dark ? "bg-slate-700 text-slate-300" : "bg-gray-100 text-gray-700",
@@ -557,7 +585,7 @@ export function getDevClasses(dark) {
         }`,
         panel: `mb-6 space-y-3 rounded-xl border border-dashed p-4 ${dark ? "border-amber-400/50 bg-amber-500/10" : "border-amber-400 bg-amber-50"}`,
         panelTitle: `flex items-center gap-1.5 text-sm font-semibold ${dark ? "text-amber-200" : "text-amber-800"}`,
-        muted: `text-sm ${dark ? "text-slate-400" : "text-gray-500"}`,
+        muted: `text-sm ${getMutedText(dark)}`,
         skel: dark ? "bg-slate-700" : "bg-gray-200",
     };
 }

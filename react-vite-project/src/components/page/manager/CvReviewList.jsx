@@ -31,7 +31,7 @@ import {getSelectClass, SearchInput} from "../../../styles/FormControls.jsx";
 import DocumentListShell from "../../documents/DocumentListShell.jsx";
 import DocumentRow, {getRowListClass, ROW_BTN} from "../../documents/DocumentRow.jsx";
 import {approveCv, getManagerCvFile, getPublicCvs, rejectCv} from "../../api/Api.jsx";
-import {getCvDocumentsClasses} from "../../../styles/AppStyles.jsx";
+import {getCvDocumentsClasses, getDivider} from "../../../styles/AppStyles.jsx";
 import {TARGET_TYPE, useCloseShownNotifications, useNotifications} from "../../notification/NotificationsProvider.jsx";
 import {blobUrlFromFile, formatDate} from "../../../utils/Documents.js";
 import {CV_SORT_OPTIONS, StatusColorSelect, useCvFilters} from "../../../utils/Sort.jsx";
@@ -175,7 +175,7 @@ function CvReviewList({dark}) {
 
     const toolbar = docs !== null && !failed && (
         <div
-            className={`flex flex-wrap items-center gap-2 px-6 py-3 border-b ${dark ? "border-slate-700" : "border-gray-200"}`}>
+            className={`flex flex-wrap items-center gap-2 px-6 py-3 ${getDivider(dark, "-b")}`}>
             <SearchInput
                 dark={dark}
                 value={filters.search}

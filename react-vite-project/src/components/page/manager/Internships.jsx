@@ -55,6 +55,8 @@ const ManagerInternships = () => {
 
     const lang = i18n.resolvedLanguage ?? i18n.language;
 
+    const secondaryMuted = getSecondaryMutedText(dark);
+
     const shownInternshipIds = useMemo(
         () => (internships ? internships.map((internship) => internship.id) : null),
         [internships],
@@ -149,7 +151,7 @@ const ManagerInternships = () => {
         if (confirmId === internship.id) {
             return (
                 <>
-                    <span className={`text-sm ${dark ? "text-slate-300" : "text-gray-700"}`}>
+                    <span className={`text-sm ${secondaryMuted}`}>
                         {isRejected
                             ? t("managerInternships.editRejectAsk")
                             : t("managerInternships.rejectAsk")}
@@ -236,7 +238,7 @@ const ManagerInternships = () => {
             </div>
         );
     } else if (internships === null) {
-        body = <p className={s.loadingText} aria-busy="true">{t("managerInternships.loading")}</p>;
+        body = <p className={s.emptyText} aria-busy="true">{t("managerInternships.loading")}</p>;
     } else if (internships.length === 0) {
         body = <p className={s.emptyText}>{t("managerInternships.empty")}</p>;
     } else if (visible.length === 0) {

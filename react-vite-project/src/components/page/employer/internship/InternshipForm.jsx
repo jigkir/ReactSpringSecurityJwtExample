@@ -202,7 +202,7 @@ function InternshipForm({onClose, onSubmitInternship, internship = null, dark}) 
                     <AutoResizeTextarea
                         id="description" name="description" rows={3} value={formData.description}
                         onChange={handleChange} onBlur={handleBlur}
-                        className={s.textarea} required
+                        className={s.input} required
                     />
                 </Field>
 

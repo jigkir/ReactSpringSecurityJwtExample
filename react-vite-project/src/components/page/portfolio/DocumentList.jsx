@@ -45,7 +45,7 @@ import ChangeDocType from "./ChangeDocType.jsx";
 import DocumentListShell from "../../documents/DocumentListShell.jsx";
 import DocumentRow, {getRowListClass, ROW_BTN} from "../../documents/DocumentRow.jsx";
 import {getDocumentFile, getDocuments, hideDocument} from "../../api/Api.jsx";
-import {getCvDocumentsClasses} from "../../../styles/AppStyles.jsx";
+import {getCvDocumentsClasses, getDivider} from "../../../styles/AppStyles.jsx";
 import {blobUrlFromFile, formatBytes, formatDate} from "../../../utils/Documents.js";
 import {DOC_TYPE_KEYS, DOC_TYPES} from "../../../utils/DocumentTypes.js";
 import {sortCvsNewest, StatusColorSelect, useColorFilter} from "../../../utils/Sort.jsx";
@@ -224,7 +224,7 @@ function DocumentList({
     // Status color filter (CV tab only). The border takes the colour of the chosen status.
     const toolbar = hasStatusFilter && docs !== null && !failed && (
         <div
-            className={`flex flex-wrap items-center gap-2 px-6 py-3 border-b ${dark ? "border-slate-700" : "border-gray-200"}`}>
+            className={`flex flex-wrap items-center gap-2 px-6 py-3 ${getDivider(dark, "-b")}`}>
             <StatusColorSelect dark={dark} value={status} onChange={setStatus} page="studentCv"
                                ariaLabel={t("cvDocuments.statusAria")}/>
         </div>

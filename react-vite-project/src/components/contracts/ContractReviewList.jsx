@@ -140,7 +140,7 @@ const ContractReviewList = ({dark, user}) => {
             </div>
         );
     } else if (shown === null) {
-        body = <p className={s.loadingText} aria-busy="true">{t("managerContracts.loading")}</p>;
+        body = <p className={s.emptyText} aria-busy="true">{t("managerContracts.loading")}</p>;
     } else if (contracts.length === 0) {
         body = <p className={s.emptyText}>{t("managerContracts.empty")}</p>;
     } else if (shown.length === 0) {

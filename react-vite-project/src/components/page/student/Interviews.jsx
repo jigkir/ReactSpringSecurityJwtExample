@@ -1,7 +1,7 @@
 import {useCallback, useEffect, useState} from "react";
 import {useLocation, useOutletContext} from "react-router-dom";
 import {useTranslation} from "react-i18next";
-import {getPostInternshipClasses} from "../../../styles/AppStyles.jsx";
+import {getInputClass, getPostInternshipClasses} from "../../../styles/AppStyles.jsx";
 import {acceptInterviews, denyInterviews, getStudentInterviews} from "../../api/Api.jsx";
 import {usePolling} from "../../../utils/usePolling.js";
 import {StatusColorSelect, useColorFilter} from "../../../utils/Sort.jsx";
@@ -124,9 +124,7 @@ function Interviews() {
     }, [hash, loading]);
 
     const locale = i18n.resolvedLanguage?.startsWith("fr") ? "fr-CA" : "en-CA";
-    const inputClass = `w-full rounded-lg border px-3 py-2 text-sm ${
-        dark ? "bg-slate-800 border-slate-600 text-white" : "bg-white border-slate-300 text-slate-900"
-    }`;
+    const inputClass = getInputClass(dark);
 
     const renderCard = (interview) => (
         <InterviewCard
@@ -205,7 +203,7 @@ function Interviews() {
                         </div>
                     </div>
 
-                    {loading && <p className={s.loadingText}>{t("studentInterviews.loading")}</p>}
+                    {loading && <p className={s.emptyText}>{t("studentInterviews.loading")}</p>}
 
                     {!loading && error && (
                         <p className={s.errorText} role="alert">{t("studentInterviews.loadError")}</p>

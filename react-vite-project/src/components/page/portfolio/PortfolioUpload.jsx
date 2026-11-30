@@ -23,7 +23,7 @@ import {useTranslation} from "react-i18next";
 import Button from "../../../styles/Button.jsx";
 import Icon from "../../../styles/Icon.jsx";
 import {getSelectClass} from "../../../styles/FormControls.jsx";
-import {getCvUploadClasses} from "../../../styles/AppStyles.jsx";
+import {getCvUploadClasses, getDivider} from "../../../styles/AppStyles.jsx";
 import {uploadDocument} from "../../api/Api.jsx";
 import {ACCEPTED_EXT, bytesToMb, validateFile} from "../../../utils/Documents.js";
 import {DOC_TYPE_KEYS, DOC_TYPES, guessDocType} from "../../../utils/DocumentTypes.js";
@@ -40,7 +40,7 @@ function PortfolioUpload({dark, maxBytes, types = DOC_TYPE_KEYS, defaultType, on
     const [isDragging, setIsDragging] = useState(false);
 
     const u = getCvUploadClasses(dark, isDragging);
-    const divider = `border-t pt-3 ${dark ? "border-slate-700" : "border-gray-200"}`;
+    const divider = `pt-3 ${getDivider(dark, "-t")}`;
 
     const patch = (key, changes) =>
         setItems((prev) => prev.map((i) => (i.key === key ? {...i, ...changes} : i)));

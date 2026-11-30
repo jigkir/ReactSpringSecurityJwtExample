@@ -1,7 +1,7 @@
 import {Link, NavLink, useLocation} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import {useEffect, useRef, useState} from "react";
-import {getNavbarClasses} from "../styles/AppStyles.jsx";
+import {getMutedText, getNavbarClasses} from "../styles/AppStyles.jsx";
 import Icon from "../styles/Icon.jsx";
 import NavbarMobile from "./NavbarMobile.jsx";
 import NotificationMenu from "./notification/NotificationMenu.jsx";
@@ -104,6 +104,8 @@ function Navbar({user, accountStatus, dark, toggleDark}) {
     ];
 
     const linkClass = ({isActive}) => `${theme.linkBase} ${isActive ? theme.linkActive : theme.linkIdle}`;
+
+    const muted = getMutedText(dark);
 
     // Mobile dropdown styling
     const dropdownPanel = `absolute mt-2 w-48 rounded-xl shadow-xl border py-2 z-50 ${dark ? "bg-slate-800 border-slate-700" : "bg-white border-gray-200"}`;
@@ -277,7 +279,7 @@ function Navbar({user, accountStatus, dark, toggleDark}) {
                                             {user.firstName} {user.lastName}
                                         </p>
                                         {role && (
-                                            <p className={`text-xs ${dark ? "text-slate-400" : "text-gray-500"}`}>
+                                            <p className={`text-xs ${muted}`}>
                                                 {formatRole(role)}
                                             </p>
                                         )}

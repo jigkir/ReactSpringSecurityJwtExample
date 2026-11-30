@@ -132,7 +132,7 @@ const WorkplaceEvaluationList = ({dark, user, selectedSession}) => {
         );
     } else if (shown === null) {
         body = (
-            <p className={s.loadingText} aria-busy="true">
+            <p className={s.emptyText} aria-busy="true">
                 {t("workplaceEvaluation.loading")}
             </p>
         );

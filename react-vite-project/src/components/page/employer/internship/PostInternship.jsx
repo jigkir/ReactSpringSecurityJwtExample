@@ -155,7 +155,7 @@ function PostInternship({user}) {
 
     const list = (
         <div className={s.scrollArea}>
-            {loading && <p className={s.loadingText}>{t("postInternship.loading")}</p>}
+            {loading && <p className={s.emptyText}>{t("postInternship.loading")}</p>}
             {error && <p className={s.errorText}>{translateWarning(t, error)}</p>}
             {actionError && <p className={s.errorText} role="alert">{translateWarning(t, actionError)}</p>}
             {!loading && !error && internships.length === 0 && (

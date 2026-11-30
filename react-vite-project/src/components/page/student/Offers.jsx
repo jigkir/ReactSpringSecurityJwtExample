@@ -170,7 +170,7 @@ function Offers() {
     if (loadFailed && offers === null) {
         body = <p className={s.errorText} role="alert">{t("studentOffers.loadError")}</p>;
     } else if (offers === null) {
-        body = <p className={s.loadingText} aria-busy="true">{t("studentOffers.loading")}</p>;
+        body = <p className={s.emptyText} aria-busy="true">{t("studentOffers.loading")}</p>;
     } else if (offers.length === 0) {
         body = <p className={s.emptyText}>{t("studentOffers.empty")}</p>;
     } else if (visible.length === 0) {

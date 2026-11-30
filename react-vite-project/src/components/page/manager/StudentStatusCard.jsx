@@ -1,6 +1,6 @@
 import {useTranslation} from "react-i18next";
 import Icon from "../../../styles/Icon.jsx";
-import {getCvDocumentsClasses, getStatusBorder} from "../../../styles/AppStyles.jsx";
+import {getCvDocumentsClasses, getDivider, getStatusBorder} from "../../../styles/AppStyles.jsx";
 import {ALL, borderStatusOf} from "../../../utils/StatusColor.js";
 
 const ACCOUNT_TONES = {
@@ -60,7 +60,7 @@ function StudentStatusCard({student, dark, filterColor = ALL}) {
     const statusBorder = getStatusBorder(borderStatusOf(filterColor), dark);
     const cardBorder = statusBorder
         ? `border-2 ${statusBorder}`
-        : `border ${dark ? "border-slate-700" : "border-gray-200"}`;
+        : getDivider(dark, "");
 
     return (
         <div className={`w-full rounded-xl shadow-sm p-4 space-y-3 ${cardBorder} ${

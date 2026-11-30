@@ -22,7 +22,7 @@
 import {useId, useState} from "react";
 import {useTranslation} from "react-i18next";
 import Button from "../../styles/Button.jsx";
-import {getAuthClasses, getInternshipFormClasses} from "../../styles/AppStyles.jsx";
+import {getAuthClasses, getInternshipFormClasses, getSecondaryMutedText} from "../../styles/AppStyles.jsx";
 import {PasswordField, translateWarning} from "../../utils/CommonFields.jsx";
 
 function SignContractForm({dark, devMode = false, onSubmit, onClose}) {
@@ -60,7 +60,7 @@ function SignContractForm({dark, devMode = false, onSubmit, onClose}) {
         onClose();
     };
 
-    const muted = dark ? "text-slate-300" : "text-gray-700";
+    const secondaryMuted = getSecondaryMutedText(dark);
 
     return (
         <form
@@ -80,7 +80,7 @@ function SignContractForm({dark, devMode = false, onSubmit, onClose}) {
                 </div>
             )}
 
-            <label htmlFor={termsId} className={`flex cursor-pointer items-start gap-2 text-sm font-medium ${muted}`}>
+            <label htmlFor={termsId} className={`flex cursor-pointer items-start gap-2 text-sm font-medium ${secondaryMuted}`}>
                 <input
                     id={termsId}
                     type="checkbox"

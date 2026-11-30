@@ -24,7 +24,7 @@ import {Link} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import Button from "../../styles/Button.jsx";
 import Icon from "../../styles/Icon.jsx";
-import {getCvDocumentsClasses, getInternshipCardClasses} from "../../styles/AppStyles.jsx";
+import {getCvDocumentsClasses, getInternshipCardClasses, getMutedText} from "../../styles/AppStyles.jsx";
 import {CONTRACT_ROLES, canSign} from "../../utils/ContractRole.js";
 import {ALL, borderStatusOf} from "../../utils/StatusColor.js";
 import SignContractForm from "./SignContractForm.jsx";
@@ -52,10 +52,11 @@ function SectionHeading({dark, children}) {
 
 // One party box: role, name, detail (like the three boxes of the PDF)
 function PartyBox({dark, role, name, detail}) {
+    const muted = getMutedText(dark);
     return (
         <div
             className={`rounded-lg border-t-4 p-3 ${dark ? "border-sky-700 bg-slate-900/30" : "border-[#1f3a5f] bg-slate-50"}`}>
-            <p className={`text-xs font-bold uppercase tracking-wide ${dark ? "text-slate-400" : "text-gray-500"}`}>{role}</p>
+            <p className={`text-xs font-bold uppercase tracking-wide ${muted}`}>{role}</p>
             <p className="font-semibold wrap-break-word">{name}</p>
             <p className={`text-sm wrap-break-word ${dark ? "text-slate-400" : "text-gray-600"}`}>{detail}</p>
         </div>
@@ -88,7 +89,7 @@ function ContractCard({
     const s = getInternshipCardClasses(dark, borderStatusOf(filterColor));
     const th = getCvDocumentsClasses(dark);
     const bodyText = getBodyText(dark);
-
+    const muted = getMutedText(dark);
     const [signOpen, setSignOpen] = useState(false);
 
     const {internship} = contract;
@@ -146,7 +147,6 @@ function ContractCard({
     ];
 
     const hasActions = fullySigned || (!signedByMe && !signOpen);
-    const muted = dark ? "text-slate-400" : "text-gray-500";
     const warning = dark ? "text-red-400" : "text-red-600";
     const rowBorder = dark ? "border-slate-700" : "border-gray-200";
     const divider = `border-t pt-3 ${rowBorder}`;

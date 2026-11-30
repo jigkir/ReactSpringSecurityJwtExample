@@ -20,7 +20,7 @@ import {NavLink, useOutletContext} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import ApplicationCard from "./ApplicationCard.jsx";
 import Icon from "../../../../styles/Icon.jsx";
-import {getPostInternshipClasses} from "../../../../styles/AppStyles.jsx";
+import {getMutedText, getPostInternshipClasses} from "../../../../styles/AppStyles.jsx";
 import {getApplicationCv, getApplications, getEmployerInternships} from "../../../api/Api.jsx";
 import {base64ToBlobUrl} from "../../../../utils/Documents.js";
 import {matchesSearch, StatusColorSelect, toNum, useColorFilter} from "../../../../utils/Sort.jsx";
@@ -160,13 +160,13 @@ function Applications({user}) {
     }, [clearNew, refresh]);
 
     const headerText = dark ? "text-white" : "text-gray-900";
-    const mutedText = dark ? "text-slate-400" : "text-gray-500";
+    const muted = getMutedText(dark);
 
     let body;
     if (loadFailed) {
         body = <p className={s.errorText} role="alert">{t("applicationsPage.loadError")}</p>;
     } else if (applications === null) {
-        body = <p className={s.loadingText} aria-busy="true">{t("applicationsPage.loading")}</p>;
+        body = <p className={s.emptyText} aria-busy="true">{t("applicationsPage.loading")}</p>;
     } else if (applications.length === 0) {
         body = <p className={s.emptyText}>{t("applicationsPage.empty")}</p>;
     } else if (visibleGroups.length === 0) {
@@ -177,7 +177,7 @@ function Applications({user}) {
                 {/* Which internship these applications come from */}
                 <div className="flex flex-wrap items-center gap-3">
                     <div className="min-w-48 flex-1">
-                        <p className={`text-xs font-bold uppercase tracking-wide ${mutedText}`}>
+                        <p className={`text-xs font-bold uppercase tracking-wide ${muted}`}>
                             {t("applicationsPage.fromInternship")}
                         </p>
                         <h2 className={`text-xl font-bold wrap-break-word ${headerText}`}>{group.title}</h2>

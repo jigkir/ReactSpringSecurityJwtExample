@@ -16,6 +16,7 @@ import {useNotifications} from "../../../notification/NotificationsProvider.jsx"
 import {usePolling} from "../../../../utils/usePolling.js";
 import {useNewApplications} from "../../../../utils/useNewApplications.js";
 import {PATHS} from "../../../../routes/AppRoutes.jsx";
+import {getMutedText, getSecondaryMutedText} from "../../../../styles/AppStyles.jsx";
 
 
 const canHireApplication = (application) => application.employerDecision !== "INTERNSHIP_OFFERED" && application.employerDecision !== "REJECTED";
@@ -237,6 +238,9 @@ function ViewApplications({user}) {
 
     const hasItems = applications.length > 0;
 
+    const muted = getMutedText(dark);
+    const secondaryMuted = getSecondaryMutedText(dark);
+
     return (<div className="p-4 sm:p-6 flex flex-col gap-6">
         {/* Header */}
         <div className="flex flex-col gap-2 pb-4 border-b border-gray-200 dark:border-slate-700">
@@ -265,7 +269,7 @@ function ViewApplications({user}) {
                         <>
                             <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                                 <label className={`flex items-center gap-2 cursor-pointer ${
-                                    dark ? "text-slate-300" : "text-gray-700"
+                                    secondaryMuted
                                 }`}>
                                     <input
                                         type="checkbox"
@@ -278,7 +282,7 @@ function ViewApplications({user}) {
                                 </label>
 
                                 <span className={`text-sm ${
-                                    dark ? "text-slate-400" : "text-gray-500"
+                                    muted
                                 }`}>
                         {t("viewApplication.selectedCount", {
                             count: selectedIds.length
@@ -365,7 +369,7 @@ function ViewApplications({user}) {
                     hiring={hiring}
                 />);
             })) : !listError ? (
-                <p className={`text-sm py-8 text-center ${dark ? "text-slate-400" : "text-gray-500"}`}>
+                <p className={`text-sm py-8 text-center ${muted}`}>
                     {t("viewApplication.empty")}
                 </p>) : null}
         </div>
