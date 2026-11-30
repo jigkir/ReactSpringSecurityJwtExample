@@ -1,13 +1,12 @@
-import { useState } from "react";
-import { useTranslation } from "react-i18next";
-import { getInternshipCardClasses } from "../../styles/AppStyles.jsx";
-import {
-    createInitialEvaluation,
-    EVALUATION_CRITERIA,
-    validateEvaluation,
-} from "../../utils/WorkplaceEvaluation.js";
+import {useState} from "react";
+import {useTranslation} from "react-i18next";
+import {getInternshipCardClasses} from "../../styles/AppStyles.jsx";
+import {createInitialEvaluation, EVALUATION_CRITERIA} from "../../utils/WorkplaceEvaluation.js";
 import WorkplaceEvaluationForm from "./WorkplaceEvaluationForm";
 import SignEvaluationForm from "./SignEvaluationForm";
+import Button from "../../styles/Button.jsx";
+import {Link} from "react-router-dom";
+import {ALL, borderStatusOf} from "../../utils/StatusColor.js";
 
 export default function WorkplaceEvaluationCard({
                                                     evaluation = {},
@@ -15,8 +14,9 @@ export default function WorkplaceEvaluationCard({
                                                     onSign,
                                                     dark = false,
                                                     devMode = false,
+                                                    filterColor = ALL,
                                                 }) {
-    const { t } = useTranslation();
+    const {t} = useTranslation();
     const [isEditing, setIsEditing] = useState(false);
     const [isSigning, setIsSigning] = useState(false);
 
@@ -24,14 +24,14 @@ export default function WorkplaceEvaluationCard({
     const normalizedEvaluation = createInitialEvaluation(source.form);
 
     const isSigned = Boolean(source.signedAt);
-    const isCompleted =
-        Object.keys(
-            validateEvaluation(normalizedEvaluation, { requireComplete: true })
-        ).length === 0;
+    const isCompleted = Boolean(source.complete);
     const statusKey = isSigned || isCompleted ? "APPROVED" : "PENDING";
-    const cardClasses = getInternshipCardClasses(dark, statusKey);
+    // The card only gets a colored border while a status filter is selected (color of the filter)
+    const cardClasses = getInternshipCardClasses(dark, borderStatusOf(filterColor));
+    // The status badge keeps its own color
+    const badgeClasses = getInternshipCardClasses(dark, statusKey);
 
-    const answeredCriteriaCount = EVALUATION_CRITERIA.filter(({ key }) =>
+    const answeredCriteriaCount = EVALUATION_CRITERIA.filter(({key}) =>
         Boolean(normalizedEvaluation.criteria?.[key])
     ).length;
 
@@ -50,19 +50,20 @@ export default function WorkplaceEvaluationCard({
         t("workplaceEvaluation.card.unassignedSupervisor");
 
     const periodLabel = source.week
-        ? t("workplaceEvaluation.card.weekLabel", { week: source.week })
+        ? t("workplaceEvaluation.card.weekLabel", {week: source.week})
         : source.evaluationDate || t("workplaceEvaluation.card.pendingPeriod");
 
     const handleSave = async (payload) => {
-        await onSave?.({
+        const result = await onSave?.({
             ...payload,
             id: source.id ?? payload.id,
         });
-        setIsEditing(false);
+        if (result?.success) setIsEditing(false);
+        return result;
     };
 
-    const handleSignSubmit = async ({ termsAccepted, password }) => {
-        if (!onSign) return { success: false };
+    const handleSignSubmit = async ({termsAccepted, password}) => {
+        if (!onSign) return {success: false};
 
         return onSign(
             source.id ?? normalizedEvaluation.id,
@@ -70,7 +71,7 @@ export default function WorkplaceEvaluationCard({
                 ...normalizedEvaluation,
                 id: source.id ?? normalizedEvaluation.id,
             },
-            { termsAccepted, password }
+            {termsAccepted, password}
         );
     };
 
@@ -115,7 +116,7 @@ export default function WorkplaceEvaluationCard({
                     </p>
                 </div>
 
-                <span className={cardClasses.statusBadge(statusKey)}>
+                <span className={badgeClasses.statusBadge(statusKey)}>
                     {isSigned
                         ? t("workplaceEvaluation.status.signed")
                         : isCompleted
@@ -155,52 +156,50 @@ export default function WorkplaceEvaluationCard({
                         })
                         : t("workplaceEvaluation.card.variableShiftsMissing")}
                 </span>
-
-                <span className={cardClasses.detailBadge}>
-                    {isSigned
-                        ? t("workplaceEvaluation.card.signedOn", {
-                            date: source.signedAt,
-                        })
-                        : t("workplaceEvaluation.card.notSignedYet")}
-                </span>
             </div>
 
             <div className={`${cardClasses.detailsRow} justify-end`}>
                 {!isSigned && (
-                    <button
-                        type="button"
+                    <Button
+                        tone="warning"
+                        icon="edit"
+                        dark={dark}
                         onClick={() => {
                             setIsSigning(false);
                             setIsEditing(true);
                         }}
-                        className={`px-3.5 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
-                            dark
-                                ? "bg-slate-700/70 text-slate-200 border-slate-600 hover:bg-slate-700"
-                                : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
-                        }`}
                     >
                         {isCompleted
                             ? t("workplaceEvaluation.card.reviewOrEdit")
                             : t("workplaceEvaluation.card.fillEvaluation")}
-                    </button>
+                    </Button>
                 )}
 
                 {isCompleted && !isSigned && onSign && (
-                    <button
-                        type="button"
+                    <Button
+                        dark={dark}
+                        lockTone
+                        icon="edit"
+                        tone="success"
                         onClick={() => {
                             setIsEditing(false);
                             setIsSigning(true);
                         }}
-                        className={`px-3.5 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
-                            dark
-                                ? "bg-green-900/40 text-green-300 border-green-700 hover:bg-green-900/60"
-                                : "bg-green-600 text-white border-green-600 hover:bg-green-700"
-                        }`}
                     >
                         {t("workplaceEvaluation.card.sign")}
-                    </button>
+                    </Button>
                 )}
+                {isSigned && (<Button
+                    as={Link}
+                    to={`${evaluation.id}`}
+                    state={{studentName: evaluation.studentName}}
+                    tone="accent"
+                    lockTone
+                    dark={dark}
+                    icon="download"
+                >
+                    {t("workplaceEvaluation.file.open")}
+                </Button>)}
             </div>
         </article>
     );

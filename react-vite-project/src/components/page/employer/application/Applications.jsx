@@ -2,38 +2,38 @@
  * Employer page: every application received, grouped by the internship offer it comes from.
  * Location: src/components/page/application/Applications.jsx
  *
- * - One section per internship (title + number of applications, unread count).
+ * - One section per internship (title + number of applications).
  * - A dropdown lets the employer pick which internship to look at ("All internships" by default).
  * - A status color filter (ALL | RED | YELLOW | GREEN) on the employer decision
  *   (PENDING = YELLOW, ACCEPTED / INTERNSHIP_OFFERED = GREEN, REJECTED = RED); initial value from `?status=`.
  *   While a color is selected, every application card gets a border of that color.
  * - Search by student / email / CV name.
- * - "New" badge: frozen while the employer is on the page (previewing a CV does not remove it).
- *   It is removed when the interview invitation is sent, and when the page is left
+ * - "New" badge: removed as soon as one of the student's documents is opened or the interview
+ *   invitation is sent, and every application still new becomes read when the page is left
  *   (see useNewApplications).
  * - The cards do not show the CV file name here (the preview buttons are enough).
  * Access control: <RequireRole roles={["EMPLOYER"]}/> in App.jsx + backend.
  */
 
-import {useCallback, useEffect, useMemo, useState} from 'react';
-import {NavLink, useOutletContext} from 'react-router-dom';
-import {useTranslation} from 'react-i18next';
-import ApplicationCard from './ApplicationCard.jsx';
-import Icon from '../../../../styles/Icon.jsx';
-import Badge from '../../../../styles/Badge.jsx';
-import {getPostInternshipClasses} from '../../../../styles/AppStyles.jsx';
-import {getApplicationCv, getApplications, getEmployerInternships} from '../../../api/Api.jsx';
-import {base64ToBlobUrl} from '../../../../utils/Documents.js';
-import {matchesSearch, StatusColorSelect, toNum, useColorParam} from '../../../../utils/Sort.jsx';
-import {ALL, colorOf, matchesColor} from '../../../../utils/StatusColor.js';
+import {useCallback, useEffect, useMemo, useState} from "react";
+import {NavLink, useOutletContext} from "react-router-dom";
+import {useTranslation} from "react-i18next";
+import ApplicationCard from "./ApplicationCard.jsx";
+import Icon from "../../../../styles/Icon.jsx";
+import {getPostInternshipClasses} from "../../../../styles/AppStyles.jsx";
+import {getApplicationCv, getApplications, getEmployerInternships} from "../../../api/Api.jsx";
+import {base64ToBlobUrl} from "../../../../utils/Documents.js";
+import {matchesSearch, StatusColorSelect, toNum, useColorFilter} from "../../../../utils/Sort.jsx";
+import {ALL, colorOf, matchesColor} from "../../../../utils/StatusColor.js";
 import {
     TARGET_TYPE,
     useCloseShownNotifications,
     useNotifications
-} from '../../../notification/NotificationsProvider.jsx';
-import {usePolling} from '../../../../utils/usePolling.js';
+} from "../../../notification/NotificationsProvider.jsx";
+import {usePolling} from "../../../../utils/usePolling.js";
 import {useSession} from "../../../../utils/useSession.js";
 import {useNewApplications} from "../../../../utils/useNewApplications.js";
+import {employerApplicationPath} from "../../../../routes/AppRoutes.jsx";
 
 // New first (state frozen at first appearance), then newest (highest id) first
 const compareApplications = (isNew) => (a, b) =>
@@ -47,14 +47,13 @@ function Applications({user}) {
     const isLoggedIn = Boolean(user?.isLoggedIn);
 
     const {selectedSession} = useSession();
-    const {register, isNew: isNewApp, clear: clearNew, version: newVersion} = useNewApplications();
+    const {register, isNew: isNewApp, clear: clearNew, markAsSeen, version: newVersion} = useNewApplications();
 
-    const initialStatus = useColorParam("status");
     const [applications, setApplications] = useState(null); // null = loading
     const [internships, setInternships] = useState([]);
     const [loadFailed, setLoadFailed] = useState(false);
     const [search, setSearch] = useState("");
-    const [status, setStatus] = useState(initialStatus);
+    const [status, setStatus] = useColorFilter("status");
     const [internshipFilter, setInternshipFilter] = useState(ALL);
     const [openPreviewIds, setOpenPreviewIds] = useState([]);
 
@@ -142,19 +141,20 @@ function Applications({user}) {
     const togglePreview = (id) =>
         setOpenPreviewIds((prev) => prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]);
 
-    // Opening the CV marks the application as read on the server (and closes its notification),
-    // but the "New" badge stays until the invitation is sent or the page is left.
+    // Opening the CV marks the application as read on the server (and closes its notification):
+    // the "New" badge goes away right now
     const getUrl = useCallback(async (appId) => {
         const cv = await getApplicationCv(appId);
         if (!cv?.content) throw new Error("missing content");
 
+        markAsSeen(appId);
         void refresh();
 
         return base64ToBlobUrl(cv.content);
-    }, [refresh]);
+    }, [markAsSeen, refresh]);
 
-    // Interview invitation sent: the badge goes away right now
-    const handleInterviewSent = useCallback((appId) => {
+    // Cover letter or transcript opened, or interview invitation sent: the badge goes away right now
+    const handleApplicationSeen = useCallback((appId) => {
         clearNew(appId);
         void refresh();
     }, [clearNew, refresh]);
@@ -175,8 +175,7 @@ function Applications({user}) {
         body = visibleGroups.map((group) => (
             <section key={group.id} className="space-y-3" aria-label={group.title}>
                 {/* Which internship these applications come from */}
-                <div
-                    className={`flex flex-wrap items-center gap-3 pb-2 border-b ${dark ? "border-slate-700" : "border-gray-200"}`}>
+                <div className="flex flex-wrap items-center gap-3">
                     <div className="min-w-48 flex-1">
                         <p className={`text-xs font-bold uppercase tracking-wide ${mutedText}`}>
                             {t("applicationsPage.fromInternship")}
@@ -188,11 +187,8 @@ function Applications({user}) {
                         <Icon name="send" size={16}/>
                         {t("applicationsPage.applicationCount", {count: group.total})}
                     </span>
-                    {group.unread > 0 && (
-                        <Badge tone="new">{t("applicationsPage.unreadCount", {count: group.unread})}</Badge>
-                    )}
                     <NavLink
-                        to={`/employer/applications/${group.id}`}
+                        to={employerApplicationPath(group.id)}
                         className="px-3 py-1.5 text-sm rounded-lg font-medium flex items-center gap-1 transition-colors bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
                     >
                         {t("applicationsPage.openInternship")}
@@ -209,7 +205,8 @@ function Applications({user}) {
                         isPreviewOpen={openPreviewIds.includes(application.id)}
                         onTogglePreview={() => togglePreview(application.id)}
                         getUrl={getUrl}
-                        onInterviewSent={handleInterviewSent}
+                        onInterviewSent={handleApplicationSeen}
+                        onDocumentOpened={handleApplicationSeen}
                         showCvFileName={false}
                     />
                 ))}

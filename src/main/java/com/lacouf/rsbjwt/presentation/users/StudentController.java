@@ -35,8 +35,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import com.lacouf.rsbjwt.exception.interview.InterviewAlreadyAcceptedException;
 import com.lacouf.rsbjwt.exception.interview.InterviewAlreadyRejectedException;
-import com.lacouf.rsbjwt.exception.interview.InterviewInvalidDateException;
-import com.lacouf.rsbjwt.exception.interview.InterviewInvalidMessageException;
 import com.lacouf.rsbjwt.exception.interview.InterviewNotFoundException;
 
 import java.io.IOException;
@@ -197,30 +195,6 @@ public class StudentController {
         return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/internship/{internshipId}/hidden")
-    public ResponseEntity<Void> hideInternship(Authentication authentication, @PathVariable long internshipId) throws UserNotFoundException, InternshipNotFoundException {
-        studentService.hideInternship(authentication.getName(), internshipId);
-        return ResponseEntity.noContent().build();
-    }
-
-    @DeleteMapping("/internship/{internshipId}/hidden")
-    public ResponseEntity<Void> unhideInternship(Authentication authentication, @PathVariable long internshipId) throws UserNotFoundException, InternshipNotFoundException {
-        studentService.unhideInternship(authentication.getName(), internshipId);
-        return ResponseEntity.noContent().build();
-    }
-
-    @PutMapping("/internship/{internshipId}/favorite")
-    public ResponseEntity<Void> addInternshipToFavorites(Authentication authentication, @PathVariable long internshipId) throws UserNotFoundException, InternshipNotFoundException {
-        studentService.addInternshipToFavorites(authentication.getName(), internshipId);
-        return ResponseEntity.noContent().build();
-    }
-
-    @DeleteMapping("/internship/{internshipId}/favorite")
-    public ResponseEntity<Void> removeInternshipFromFavorites(Authentication authentication, @PathVariable long internshipId) throws UserNotFoundException, InternshipNotFoundException {
-        studentService.removeInternshipFromFavorites(authentication.getName(), internshipId);
-        return ResponseEntity.noContent().build();
-    }
-
     @GetMapping("/interviews")
     public ResponseEntity<List<InterviewStudentResponseDto>> getInterviews(Authentication authentication) throws UserNotFoundException {
         List<InterviewStudentResponseDto> interviews = studentService.getInterviews(authentication.getName());
@@ -228,13 +202,13 @@ public class StudentController {
     }
 
     @PutMapping("/interviews/{interviewId}/accept")
-    public ResponseEntity<Void> acceptInterviewOffer(Authentication authentication, @PathVariable long interviewId) throws InterviewNotFoundException, InterviewAlreadyAcceptedException, InterviewCancelledException, InterviewAlreadyRejectedException {
+    public ResponseEntity<Void> acceptInterviewOffer(Authentication authentication, @PathVariable long interviewId) throws InterviewNotFoundException, InterviewAlreadyAcceptedException, InterviewCancelledException, InterviewAlreadyRejectedException, InterviewAlreadyPassedException {
         studentService.acceptInterviewOffer(authentication.getName(), interviewId);
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/interviews/{interviewId}/refuse")
-    public ResponseEntity<Void> rejectInterviewOffer(Authentication authentication, @PathVariable long interviewId, @Valid @RequestBody InterviewRejectionDto rejection) throws InterviewAlreadyRejectedException, InterviewNotFoundException, InterviewInvalidMessageException, InterviewCancelledException, InterviewAlreadyAcceptedException {
+    public ResponseEntity<Void> rejectInterviewOffer(Authentication authentication, @PathVariable long interviewId, @Valid @RequestBody InterviewRejectionDto rejection) throws InterviewAlreadyRejectedException, InterviewNotFoundException, InterviewCancelledException, InterviewAlreadyAcceptedException, InterviewAlreadyPassedException {
         studentService.rejectInterviewOffer(authentication.getName(), interviewId, rejection.comment());
         return ResponseEntity.noContent().build();
     }
@@ -246,7 +220,7 @@ public class StudentController {
     }
 
     @PutMapping("/applications/offers/{applicationId}/accept")
-    public ResponseEntity<Void> acceptOffer(Authentication authentication, @PathVariable long applicationId) throws StudentAlreadyEmployedException, ApplicationRejectedException, ContractAlreadyExistsException, InternshipApplicationNotFoundException, StudentConsentNotPendingException, ApplicationNotOfferedException {
+    public ResponseEntity<Void> acceptOffer(Authentication authentication, @PathVariable long applicationId) throws StudentAlreadyEmployedException, ApplicationRejectedException, ContractAlreadyExistsException, InternshipApplicationNotFoundException, StudentConsentNotPendingException, ApplicationNotOfferedException, InternshipNotFoundException {
         studentService.acceptOffer(authentication.getName(), applicationId);
         return ResponseEntity.noContent().build();
     }

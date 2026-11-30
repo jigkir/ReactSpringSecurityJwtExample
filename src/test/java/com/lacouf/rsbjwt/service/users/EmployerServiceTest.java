@@ -26,14 +26,12 @@ import com.lacouf.rsbjwt.model.internship.Internship;
 import com.lacouf.rsbjwt.model.ReviewStatus;
 import com.lacouf.rsbjwt.model.auth.Credentials;
 import com.lacouf.rsbjwt.model.auth.Role;
-import com.lacouf.rsbjwt.model.user.Manager;
 import com.lacouf.rsbjwt.model.user.Student;
 import com.lacouf.rsbjwt.repository.application.InternshipApplicationRepository;
 import com.lacouf.rsbjwt.repository.contract.ContractRepository;
 import com.lacouf.rsbjwt.repository.interview.InterviewRepository;
 import com.lacouf.rsbjwt.repository.users.EmployerRepository;
 import com.lacouf.rsbjwt.repository.internship.InternshipRepository;
-import com.lacouf.rsbjwt.repository.users.ManagerRepository;
 import com.lacouf.rsbjwt.exception.user.UserAlreadyExistsException;
 import com.lacouf.rsbjwt.exception.user.UserNotFoundException;
 import com.lacouf.rsbjwt.service.dto.request.interview.InterviewRequestDto;
@@ -59,6 +57,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -89,8 +88,6 @@ public class EmployerServiceTest {
     @Mock
     private EmployerRepository employerRepository;
     @Mock
-    private ManagerRepository managerRepository;
-    @Mock
     private InternshipRepository internshipRepository;
     @Mock
     private InternshipApplicationRepository internshipApplicationRepository;
@@ -108,6 +105,7 @@ public class EmployerServiceTest {
 
     private static EmployerSignUpDto employerSignUpDto;
     private static InternshipRequestDto internshipRequestDto;
+    private static InternshipRequestDto updatedInternshipRequestDto;
 
     private static Employer employer;
     private static Internship internship;
@@ -122,6 +120,7 @@ public class EmployerServiceTest {
     @BeforeAll
     static void setUp() {
         employerSignUpDto = new EmployerSignUpDto("First Name", "Last Name", EMPLOYER_EMAIL, "Test123@", "Company Name", Discipline.COMPUTER_SCIENCE, "5141234567");
+        updatedInternshipRequestDto = new InternshipRequestDto("Senior Software Developer", "Develop applications", "Java, Spring", 16, "Montreal", WorkMode.HYBRID, START_DATE, APPLICATION_DEADLINE, new BigDecimal("25.00"), false);
 
         Credentials credentials = Credentials.builder()
                 .email(EMPLOYER_EMAIL)
@@ -137,15 +136,14 @@ public class EmployerServiceTest {
 
         internshipRequestDto = new InternshipRequestDto("Software Developer", "Develop applications", "Java, Spring", 16, "Montreal", WorkMode.HYBRID, START_DATE, APPLICATION_DEADLINE, new BigDecimal("25.00"), false);
 
-        internship = new Internship("Software Developer", "Develop applications", "Java, Spring", 16, "Montreal", WorkMode.HYBRID, START_DATE, APPLICATION_DEADLINE, new BigDecimal("25.00"), false, employer, currentSession);
-        internship.setId(10L);
+        internship = createInternship();
     }
 
     @BeforeEach
     void createEmployerService() {
-        InternshipService internshipService = new InternshipService(internshipApplicationRepository);
+        InternshipService internshipService = new InternshipService(internshipApplicationRepository, Clock.systemDefaultZone());
 
-        employerService = new EmployerService(eventPublisher, employerRepository, internshipRepository, managerRepository, contractRepository, notificationService, userAppService, internshipApplicationRepository, interviewRepository, internshipService, academicSessionService);
+        employerService = new EmployerService(eventPublisher, employerRepository, internshipRepository, contractRepository, notificationService, userAppService, internshipApplicationRepository, interviewRepository, internshipService, academicSessionService, Clock.systemDefaultZone());
     }
 
     @Test
@@ -190,20 +188,15 @@ public class EmployerServiceTest {
                     return internship;
                 });
 
-        Manager firstManager = new Manager();
-        Manager secondManager = new Manager();
-        when(managerRepository.findAll()).thenReturn(List.of(firstManager, secondManager));
-
         // Act
         employerService.saveInternship(internshipRequestDto, EMPLOYER_EMAIL);
 
         // Assert
-        verify(notificationService).notifyIfAbsent(NotificationType.INTERNSHIP_SUBMITTED_FOR_REVIEW, 10L, firstManager);
-        verify(notificationService).notifyIfAbsent(NotificationType.INTERNSHIP_SUBMITTED_FOR_REVIEW, 10L, secondManager);
+        verify(notificationService).notifyManagers(NotificationType.INTERNSHIP_SUBMITTED_FOR_REVIEW, 10L);
     }
 
     @Test
-    void shouldSaveInternshipInTargetSession() throws UserNotFoundException, InvalidInternshipDateException, InvalidCompensationException, InternshipStartDateOutsideTargetSessionException {
+    void shouldSaveInternshipInTargetSession() throws UserNotFoundException, StartDateNotInFutureException, ApplicationDeadlineNotInFutureException, InvalidCompensationException, InternshipStartDateOutsideTargetSessionException {
         // Arrange
         when(employerRepository.findByCredentialsEmail(EMPLOYER_EMAIL)).thenReturn(Optional.of(employer));
         when(academicSessionService.getTargetSessionContaining(internshipRequestDto.startDate())).thenReturn(currentSession);
@@ -253,31 +246,31 @@ public class EmployerServiceTest {
     }
 
     @Test
-    void shouldThrowInvalidInternshipDateWhenStartDateIsNotInFuture() {
+    void shouldThrowStartDateNotInFutureWhenStartDateIsNotInFuture() {
         // Arrange
         InternshipRequestDto invalidDto = new InternshipRequestDto("Software Developer", "Develop applications", "Java, Spring", 16, "Montreal", WorkMode.HYBRID, LocalDate.now(), APPLICATION_DEADLINE, new BigDecimal("25.00"), false);
 
         // Act
-        InvalidInternshipDateException exception = assertThrows(InvalidInternshipDateException.class, () -> employerService.saveInternship(invalidDto, EMPLOYER_EMAIL));
+        StartDateNotInFutureException exception = assertThrows(StartDateNotInFutureException.class, () -> employerService.saveInternship(invalidDto, EMPLOYER_EMAIL));
 
         // Assert
-        assert ("Invalid start date. Should be in the future.").equals(exception.getMessage());
+        assert ("The internship start date must be in the future.").equals(exception.getMessage());
 
-        verifyNoInteractions(employerRepository, internshipRepository, managerRepository, notificationService);
+        verifyNoInteractions(employerRepository, internshipRepository, notificationService);
     }
 
     @Test
-    void shouldThrowInvalidInternshipDateWhenApplicationDeadlineIsNotInFuture() {
+    void shouldThrowApplicationDeadlineNotInFutureWhenApplicationDeadlineIsNotInFuture() {
         // Arrange
         InternshipRequestDto invalidDto = new InternshipRequestDto("Software Developer", "Develop applications", "Java, Spring", 16, "Montreal", WorkMode.HYBRID, START_DATE, LocalDate.now().minusDays(1), new BigDecimal("25.00"), false);
 
         // Act
-        InvalidInternshipDateException exception = assertThrows(InvalidInternshipDateException.class, () -> employerService.saveInternship(invalidDto, EMPLOYER_EMAIL));
+        ApplicationDeadlineNotInFutureException exception = assertThrows(ApplicationDeadlineNotInFutureException.class, () -> employerService.saveInternship(invalidDto, EMPLOYER_EMAIL));
 
         // Assert
-        assert ("Invalid application deadline. Should be in the future.").equals(exception.getMessage());
+        assert ("The application deadline must be in the future.").equals(exception.getMessage());
 
-        verifyNoInteractions(employerRepository, internshipRepository, managerRepository, notificationService);
+        verifyNoInteractions(employerRepository, internshipRepository, notificationService);
     }
 
     @Test
@@ -379,10 +372,9 @@ public class EmployerServiceTest {
         // Arrange
         InternshipRequestDto invalidDto = new InternshipRequestDto("Software Developer", "Develop applications", "Java, Spring", 16, "Montreal", WorkMode.HYBRID, START_DATE, APPLICATION_DEADLINE, null, false);
 
-        // Act + Assert
         assertThrows(InvalidCompensationException.class, () -> employerService.saveInternship(invalidDto, EMPLOYER_EMAIL));
 
-        verifyNoInteractions(employerRepository, internshipRepository, managerRepository, notificationService);
+        verifyNoInteractions(employerRepository, internshipRepository, notificationService);
     }
 
     @Test
@@ -410,37 +402,52 @@ public class EmployerServiceTest {
     @Test
     void shouldUpdateInternship() throws Exception {
         // Arrange
-        internship.approve();
+        Internship approvedInternship = createInternship();
+        approvedInternship.approve();
 
         when(internshipRepository.findByIdAndPostedBy_Credentials_EmailAndDeletedFalse(10L, EMPLOYER_EMAIL))
-                .thenReturn(Optional.of(internship));
+                .thenReturn(Optional.of(approvedInternship));
 
-        Manager firstManager = new Manager();
-        Manager secondManager = new Manager();
-        when(managerRepository.findAll()).thenReturn(List.of(firstManager, secondManager));
+        // Act
+        InternshipResponseDto response = employerService.updateInternship(10L, updatedInternshipRequestDto, EMPLOYER_EMAIL);
+
+        // Assert
+        assertEquals(10L, response.id());
+        assertEquals("Senior Software Developer", response.title());
+        assertEquals(ReviewStatus.PENDING, response.status());
+
+        verify(notificationService).closeNotificationsOfTarget(TargetType.INTERNSHIP_OFFER, 10L);
+        verify(internshipRepository).save(approvedInternship);
+        verify(notificationService).notifyManagers(NotificationType.INTERNSHIP_SUBMITTED_FOR_REVIEW, 10L);
+    }
+
+    @Test
+    void shouldKeepInternshipStatusWhenUpdateHasNoChanges() throws Exception {
+        // Arrange
+        Internship approvedInternship = createInternship();
+        approvedInternship.approve();
+
+        when(internshipRepository.findByIdAndPostedBy_Credentials_EmailAndDeletedFalse(10L, EMPLOYER_EMAIL))
+                .thenReturn(Optional.of(approvedInternship));
 
         // Act
         InternshipResponseDto response = employerService.updateInternship(10L, internshipRequestDto, EMPLOYER_EMAIL);
 
         // Assert
-        assert (Long.valueOf(10L)).equals(response.id());
-        assert ("Software Developer").equals(response.title());
-        assert (ReviewStatus.PENDING).equals(response.status());
+        assertEquals(ReviewStatus.APPROVED, response.status());
 
-        verify(notificationService).closeNotificationsOfTarget(TargetType.INTERNSHIP_OFFER, 10L);
-        verify(internshipRepository).save(internship);
-        verify(notificationService).notifyIfAbsent(NotificationType.INTERNSHIP_SUBMITTED_FOR_REVIEW, 10L, firstManager);
-        verify(notificationService).notifyIfAbsent(NotificationType.INTERNSHIP_SUBMITTED_FOR_REVIEW, 10L, secondManager);
+        verify(internshipRepository, never()).save(any(Internship.class));
+        verifyNoInteractions(notificationService);
     }
 
     @Test
     void shouldThrowPastSessionInternshipNotEditableWhenEmployerUpdatesPastInternship() throws Exception {
         // Arrange
         when(internshipRepository.findByIdAndPostedBy_Credentials_EmailAndDeletedFalse(10L, EMPLOYER_EMAIL)).thenReturn(Optional.of(internship));
-        when(academicSessionService.getTargetSessionForUpdate(internship.getSession(), internshipRequestDto.startDate())).thenThrow(new PastSessionInternshipNotEditableException(currentSession));
+        when(academicSessionService.getTargetSessionForUpdate(internship.getSession(), updatedInternshipRequestDto.startDate())).thenThrow(new PastSessionInternshipNotEditableException(currentSession));
 
         // Act + Assert
-        assertThrows(PastSessionInternshipNotEditableException.class, () -> employerService.updateInternship(10L, internshipRequestDto, EMPLOYER_EMAIL));
+        assertThrows(PastSessionInternshipNotEditableException.class, () -> employerService.updateInternship(10L, updatedInternshipRequestDto, EMPLOYER_EMAIL));
 
         verify(internshipRepository, never()).save(any(Internship.class));
     }
@@ -452,10 +459,9 @@ public class EmployerServiceTest {
         when(internshipApplicationRepository.existsByInternship(internship)).thenReturn(true);
 
         // Act + Assert
-        assertThrows(InternshipWithApplicationsNotEditableException.class, () -> employerService.updateInternship(10L, internshipRequestDto, EMPLOYER_EMAIL));
+        assertThrows(InternshipWithApplicationsNotEditableException.class, () -> employerService.updateInternship(10L, updatedInternshipRequestDto, EMPLOYER_EMAIL));
 
         verify(internshipRepository, never()).save(any(Internship.class));
-        verifyNoInteractions(notificationService);
     }
 
     @Test
@@ -529,14 +535,42 @@ public class EmployerServiceTest {
     @Test
     void shouldCountReceivedInternshipApplicationsOfEachInternshipWhenEmployerHasApplications() {
         // Arrange
-        when(internshipRepository.findByPostedBy_Credentials_EmailAndDeletedIsFalse(EMPLOYER_EMAIL)).thenReturn(List.of(internship));
-        when(internshipApplicationRepository.countByInternship(internship)).thenReturn(2L);
+        when(internshipApplicationRepository.findByInternship_PostedBy_Credentials_EmailAndInternship_DeletedFalse(EMPLOYER_EMAIL))
+                .thenReturn(List.of(receivedInternshipApplication(), receivedInternshipApplication()));
 
         // Act
         Map<Long, Long> counts = employerService.countReceivedInternshipApplicationsByInternship(EMPLOYER_EMAIL);
 
         // Assert
         assert (Map.of(10L, 2L)).equals(counts);
+    }
+
+    @Test
+    void shouldNotCountApplicationOfStudentHiredElsewhere() {
+        // Arrange
+        InternshipApplication applicationOfHiredStudent = receivedInternshipApplication();
+        applicationOfHiredStudent.getStudent().markAsEmployed();
+
+        when(internshipApplicationRepository.findByInternship_PostedBy_Credentials_EmailAndInternship_DeletedFalse(EMPLOYER_EMAIL))
+                .thenReturn(List.of(receivedInternshipApplication(), applicationOfHiredStudent));
+
+        // Act
+        Map<Long, Long> counts = employerService.countReceivedInternshipApplicationsByInternship(EMPLOYER_EMAIL);
+
+        // Assert
+        assert (Map.of(10L, 1L)).equals(counts);
+    }
+
+    @Test
+    void shouldReturnIdsOfInternshipsWithApplicationsWhenEmployerHasApplications() {
+        // Arrange
+        when(internshipApplicationRepository.findInternshipIdsOfEmployer(EMPLOYER_EMAIL)).thenReturn(Set.of(10L));
+
+        // Act
+        Set<Long> internshipIds = employerService.getInternshipIdsWithApplications(EMPLOYER_EMAIL);
+
+        // Assert
+        assert (Set.of(10L)).equals(internshipIds);
     }
 
     @Test
@@ -566,7 +600,7 @@ public class EmployerServiceTest {
         });
 
         // Act
-        employerService.createInterview(INTERNSHIP_APPLICATION_ID, EMPLOYER_EMAIL, new InterviewRequestDto("Please come to our office", interviewDate, MeetingType.IN_PERSON, "123 Main St"));
+        employerService.createInterview(INTERNSHIP_APPLICATION_ID, EMPLOYER_EMAIL, new InterviewRequestDto("Please come to our office", interviewDate, MeetingType.IN_PERSON, "123 Main St", "2124567273"));
 
         // Assert
         verify(interviewRepository).save(interviewArgumentCaptor.capture());
@@ -591,7 +625,7 @@ public class EmployerServiceTest {
 
         // Act + Assert
         assertThrows(InternshipApplicationNotFoundException.class,
-                () -> employerService.createInterview(INTERNSHIP_APPLICATION_ID, EMPLOYER_EMAIL, new InterviewRequestDto("Message", LocalDateTime.now().plusDays(7), MeetingType.IN_PERSON, "123 Main St")));
+                () -> employerService.createInterview(INTERNSHIP_APPLICATION_ID, EMPLOYER_EMAIL, new InterviewRequestDto("Message", LocalDateTime.now().plusDays(7), MeetingType.IN_PERSON, "123 Main St", "2124567273")));
 
         verifyNoInteractions(interviewRepository);
     }
@@ -600,7 +634,7 @@ public class EmployerServiceTest {
     void shouldReturnInterviewsOfEmployer() {
         // Arrange
         LocalDateTime interviewDate = LocalDateTime.now().plusDays(7);
-        Interview interview = new Interview(employer, receivedInternshipApplication(), "Please come to our office", interviewDate, MeetingType.IN_PERSON, "123 Main St");
+        Interview interview = new Interview(employer, receivedInternshipApplication(), "2124567273", "Please come to our office", interviewDate, MeetingType.IN_PERSON, "123 Main St");
         interview.setId(30L);
 
         when(interviewRepository.findByEmployer_Credentials_EmailAndInternshipApplication_Internship_DeletedFalse(EMPLOYER_EMAIL))
@@ -634,7 +668,7 @@ public class EmployerServiceTest {
     @Test
     void shouldUpdateInterview() throws Exception {
         // Arrange
-        Interview interview = new Interview(employer, receivedInternshipApplication(), "Old message", LocalDateTime.now().plusDays(3), MeetingType.ONLINE, "old-link");
+        Interview interview = new Interview(employer, receivedInternshipApplication(), "2124567273", "Old message", LocalDateTime.now().plusDays(3), MeetingType.ONLINE, "old-link");
         interview.setId(30L);
 
         LocalDateTime newDate = LocalDateTime.now().plusDays(10);
@@ -642,7 +676,7 @@ public class EmployerServiceTest {
         when(interviewRepository.findByIdAndEmployer_Credentials_Email(30L, EMPLOYER_EMAIL)).thenReturn(Optional.of(interview));
 
         // Act
-        InterviewEmployerResponseDto response = employerService.updateInterview(30L, EMPLOYER_EMAIL, new InterviewRequestDto("New message", newDate, MeetingType.IN_PERSON, "123 Main St"));
+        InterviewEmployerResponseDto response = employerService.updateInterview(30L, EMPLOYER_EMAIL, new InterviewRequestDto("New message", newDate, MeetingType.IN_PERSON, "123 Main St", "2124567273"));
 
         // Assert
         assertEquals("New message", interview.getMessage());
@@ -665,7 +699,7 @@ public class EmployerServiceTest {
 
         // Act + Assert
         assertThrows(InterviewNotFoundException.class,
-                () -> employerService.updateInterview(30L, EMPLOYER_EMAIL, new InterviewRequestDto("Message", LocalDateTime.now().plusDays(7), MeetingType.IN_PERSON, "123 Main St")));
+                () -> employerService.updateInterview(30L, EMPLOYER_EMAIL, new InterviewRequestDto("Message", LocalDateTime.now().plusDays(7), MeetingType.IN_PERSON, "123 Main St", "2124567273")));
 
         verify(interviewRepository, never()).save(any(Interview.class));
     }
@@ -681,7 +715,7 @@ public class EmployerServiceTest {
 
         // Act + Assert
         assertThrows(ApplicationRejectedException.class,
-                () -> employerService.createInterview(INTERNSHIP_APPLICATION_ID, EMPLOYER_EMAIL, new InterviewRequestDto("Message", LocalDateTime.now().plusDays(7), MeetingType.IN_PERSON, "123 Main St")));
+                () -> employerService.createInterview(INTERNSHIP_APPLICATION_ID, EMPLOYER_EMAIL, new InterviewRequestDto("Message", LocalDateTime.now().plusDays(7), MeetingType.IN_PERSON, "123 Main St", "2124567273")));
 
         verify(interviewRepository, never()).save(any(Interview.class));
     }
@@ -699,7 +733,7 @@ public class EmployerServiceTest {
 
         // Act + Assert
         assertThrows(StudentAlreadyEmployedException.class,
-                () -> employerService.createInterview(INTERNSHIP_APPLICATION_ID, EMPLOYER_EMAIL, new InterviewRequestDto("Message", LocalDateTime.now().plusDays(7), MeetingType.IN_PERSON, "123 Main St")));
+                () -> employerService.createInterview(INTERNSHIP_APPLICATION_ID, EMPLOYER_EMAIL, new InterviewRequestDto("Message", LocalDateTime.now().plusDays(7), MeetingType.IN_PERSON, "123 Main St", "2124567273")));
 
         verify(interviewRepository, never()).save(any(Interview.class));
         verifyNoInteractions(notificationService);
@@ -716,7 +750,7 @@ public class EmployerServiceTest {
 
         // Act + Assert
         assertThrows(InterviewAlreadyExistsException.class,
-                () -> employerService.createInterview(INTERNSHIP_APPLICATION_ID, EMPLOYER_EMAIL, new InterviewRequestDto("Message", LocalDateTime.now().plusDays(7), MeetingType.IN_PERSON, "123 Main St")));
+                () -> employerService.createInterview(INTERNSHIP_APPLICATION_ID, EMPLOYER_EMAIL, new InterviewRequestDto("Message", LocalDateTime.now().plusDays(7), MeetingType.IN_PERSON, "123 Main St", "2124567273")));
 
         verify(interviewRepository, never()).save(any(Interview.class));
     }
@@ -744,7 +778,7 @@ public class EmployerServiceTest {
     void shouldCancelInterviewWhenApplicationIsRejected() throws Exception {
         // Arrange
         InternshipApplication internshipApplication = receivedInternshipApplication();
-        Interview interview = new Interview(employer, internshipApplication, "Message", LocalDateTime.now().plusDays(7), MeetingType.ONLINE, "link");
+        Interview interview = new Interview(employer, internshipApplication, "2124567273", "Message", LocalDateTime.now().plusDays(7), MeetingType.ONLINE, "link");
         interview.setId(30L);
 
         when(internshipApplicationRepository.findByIdAndInternship_PostedBy_Credentials_EmailAndInternship_DeletedFalse(INTERNSHIP_APPLICATION_ID, EMPLOYER_EMAIL))
@@ -780,7 +814,7 @@ public class EmployerServiceTest {
     @Test
     void shouldCancelInterview() throws Exception {
         // Arrange
-        Interview interview = new Interview(employer, receivedInternshipApplication(), "Message", LocalDateTime.now().plusDays(7), MeetingType.ONLINE, "link");
+        Interview interview = new Interview(employer, receivedInternshipApplication(), "2124567273", "Message", LocalDateTime.now().plusDays(7), MeetingType.ONLINE, "link");
         interview.setId(30L);
 
         when(interviewRepository.findByIdAndEmployer_Credentials_Email(30L, EMPLOYER_EMAIL)).thenReturn(Optional.of(interview));
@@ -810,7 +844,7 @@ public class EmployerServiceTest {
     @Test
     void shouldThrowWhenCancellingAlreadyCancelledInterview() {
         // Arrange
-        Interview interview = new Interview(employer, receivedInternshipApplication(), "Message", LocalDateTime.now().plusDays(7), MeetingType.ONLINE, "link");
+        Interview interview = new Interview(employer, receivedInternshipApplication(), "2124567273", "Message", LocalDateTime.now().plusDays(7), MeetingType.ONLINE, "link");
         interview.cancel(InterviewCancellationReason.CANCELLED_BY_EMPLOYER);
 
         when(interviewRepository.findByIdAndEmployer_Credentials_Email(30L, EMPLOYER_EMAIL)).thenReturn(Optional.of(interview));
@@ -824,14 +858,14 @@ public class EmployerServiceTest {
     @Test
     void shouldThrowWhenUpdatingCancelledInterview() {
         // Arrange
-        Interview interview = new Interview(employer, receivedInternshipApplication(), "Message", LocalDateTime.now().plusDays(7), MeetingType.ONLINE, "link");
+        Interview interview = new Interview(employer, receivedInternshipApplication(), "2124567273", "Message", LocalDateTime.now().plusDays(7), MeetingType.ONLINE, "link");
         interview.cancel(InterviewCancellationReason.CANCELLED_BY_EMPLOYER);
 
         when(interviewRepository.findByIdAndEmployer_Credentials_Email(30L, EMPLOYER_EMAIL)).thenReturn(Optional.of(interview));
 
         // Act + Assert
         assertThrows(InterviewCancelledException.class,
-                () -> employerService.updateInterview(30L, EMPLOYER_EMAIL, new InterviewRequestDto("New", LocalDateTime.now().plusDays(10), MeetingType.IN_PERSON, "123 Main St")));
+                () -> employerService.updateInterview(30L, EMPLOYER_EMAIL, new InterviewRequestDto("New", LocalDateTime.now().plusDays(10), MeetingType.IN_PERSON, "123 Main St", "2124567273")));
 
         assertEquals("Message", interview.getMessage());
         verify(interviewRepository, never()).save(any(Interview.class));
@@ -840,7 +874,7 @@ public class EmployerServiceTest {
     @Test
     void shouldCancelInterviewsWhenInternshipIsDeleted() throws Exception {
         // Arrange
-        Interview interview = new Interview(employer, receivedInternshipApplication(), "Message", LocalDateTime.now().plusDays(7), MeetingType.ONLINE, "link");
+        Interview interview = new Interview(employer, receivedInternshipApplication(), "2124567273", "Message", LocalDateTime.now().plusDays(7), MeetingType.ONLINE, "link");
         interview.setId(30L);
 
         when(internshipRepository.findByIdAndPostedBy_Credentials_EmailAndDeletedFalse(10L, EMPLOYER_EMAIL)).thenReturn(Optional.of(internship));
@@ -878,7 +912,7 @@ public class EmployerServiceTest {
         // Arrange
         LocalDateTime interviewDate = LocalDateTime.now().plusDays(7);
         InternshipApplication internshipApplication = receivedInternshipApplication();
-        Interview interview = new Interview(employer, internshipApplication, "Please come to our office", interviewDate, MeetingType.IN_PERSON, "123 Main St");
+        Interview interview = new Interview(employer, internshipApplication, "2124567273", "Please come to our office", interviewDate, MeetingType.IN_PERSON, "123 Main St");
         interview.setId(30L);
 
         when(internshipApplicationRepository.findByIdAndInternship_PostedBy_Credentials_EmailAndInternship_DeletedFalse(INTERNSHIP_APPLICATION_ID, EMPLOYER_EMAIL))
@@ -919,7 +953,7 @@ public class EmployerServiceTest {
         });
 
         // Act
-        employerService.createInterview(INTERNSHIP_APPLICATION_ID, EMPLOYER_EMAIL, new InterviewRequestDto("Please come to our office", LocalDateTime.now().plusDays(7), MeetingType.IN_PERSON, "123 Main St"));
+        employerService.createInterview(INTERNSHIP_APPLICATION_ID, EMPLOYER_EMAIL, new InterviewRequestDto("Please come to our office", LocalDateTime.now().plusDays(7), MeetingType.IN_PERSON, "123 Main St", "2124567273"));
 
         // Assert: only the student concerned is notified, and only once
         verify(notificationService).notifyIfAbsent(NotificationType.INTERVIEW_CONVOCATION, 30L, internshipApplication.getStudent());
@@ -937,7 +971,7 @@ public class EmployerServiceTest {
 
         // Act + Assert
         assertThrows(ApplicationRejectedException.class,
-                () -> employerService.createInterview(INTERNSHIP_APPLICATION_ID, EMPLOYER_EMAIL, new InterviewRequestDto("Message", LocalDateTime.now().plusDays(7), MeetingType.IN_PERSON, "123 Main St")));
+                () -> employerService.createInterview(INTERNSHIP_APPLICATION_ID, EMPLOYER_EMAIL, new InterviewRequestDto("Message", LocalDateTime.now().plusDays(7), MeetingType.IN_PERSON, "123 Main St", "2124567273")));
 
         verifyNoInteractions(notificationService);
     }
@@ -953,7 +987,7 @@ public class EmployerServiceTest {
 
         // Act + Assert
         assertThrows(InterviewAlreadyExistsException.class,
-                () -> employerService.createInterview(INTERNSHIP_APPLICATION_ID, EMPLOYER_EMAIL, new InterviewRequestDto("Message", LocalDateTime.now().plusDays(7), MeetingType.IN_PERSON, "123 Main St")));
+                () -> employerService.createInterview(INTERNSHIP_APPLICATION_ID, EMPLOYER_EMAIL, new InterviewRequestDto("Message", LocalDateTime.now().plusDays(7), MeetingType.IN_PERSON, "123 Main St", "2124567273")));
 
         verifyNoInteractions(notificationService);
     }
@@ -962,13 +996,13 @@ public class EmployerServiceTest {
     void shouldCloseOldNotificationsBeforeNotifyingStudentWhenInterviewIsUpdated() throws Exception {
         // Arrange
         InternshipApplication internshipApplication = receivedInternshipApplication();
-        Interview interview = new Interview(employer, internshipApplication, "Old message", LocalDateTime.now().plusDays(3), MeetingType.ONLINE, "old-link");
+        Interview interview = new Interview(employer, internshipApplication, "2124567273", "Old message", LocalDateTime.now().plusDays(3), MeetingType.ONLINE, "old-link");
         interview.setId(30L);
 
         when(interviewRepository.findByIdAndEmployer_Credentials_Email(30L, EMPLOYER_EMAIL)).thenReturn(Optional.of(interview));
 
         // Act
-        employerService.updateInterview(30L, EMPLOYER_EMAIL, new InterviewRequestDto("New message", LocalDateTime.now().plusDays(10), MeetingType.IN_PERSON, "123 Main St"));
+        employerService.updateInterview(30L, EMPLOYER_EMAIL, new InterviewRequestDto("New message", LocalDateTime.now().plusDays(10), MeetingType.IN_PERSON, "123 Main St", "2124567273"));
 
         // Assert: the stale convocation is closed first, then the student is told about the update
         InOrder inOrder = inOrder(notificationService);
@@ -979,7 +1013,7 @@ public class EmployerServiceTest {
     @Test
     void shouldNotNotifyStudentWhenUpdatingCancelledInterview() {
         // Arrange
-        Interview interview = new Interview(employer, receivedInternshipApplication(), "Message", LocalDateTime.now().plusDays(7), MeetingType.ONLINE, "link");
+        Interview interview = new Interview(employer, receivedInternshipApplication(), "2124567273", "Message", LocalDateTime.now().plusDays(7), MeetingType.ONLINE, "link");
         interview.setId(30L);
         interview.cancel(InterviewCancellationReason.CANCELLED_BY_EMPLOYER);
 
@@ -987,7 +1021,7 @@ public class EmployerServiceTest {
 
         // Act + Assert
         assertThrows(InterviewCancelledException.class,
-                () -> employerService.updateInterview(30L, EMPLOYER_EMAIL, new InterviewRequestDto("New", LocalDateTime.now().plusDays(10), MeetingType.IN_PERSON, "123 Main St")));
+                () -> employerService.updateInterview(30L, EMPLOYER_EMAIL, new InterviewRequestDto("New", LocalDateTime.now().plusDays(10), MeetingType.IN_PERSON, "123 Main St", "2124567273")));
 
         verifyNoInteractions(notificationService);
     }
@@ -995,7 +1029,7 @@ public class EmployerServiceTest {
     @Test
     void shouldCloseInterviewNotificationsWithoutNotifyingStudentWhenInterviewIsCancelled() throws Exception {
         // Arrange
-        Interview interview = new Interview(employer, receivedInternshipApplication(), "Message", LocalDateTime.now().plusDays(7), MeetingType.ONLINE, "link");
+        Interview interview = new Interview(employer, receivedInternshipApplication(), "2124567273", "Message", LocalDateTime.now().plusDays(7), MeetingType.ONLINE, "link");
         interview.setId(30L);
 
         when(interviewRepository.findByIdAndEmployer_Credentials_Email(30L, EMPLOYER_EMAIL)).thenReturn(Optional.of(interview));
@@ -1019,7 +1053,7 @@ public class EmployerServiceTest {
         cv.setId(5L);
         cv.setFileName("cv.pdf");
 
-        InternshipApplication internshipApplication = new InternshipApplication(internship, cv, student);
+        InternshipApplication internshipApplication = new InternshipApplication(internship, cv, student, LocalDate.now());
         internshipApplication.setId(INTERNSHIP_APPLICATION_ID);
 
         return internshipApplication;
@@ -1078,7 +1112,7 @@ public class EmployerServiceTest {
 
         // Act + Assert
         assertThrows(InternshipAlreadyOfferedException.class,
-                () -> employerService.createInterview(INTERNSHIP_APPLICATION_ID, EMPLOYER_EMAIL, new InterviewRequestDto("Message", LocalDateTime.now().plusDays(7), MeetingType.IN_PERSON, "123 Main St")));
+                () -> employerService.createInterview(INTERNSHIP_APPLICATION_ID, EMPLOYER_EMAIL, new InterviewRequestDto("Message", LocalDateTime.now().plusDays(7), MeetingType.IN_PERSON, "123 Main St", "2124567273")));
 
         verify(interviewRepository, never()).save(any(Interview.class));
         assertEquals(EmployerDecision.INTERNSHIP_OFFERED, application.getEmployerDecision());
@@ -1092,7 +1126,7 @@ public class EmployerServiceTest {
 
         LocalDateTime interviewDate = LocalDateTime.now().plusDays(7);
 
-        Interview interview = new Interview(employer, application, "Old message",
+        Interview interview = new Interview(employer, application, "2124567273", "Old message",
                 interviewDate, MeetingType.ONLINE, "old-link");
         interview.setId(30L);
 
@@ -1101,7 +1135,7 @@ public class EmployerServiceTest {
 
         // Act + Assert
         assertThrows(InternshipAlreadyOfferedException.class,
-                () -> employerService.updateInterview(30L, EMPLOYER_EMAIL, new InterviewRequestDto("New message", LocalDateTime.now().plusDays(10), MeetingType.IN_PERSON, "123 Main St")));
+                () -> employerService.updateInterview(30L, EMPLOYER_EMAIL, new InterviewRequestDto("New message", LocalDateTime.now().plusDays(10), MeetingType.IN_PERSON, "123 Main St", "2124567273")));
 
         assertEquals("Old message", interview.getMessage());
         assertEquals(interviewDate, interview.getInterviewDate());
@@ -1336,5 +1370,14 @@ public class EmployerServiceTest {
                 () -> employerService.offerInternshipsToStudents(List.of(99L), EMPLOYER_EMAIL));
 
         verify(notificationService, never()).notifyInternshipOffered(any(InternshipApplication.class));
+    }
+
+    // ---------- Helpers ----------
+
+    private static Internship createInternship() {
+        Internship newInternship = new Internship("Software Developer", "Develop applications", "Java, Spring", 16, "Montreal", WorkMode.HYBRID, START_DATE, APPLICATION_DEADLINE, new BigDecimal("25.00"), false, employer, currentSession, LocalDateTime.now());
+        newInternship.setId(10L);
+
+        return newInternship;
     }
 }

@@ -49,10 +49,10 @@ public final class EvaluationTestData {
     public static InternshipTracking tracking() {
         Employer employer = new Employer("Jean", "Dupont", credentials(EMPLOYER_EMAIL, Role.EMPLOYER), "Tech Corp", Discipline.COMPUTER_SCIENCE, "5141234567");
         Internship internship = new Internship("Développeur web", "Développer des applications web", "Java, React", 16, "Montréal", WorkMode.HYBRID,
-                LocalDate.of(2027, 1, 11), LocalDate.of(2026, 12, 1), HOURLY_SALARY, false, employer, new AcademicSession(Season.WINTER, 2027));
+                LocalDate.of(2027, 1, 11), LocalDate.of(2026, 12, 1), HOURLY_SALARY, false, employer, new AcademicSession(Season.WINTER, 2027), LocalDateTime.now());
         Student student = new Student("Léa", "Tremblay", "2234567", credentials("lea.tremblay@example.com", Role.STUDENT), Discipline.COMPUTER_SCIENCE, null);
 
-        InternshipApplication application = new InternshipApplication(internship, new CV(), student);
+        InternshipApplication application = new InternshipApplication(internship, new CV(), student, LocalDate.now());
         application.updateEmployerDecision(EmployerDecision.INTERNSHIP_OFFERED);
 
         InternshipTracking tracking = new InternshipTracking(new Contract(application, NOW));

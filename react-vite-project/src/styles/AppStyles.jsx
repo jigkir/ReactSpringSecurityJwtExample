@@ -224,6 +224,7 @@ export function getHomeClasses(dark) {
 
         // Page cards, full width
         cards: "grid grid-cols-1 content-start gap-6 sm:grid-cols-2 xl:grid-cols-3",
+        cardsLoading: "invisible",
         empty: `py-8 text-center ${dark ? "text-slate-400" : "text-gray-500"}`,
     };
 }
@@ -261,6 +262,11 @@ export function getHomeSectionClasses(dark) {
     return {
         card: `flex min-w-0 flex-col rounded-2xl border shadow-sm transition-shadow hover:shadow-md ${
             dark ? "bg-slate-800 border-slate-700" : "bg-white border-gray-200"}`,
+        spotlightCard: `relative flex min-w-0 flex-col rounded-2xl border-2 border-spotlight shadow-md animate-spotlight motion-reduce:animate-none ${
+            dark ? "bg-slate-800" : "bg-white"}`,
+        spotlightTag: "absolute -top-3 left-5 inline-flex items-center gap-2 rounded-full bg-spotlight px-3 py-1 text-xs font-bold uppercase tracking-wide text-spotlight-text shadow",
+        spotlightDot: "relative flex h-2 w-2 rounded-full bg-spotlight-text",
+        spotlightPing: "absolute inline-flex h-full w-full rounded-full bg-spotlight-text opacity-60 animate-ping motion-reduce:animate-none",
         header: "flex items-start gap-3 p-5 pb-4",
         icon: `flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
             dark ? "bg-indigo-500/20 text-indigo-300" : "bg-indigo-100 text-indigo-700"}`,
@@ -343,7 +349,7 @@ export function getMainContainerClasses(dark) {
 export function getPostInternshipClasses(dark) {
     return {
         page: `p-4 md:p-10 flex flex-col flex-1 w-full min-w-0`,
-        headerSection: `max-w-5xl w-full mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 border-b pb-6 shrink-0 ${dark ? "border-slate-700" : "border-gray-200"}`,
+        headerSection: `max-w-5xl w-full mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 border-b pb-6 shrink-0 ${dark ? "border-slate-700" : "border-gray-400"}`,
         title: `text-3xl font-bold ${dark ? "text-white" : "text-gray-900"}`,
         subtitle: `mt-1 ${dark ? "text-slate-400" : "text-gray-600"}`,
         listSection: "max-w-5xl w-full mx-auto flex-1 flex flex-col",

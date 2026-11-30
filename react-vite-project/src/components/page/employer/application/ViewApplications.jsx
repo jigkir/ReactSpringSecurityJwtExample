@@ -15,8 +15,8 @@ import {translateWarning} from "../../../../utils/CommonFields.jsx";
 import {useNotifications} from "../../../notification/NotificationsProvider.jsx";
 import {usePolling} from "../../../../utils/usePolling.js";
 import {useNewApplications} from "../../../../utils/useNewApplications.js";
+import {PATHS} from "../../../../routes/AppRoutes.jsx";
 
-const INTERNSHIPS_PATH = "/employer/internships";
 
 const canHireApplication = (application) => application.employerDecision !== "INTERNSHIP_OFFERED" && application.employerDecision !== "REJECTED";
 
@@ -39,7 +39,7 @@ function ViewApplications({user}) {
     const [hireError, setHireError] = useState(null);
 
     const [openPreviewIds, setOpenPreviewIds] = useState([]);
-    const {register, isNew, clear: clearNew} = useNewApplications();
+    const {register, isNew, clear: clearNew, markAsSeen} = useNewApplications();
 
     const {refresh} = useNotifications();
     const isLoggedIn = Boolean(user?.isLoggedIn);
@@ -201,25 +201,26 @@ function ViewApplications({user}) {
         setOpenPreviewIds((prev) => prev.includes(appId) ? prev.filter((item) => item !== appId) : [...prev, appId]);
     };
 
-    // Opening the CV marks the application as read on the server (and closes its notification),
-    // but the "New" badge stays until the invitation is sent or the page is left.
+    // Opening the CV marks the application as read on the server (and closes its notification):
+    // the "New" badge goes away right now
     const getUrl = useCallback(async (appId) => {
         const cv = await getApplicationCv(appId);
         if (!cv?.content) throw new Error("missing content");
 
+        markAsSeen(appId);
         void refresh();
 
         return base64ToBlobUrl(cv.content);
-    }, [refresh]);
+    }, [markAsSeen, refresh]);
 
-    // Interview invitation sent: remove the New badge
-    const handleInterviewSent = useCallback((appId) => {
+    // Cover letter or transcript opened, or interview invitation sent: the badge goes away right now
+    const handleApplicationSeen = useCallback((appId) => {
         clearNew(appId);
         void refresh();
     }, [clearNew, refresh]);
 
     if (allowed === false) {
-        return <Navigate to={INTERNSHIPS_PATH} replace/>;
+        return <Navigate to={PATHS.EMPLOYER_INTERNSHIPS} replace/>;
     }
 
     if (error) {
@@ -241,7 +242,7 @@ function ViewApplications({user}) {
         <div className="flex flex-col gap-2 pb-4 border-b border-gray-200 dark:border-slate-700">
             <Button
                 as={NavLink}
-                to={INTERNSHIPS_PATH}
+                to={PATHS.EMPLOYER_INTERNSHIPS}
                 tone="primary"
                 dark={dark}
                 icon="arrow_back"
@@ -356,7 +357,8 @@ function ViewApplications({user}) {
                     isPreviewOpen={isPreviewOpen}
                     onTogglePreview={() => togglePreview(application.id)}
                     getUrl={getUrl}
-                    onInterviewSent={handleInterviewSent}
+                    onInterviewSent={handleApplicationSeen}
+                    onDocumentOpened={handleApplicationSeen}
                     selectionMode={selectionMode}
                     selected={selectedIds.includes(application.id)}
                     onSelect={selectionMode ? toggleSelection : undefined}

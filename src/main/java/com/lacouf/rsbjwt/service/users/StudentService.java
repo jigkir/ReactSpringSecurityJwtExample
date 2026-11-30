@@ -43,7 +43,6 @@ import com.lacouf.rsbjwt.repository.document.student.coverletter.CoverLetterRepo
 import com.lacouf.rsbjwt.repository.document.student.cv.CVRepository;
 import com.lacouf.rsbjwt.repository.internship.InternshipRepository;
 import com.lacouf.rsbjwt.repository.interview.InterviewRepository;
-import com.lacouf.rsbjwt.repository.users.ManagerRepository;
 import com.lacouf.rsbjwt.repository.users.StudentRepository;
 import com.lacouf.rsbjwt.service.contract.ContractService;
 import com.lacouf.rsbjwt.service.document.DocumentService;
@@ -63,6 +62,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.NoSuchAlgorithmException;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -75,7 +75,6 @@ public class StudentService {
     private final CVRepository cvRepository;
     private final CoverLetterRepository coverLetterRepository;
     private final AcademicTranscriptRepository academicTranscriptRepository;
-    private final ManagerRepository managerRepository;
     private final InternshipRepository internshipRepository;
     private final InternshipApplicationRepository applicationRepository;
     private final InterviewRepository interviewRepository;
@@ -86,13 +85,14 @@ public class StudentService {
     private final AcademicSessionService academicSessionService;
     private final ContractService contractService;
 
-    public StudentService(StudentRepository studentRepository, UserAppService userAppService, CVRepository cvRepository, CoverLetterRepository coverLetterRepository, AcademicTranscriptRepository academicTranscriptRepository, ManagerRepository managerRepository, NotificationService notificationService, InternshipRepository internshipRepository, InternshipApplicationRepository applicationRepository, DocumentService documentService, InterviewRepository interviewRepository, AcademicSessionService academicSessionService, ContractService contractService) {
+    private final Clock clock;
+
+    public StudentService(StudentRepository studentRepository, UserAppService userAppService, CVRepository cvRepository, CoverLetterRepository coverLetterRepository, AcademicTranscriptRepository academicTranscriptRepository, NotificationService notificationService, InternshipRepository internshipRepository, InternshipApplicationRepository applicationRepository, DocumentService documentService, InterviewRepository interviewRepository, AcademicSessionService academicSessionService, ContractService contractService, Clock clock) {
         this.userAppService = userAppService;
         this.cvRepository = cvRepository;
         this.studentRepository = studentRepository;
         this.coverLetterRepository = coverLetterRepository;
         this.academicTranscriptRepository = academicTranscriptRepository;
-        this.managerRepository = managerRepository;
         this.notificationService = notificationService;
         this.internshipRepository = internshipRepository;
         this.applicationRepository = applicationRepository;
@@ -100,6 +100,7 @@ public class StudentService {
         this.interviewRepository = interviewRepository;
         this.academicSessionService = academicSessionService;
         this.contractService = contractService;
+        this.clock = clock;
     }
 
     public UserResponseDto save(StudentSignUpDto studentSignUpDto) throws UserAlreadyExistsException {
@@ -134,7 +135,7 @@ public class StudentService {
 
     @Transactional
     public void saveCV(DocumentUploadDto upload, Student student) throws InvalidFileTypeException, InvalidFileSizeException, NoSuchAlgorithmException, CorruptedFileException, EmptyFileException {
-        CV cv = new CV(upload.content(), upload.fileName(), LocalDateTime.now(), academicSessionService.getTargetSession());
+        CV cv = new CV(upload.content(), upload.fileName(), LocalDateTime.now(clock), academicSessionService.getTargetSession());
 
         cv.setStudent(student);
 
@@ -152,7 +153,7 @@ public class StudentService {
         List<CV> cvs = cvRepository.findByUser(findByEmail(email));
         List<StudentCvResponseDto> studentCvResponseDtos = new ArrayList<>();
 
-        String targetLang =  TraductionService.normalizeLang(lang);
+        String targetLang = TraductionService.normalizeLang(lang);
 
         for (CV cv : cvs) {
             if (!documentService.isReadable(cv)) {
@@ -170,19 +171,17 @@ public class StudentService {
 
     @Transactional
     public void setCvAsInvisible(String email, long cvId) throws DocumentNotFoundException {
-        CV cv = findStudentCv(email, cvId);
-        cv.hide();
-        cvRepository.save(cv);
+        hideDocument(email, cvId, cvRepository);
 
         closeCvNotifications(cvId);
     }
 
     public DocumentFileResponseDto getCV(String email, long cvId) throws DocumentNotFoundException, CorruptedFileException, NoSuchAlgorithmException {
-        return documentService.getFile(findStudentCv(email, cvId));
+        return documentService.getFile(findStudentDocument(email, cvId, cvRepository));
     }
 
     public String getCVStatus(String email, long cvId) throws DocumentNotFoundException {
-        CV cv = findStudentCv(email, cvId);
+        CV cv = findStudentDocument(email, cvId, cvRepository);
         return cv.getStatus().name();
     }
 
@@ -196,7 +195,7 @@ public class StudentService {
     }
 
     public void uploadCoverLetter(DocumentUploadDto upload, String email) throws UserNotFoundException, EmptyFileException, InvalidFileSizeException, InvalidFileTypeException, CorruptedFileException, NoSuchAlgorithmException {
-        CoverLetter coverLetter = new CoverLetter(upload.content(), upload.fileName(), LocalDateTime.now());
+        CoverLetter coverLetter = new CoverLetter(upload.content(), upload.fileName(), LocalDateTime.now(clock));
 
         coverLetter.setStudent(findByEmail(email));
 
@@ -208,17 +207,15 @@ public class StudentService {
     }
 
     public DocumentFileResponseDto getCoverLetter(String email, long coverLetterId) throws CorruptedFileException, NoSuchAlgorithmException, DocumentNotFoundException {
-        return documentService.getFile(findStudentCoverLetter(email, coverLetterId));
+        return documentService.getFile(findStudentDocument(email, coverLetterId, coverLetterRepository));
     }
 
     public void hideCoverLetter(String email, long coverLetterId) throws DocumentNotFoundException {
-        CoverLetter coverLetter = findStudentCoverLetter(email, coverLetterId);
-        coverLetter.hide();
-        coverLetterRepository.save(coverLetter);
+        hideDocument(email, coverLetterId, coverLetterRepository);
     }
 
     public void uploadAcademicTranscript(DocumentUploadDto upload, String email) throws UserNotFoundException, EmptyFileException, InvalidFileSizeException, InvalidFileTypeException, CorruptedFileException, NoSuchAlgorithmException {
-        AcademicTranscript academicTranscript = new AcademicTranscript(upload.content(), upload.fileName(), LocalDateTime.now());
+        AcademicTranscript academicTranscript = new AcademicTranscript(upload.content(), upload.fileName(), LocalDateTime.now(clock));
 
         academicTranscript.setStudent(findByEmail(email));
 
@@ -230,13 +227,11 @@ public class StudentService {
     }
 
     public DocumentFileResponseDto getAcademicTranscript(String email, long academicTranscriptId) throws CorruptedFileException, NoSuchAlgorithmException, DocumentNotFoundException {
-        return documentService.getFile(findStudentAcademicTranscript(email, academicTranscriptId));
+        return documentService.getFile(findStudentDocument(email, academicTranscriptId, academicTranscriptRepository));
     }
 
     public void hideAcademicTranscript(String email, long academicTranscriptId) throws DocumentNotFoundException {
-        AcademicTranscript academicTranscript = findStudentAcademicTranscript(email, academicTranscriptId);
-        academicTranscript.hide();
-        academicTranscriptRepository.save(academicTranscript);
+        hideDocument(email, academicTranscriptId, academicTranscriptRepository);
     }
 
     @Transactional
@@ -257,7 +252,7 @@ public class StudentService {
             throw new ApplicationAlreadyExistsException();
         }
 
-        InternshipApplication application = new InternshipApplication(internship, cv, student);
+        InternshipApplication application = new InternshipApplication(internship, cv, student, LocalDate.now(clock));
         application.attachDocuments(coverLetter, academicTranscript);
         applicationRepository.save(application);
 
@@ -300,8 +295,6 @@ public class StudentService {
         String targetLang = TraductionService.normalizeLang(lang);
 
         Set<Long> viewedInternshipIds = studentRepository.findViewedInternshipIds(student);
-        Set<Long> hiddenInternshipIds = studentRepository.findHiddenInternshipIds(student);
-        Set<Long> favoriteInternshipIds = studentRepository.findFavoriteInternshipIds(student);
         Set<Long> appliedInternshipIds = applicationRepository.findInternshipIdsByStudent(student);
 
         AcademicSession session = academicSessionService.findSessionOrCurrent(sessionId);
@@ -328,8 +321,6 @@ public class StudentService {
             internshipResponses.add(StudentInternshipResponseDto.of(
                     internship,
                     viewedInternshipIds.contains(internshipId),
-                    hiddenInternshipIds.contains(internshipId),
-                    favoriteInternshipIds.contains(internshipId),
                     translation));
         }
         return internshipResponses;
@@ -342,38 +333,6 @@ public class StudentService {
         internshipRepository
                 .findByIdInAndDeletedFalseAndStatusAndPostedBy_Discipline(internshipIds, ReviewStatus.APPROVED, student.getDiscipline())
                 .forEach(student::markViewed);
-    }
-
-    @Transactional
-    public void hideInternship(String email, long internshipId) throws UserNotFoundException, InternshipNotFoundException {
-        Student student = findByEmail(email);
-        Internship internship = findInternshipVisibleTo(student, internshipId);
-
-        student.removeFromFavorites(internship);
-        student.hide(internship);
-    }
-
-    @Transactional
-    public void unhideInternship(String email, long internshipId) throws UserNotFoundException, InternshipNotFoundException {
-        Student student = findByEmail(email);
-
-        student.unhide(findInternshipVisibleTo(student, internshipId));
-    }
-
-    @Transactional
-    public void addInternshipToFavorites(String email, long internshipId) throws UserNotFoundException, InternshipNotFoundException {
-        Student student = findByEmail(email);
-        Internship internship = findInternshipVisibleTo(student, internshipId);
-
-        student.unhide(internship);
-        student.addToFavorites(internship);
-    }
-
-    @Transactional
-    public void removeInternshipFromFavorites(String email, long internshipId) throws UserNotFoundException, InternshipNotFoundException {
-        Student student = findByEmail(email);
-
-        student.removeFromFavorites(findInternshipVisibleTo(student, internshipId));
     }
 
     @Transactional(readOnly = true)
@@ -396,7 +355,7 @@ public class StudentService {
     }
 
     @Transactional
-    public void acceptOffer(String email, long applicationId) throws InternshipApplicationNotFoundException, StudentAlreadyEmployedException, ApplicationRejectedException, ContractAlreadyExistsException, StudentConsentNotPendingException, ApplicationNotOfferedException {
+    public void acceptOffer(String email, long applicationId) throws InternshipApplicationNotFoundException, StudentAlreadyEmployedException, ApplicationRejectedException, ContractAlreadyExistsException, StudentConsentNotPendingException, ApplicationNotOfferedException, InternshipNotFoundException {
 
         InternshipApplication application = findInternshipApplicationByIdAndEmail(applicationId, email);
 
@@ -428,7 +387,7 @@ public class StudentService {
     }
 
     @Transactional
-    public void acceptInterviewOffer(String email, long interviewId) throws InterviewNotFoundException, InterviewAlreadyAcceptedException, InterviewCancelledException, InterviewAlreadyRejectedException {
+    public void acceptInterviewOffer(String email, long interviewId) throws InterviewNotFoundException, InterviewAlreadyAcceptedException, InterviewCancelledException, InterviewAlreadyRejectedException, InterviewAlreadyPassedException {
         Interview interview = findStudentInterview(email, interviewId);
         verifyInterviewIsAwaitingAnswer(interview);
         if (interview.getStudentDecision() == StudentDecision.ACCEPTED) {
@@ -442,12 +401,10 @@ public class StudentService {
     }
 
     @Transactional
-    public void rejectInterviewOffer(String email, long interviewId, String rejectionMessage) throws InterviewAlreadyAcceptedException, InterviewAlreadyRejectedException, InterviewNotFoundException, InterviewInvalidMessageException, InterviewCancelledException {
+    public void rejectInterviewOffer(String email, long interviewId, String rejectionMessage) throws InterviewAlreadyAcceptedException, InterviewAlreadyRejectedException, InterviewNotFoundException, InterviewCancelledException, InterviewAlreadyPassedException {
         Interview interview = findStudentInterview(email, interviewId);
-        verifyInterviewIsNotCanceled(interview);
-        if (rejectionMessage == null || rejectionMessage.isBlank()) {
-            throw new InterviewInvalidMessageException("Interview with ID " + interviewId + " requires a message to be rejected");
-        }
+        
+        verifyInterviewIsUpcoming(interview);
 
         interview.setStudentDecision(StudentDecision.REJECTED);
         interview.setRejectionMessage(rejectionMessage);
@@ -470,7 +427,7 @@ public class StudentService {
     }
 
     private void cancelOtherUpcomingInterviews(Student student, long acceptedApplicationId) {
-        interviewRepository.findByInternshipApplication_StudentAndInterviewStatusAndInterviewDateAfter(student, InterviewStatus.SCHEDULED, LocalDateTime.now())
+        interviewRepository.findByInternshipApplication_StudentAndInterviewStatusAndInterviewDateAfter(student, InterviewStatus.SCHEDULED, LocalDateTime.now(clock))
                 .stream()
                 .filter(interview -> interview.getInternshipApplication().getId() != acceptedApplicationId)
                 .forEach(this::cancelInterviewOfHiredStudent);
@@ -499,8 +456,9 @@ public class StudentService {
         notificationService.notifyIfAbsent(NotificationType.INTERNSHIP_OFFER_REFUSED, application.getId(), internship.getPostedBy());
     }
 
-    private void verifyInterviewIsAwaitingAnswer(Interview interview) throws InterviewCancelledException, InterviewAlreadyAcceptedException, InterviewAlreadyRejectedException {
-        verifyInterviewIsNotCanceled(interview);
+    private void verifyInterviewIsAwaitingAnswer(Interview interview) throws InterviewCancelledException, InterviewAlreadyAcceptedException, InterviewAlreadyRejectedException, InterviewAlreadyPassedException {
+        verifyInterviewIsUpcoming(interview);
+
         if (interview.getStudentDecision() == StudentDecision.ACCEPTED) {
             throw new InterviewAlreadyAcceptedException(interview.getId());
         }
@@ -509,9 +467,13 @@ public class StudentService {
         }
     }
 
-    private void verifyInterviewIsNotCanceled(Interview interview) throws InterviewCancelledException {
-        if (interview.getInterviewDate().isBefore(LocalDateTime.now()) || interview.getInterviewStatus() == InterviewStatus.CANCELLED) {
+    private void verifyInterviewIsUpcoming(Interview interview) throws InterviewCancelledException, InterviewAlreadyPassedException {
+        if (interview.getInterviewStatus() == InterviewStatus.CANCELLED) {
             throw new InterviewCancelledException(interview.getId());
+        }
+
+        if (interview.getInterviewDate().isBefore(LocalDateTime.now(clock))) {
+            throw new InterviewAlreadyPassedException(interview.getId());
         }
     }
 
@@ -526,7 +488,7 @@ public class StudentService {
     }
 
     private CV validateCVForApplication(String email, long cvId) throws DocumentNotFoundException, CVNotApprovedException, CVNotVisibleException {
-        CV cv = findStudentCv(email, cvId);
+        CV cv = findStudentDocument(email, cvId, cvRepository);
 
         if (!cv.getStatus().equals(ReviewStatus.APPROVED)) {
             throw new CVNotApprovedException();
@@ -591,12 +553,11 @@ public class StudentService {
     }
 
     private boolean hasApplicationDeadlinePassed(Internship internship) {
-        return LocalDate.now().isAfter(internship.getApplicationDeadline());
+        return LocalDate.now(clock).isAfter(internship.getApplicationDeadline());
     }
 
     private void notifyManagersOfSubmittedCv(CV cv) {
-        managerRepository.findAll()
-                .forEach(manager -> notificationService.notifyIfAbsent(NotificationType.CV_SUBMITTED_FOR_REVIEW, cv.getId(), manager));
+        notificationService.notifyManagers(NotificationType.CV_SUBMITTED_FOR_REVIEW, cv.getId());
     }
 
     private void notifyEmployerOfNewApplication(InternshipApplication internshipApplication) {
@@ -613,16 +574,14 @@ public class StudentService {
         return studentRepository.findByCredentialsEmail(email).orElseThrow(UserNotFoundException::new);
     }
 
-    private CV findStudentCv(String email, long cvId) throws DocumentNotFoundException {
-        return cvRepository.findByIdAndUser_Credentials_Email(cvId, email).orElseThrow(() -> new DocumentNotFoundException(cvId));
+    private <T extends Document> void hideDocument(String email, long documentId, DocumentRepository<T> documentRepository) throws DocumentNotFoundException {
+        T document = findStudentDocument(email, documentId, documentRepository);
+        document.hide();
+        documentRepository.save(document);
     }
 
-    private CoverLetter findStudentCoverLetter(String email, long coverLetterId) throws DocumentNotFoundException {
-        return coverLetterRepository.findByIdAndUser_Credentials_Email(coverLetterId, email).orElseThrow(() -> new DocumentNotFoundException(coverLetterId));
-    }
-
-    private AcademicTranscript findStudentAcademicTranscript(String email, long academicTranscriptId) throws DocumentNotFoundException {
-        return academicTranscriptRepository.findByIdAndUser_Credentials_Email(academicTranscriptId, email).orElseThrow(() -> new DocumentNotFoundException(academicTranscriptId));
+    private <T extends Document> T findStudentDocument(String email, long documentId, DocumentRepository<T> documentRepository) throws DocumentNotFoundException {
+        return documentRepository.findByIdAndUser_Credentials_Email(documentId, email).orElseThrow(() -> new DocumentNotFoundException(documentId));
     }
 
     private <T extends Document> T findOptionalVisibleDocument(String email, Long documentId, DocumentRepository<T> documentRepository) throws DocumentNotFoundException {
@@ -632,12 +591,6 @@ public class StudentService {
 
         return documentRepository.findByIdAndUser_Credentials_EmailAndVisibility(documentId, email, DocumentVisibility.VISIBLE)
                 .orElseThrow(() -> new DocumentNotFoundException(documentId));
-    }
-
-    private Internship findInternshipVisibleTo(Student student, long internshipId) throws InternshipNotFoundException {
-        return internshipRepository
-                .findByIdAndDeletedFalseAndStatusAndPostedBy_Discipline(internshipId, ReviewStatus.APPROVED, student.getDiscipline())
-                .orElseThrow(() -> new InternshipNotFoundException(internshipId));
     }
 
     private Interview findStudentInterview(String email, long interviewId) throws InterviewNotFoundException {

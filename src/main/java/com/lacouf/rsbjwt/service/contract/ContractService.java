@@ -1,6 +1,7 @@
 package com.lacouf.rsbjwt.service.contract;
 
 import com.lacouf.rsbjwt.exception.contract.*;
+import com.lacouf.rsbjwt.exception.internship.InternshipNotFoundException;
 import com.lacouf.rsbjwt.exception.session.AcademicSessionNotFoundException;
 import com.lacouf.rsbjwt.exception.signature.IncorrectSignaturePasswordException;
 import com.lacouf.rsbjwt.exception.user.UserNotFoundException;
@@ -10,13 +11,13 @@ import com.lacouf.rsbjwt.model.contract.Contract;
 import com.lacouf.rsbjwt.model.document.DocumentLanguage;
 import com.lacouf.rsbjwt.model.contract.ContractParty;
 import com.lacouf.rsbjwt.model.evaluation.intern.InternEvaluation;
+import com.lacouf.rsbjwt.model.internship.Internship;
 import com.lacouf.rsbjwt.model.internship_tracking.InternshipTracking;
 import com.lacouf.rsbjwt.model.notification.NotificationType;
 import com.lacouf.rsbjwt.model.user.Student;
 import com.lacouf.rsbjwt.model.user.UserApp;
 import com.lacouf.rsbjwt.repository.contract.ContractRepository;
 import com.lacouf.rsbjwt.repository.internship_tracking.InternshipTrackingRepository;
-import com.lacouf.rsbjwt.repository.users.ManagerRepository;
 import com.lacouf.rsbjwt.service.dto.response.contract.ContractResponseDto;
 import com.lacouf.rsbjwt.service.dto.response.document.DocumentFileResponseDto;
 import com.lacouf.rsbjwt.service.notification.NotificationService;
@@ -36,7 +37,6 @@ public class ContractService {
 
     private final ContractPdfGenerator contractPdfGenerator;
     private final ContractRepository contractRepository;
-    private final ManagerRepository managerRepository;
 
     private final InternshipTrackingRepository internshipTrackingRepository;
     private final UserAppService userAppService;
@@ -45,10 +45,9 @@ public class ContractService {
 
     private final Clock clock;
 
-    public ContractService(ContractPdfGenerator contractPdfGenerator, ContractRepository contractRepository, ManagerRepository managerRepository, InternshipTrackingRepository internshipTrackingRepository, UserAppService userAppService, AcademicSessionService academicSessionService, NotificationService notificationService, Clock clock) {
+    public ContractService(ContractPdfGenerator contractPdfGenerator, ContractRepository contractRepository, InternshipTrackingRepository internshipTrackingRepository, UserAppService userAppService, AcademicSessionService academicSessionService, NotificationService notificationService, Clock clock) {
         this.contractPdfGenerator = contractPdfGenerator;
         this.contractRepository = contractRepository;
-        this.managerRepository = managerRepository;
         this.internshipTrackingRepository = internshipTrackingRepository;
         this.userAppService = userAppService;
         this.academicSessionService = academicSessionService;
@@ -57,12 +56,12 @@ public class ContractService {
     }
 
     @Transactional
-    public void createContract(InternshipApplication application) throws ContractAlreadyExistsException, StudentAlreadyEmployedException, ApplicationRejectedException, ApplicationNotOfferedException {
+    public void createContract(InternshipApplication application) throws ContractAlreadyExistsException, StudentAlreadyEmployedException, ApplicationRejectedException, ApplicationNotOfferedException, InternshipNotFoundException {
         checkIfContractCanBeCreated(application);
 
         Contract contract = contractRepository.save(new Contract(application, LocalDateTime.now(clock)));
 
-        notifyManagers(NotificationType.NEW_CONTRACT, contract);
+        notificationService.notifyManagers(NotificationType.NEW_CONTRACT, contract.getId());
 
         notificationService.notifyIfAbsent(ContractParty.EMPLOYER.getContractToSignNotification(), contract.getId(), contract.getEmployer());
         notificationService.notifyIfAbsent(ContractParty.STUDENT.getContractToSignNotification(), contract.getId(), contract.getStudent());
@@ -122,22 +121,23 @@ public class ContractService {
         return LocalDateTime.now(clock);
     }
 
-    private void notifyManagers(NotificationType notificationType, Contract contract) {
-        managerRepository.findAll()
-                .forEach(manager -> notificationService.notifyIfAbsent(notificationType, contract.getId(), manager));
-    }
-
     private void notifyManagersThatContractIsReadyToSign(Contract contract) {
         notificationService.closeNotificationsOfType(NotificationType.NEW_CONTRACT, contract.getId());
 
-        notifyManagers(ContractParty.MANAGER.getContractToSignNotification(), contract);
+        notificationService.notifyManagers(ContractParty.MANAGER.getContractToSignNotification(), contract.getId());
     }
 
     private void notifyEmployerOfEvaluationToFill(InternEvaluation evaluation, InternshipTracking tracking) {
         notificationService.notifyIfAbsent(evaluation.getToFillNotification(), evaluation.getId(), tracking.getEmployer());
     }
 
-    private void checkIfContractCanBeCreated(InternshipApplication application) throws ContractAlreadyExistsException, StudentAlreadyEmployedException, ApplicationRejectedException, ApplicationNotOfferedException {
+    private void checkIfContractCanBeCreated(InternshipApplication application) throws ContractAlreadyExistsException, StudentAlreadyEmployedException, ApplicationRejectedException, ApplicationNotOfferedException, InternshipNotFoundException {
+        Internship internship = application.getInternship();
+
+        if (internship.isDeleted()) {
+            throw new InternshipNotFoundException(internship.getId());
+        }
+
         if (contractRepository.existsByStudentAndInternship(application.getStudent(), application.getInternship())) {
             throw new ContractAlreadyExistsException(application.getId());
         }
