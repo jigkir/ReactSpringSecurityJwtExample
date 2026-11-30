@@ -1,7 +1,7 @@
 import {useTranslation} from "react-i18next";
 import Button from "../../../styles/ui/Button.jsx";
 
-export default function EvaluationActions({dark, role, isSigned, isCompleted, onEdit, onSign}) {
+function EvaluationActions({dark, role, isSigned, isCompleted, onEdit, onSign}) {
     const {t} = useTranslation();
     if (role.actionsKey !== "teacher") return null;
     return (
@@ -19,3 +19,5 @@ export default function EvaluationActions({dark, role, isSigned, isCompleted, on
         </div>
     );
 }
+
+export default EvaluationActions;

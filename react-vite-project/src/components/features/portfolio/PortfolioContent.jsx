@@ -9,7 +9,7 @@ import {DOC_TYPE_KEYS, DOC_TYPES} from "../../../utils/documents/DocumentTypes.j
 
 const TABS = ["ALL", ...DOC_TYPE_KEYS];
 
-export default function PortfolioContent({
+function PortfolioContent({
                                              dark, selection = null, uploadTypes = DOC_TYPE_KEYS,
                                              initialTab = "ALL", onUploaded, onChanged,
                                          }) {
@@ -72,3 +72,5 @@ export default function PortfolioContent({
         </div>
     );
 }
+
+export default PortfolioContent;

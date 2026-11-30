@@ -22,7 +22,7 @@ import {useTranslation} from "react-i18next";
 import Button from "../../../styles/ui/Button.jsx";
 import {getCvDocumentsClasses} from "../../../styles/theme/AppStyles.jsx";
 
-export default function DocumentListShell({
+function DocumentListShell({
                                               dark, title, headerAction, label, items, failed, onRetry,
                                               emptyText, actionError, toolbar, children,
                                           }) {
@@ -74,3 +74,5 @@ export default function DocumentListShell({
         </section>
     );
 }
+
+export default DocumentListShell;

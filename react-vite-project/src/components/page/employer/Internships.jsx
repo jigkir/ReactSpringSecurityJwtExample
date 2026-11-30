@@ -1,7 +1,5 @@
-import {useOutletContext} from "react-router-dom";
-import EmployerInternshipList from "../../features/internships/EmployerInternshipList.jsx";
+import InternshipList from "../../features/internships/InternshipList.jsx";
 
-export default function Internships({user}) {
-    const {dark} = useOutletContext();
-    return <EmployerInternshipList dark={dark} user={user}/>;
+export default function Internships() {
+    return <InternshipList audience="EMPLOYER"/>;
 }

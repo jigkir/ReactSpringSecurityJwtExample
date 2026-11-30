@@ -8,7 +8,7 @@ import PdfPreview from "./PdfPreview.jsx";
 
 const LANGUAGES = ["FR", "EN"];
 
-export default function PdfFilePage({
+function PdfFilePage({
                                         dark,
                                         id,
                                         backTo,
@@ -89,3 +89,5 @@ export default function PdfFilePage({
         </div>
     );
 }
+
+export default PdfFilePage;

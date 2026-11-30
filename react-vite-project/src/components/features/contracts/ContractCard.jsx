@@ -155,7 +155,7 @@ function ContractCard({
         const signed = Boolean(signedAt);
 
         return (
-            <tr key={key} className={`border-b ${rowBorder}`}>
+            <tr key={key} className={`border-b ${rowBorder} last:border-b-0`}>
                 <td className="py-2 pr-3 font-semibold">{t(`managerContracts.parties.${key}`)}</td>
                 <td className="py-2 pr-3 wrap-break-word">{name ?? ""}</td>
                 <td className="py-2">

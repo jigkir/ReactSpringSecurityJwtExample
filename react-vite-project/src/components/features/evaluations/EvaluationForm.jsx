@@ -11,7 +11,7 @@ import {ALL, borderStatusOf} from "../../../utils/status/StatusColor.js";
 import {evaluationColor} from "../../../utils/roles/EvaluationRole.js";
 import {evaluationFilePath} from "../../../routes/AppRoutes.jsx";
 
-export default function EvaluationCard({
+function EvaluationCard({
                                            evaluation = {},
                                            onSave,
                                            onSign,
@@ -191,3 +191,5 @@ export default function EvaluationCard({
         </article>
     );
 }
+
+export default EvaluationCard;

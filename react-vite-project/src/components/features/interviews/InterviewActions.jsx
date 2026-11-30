@@ -1,7 +1,7 @@
 import {useTranslation} from "react-i18next";
 import Button from "../../../styles/ui/Button.jsx";
 
-export default function InterviewActions({
+function InterviewActions({
                                              dark, role, isStudentAwaiting, isEmployerEditable, busy, rejecting,
                                              onAccept, onStartReject, onDeny, onCloseForm, onEdit, onCancel, editing,
                                          }) {
@@ -45,3 +45,5 @@ export default function InterviewActions({
     }
     return null;
 }
+
+export default InterviewActions;

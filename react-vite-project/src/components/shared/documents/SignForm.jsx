@@ -4,7 +4,7 @@ import Button from "../../../styles/ui/Button.jsx";
 import {getAuthClasses, getInternshipFormClasses} from "../../../styles/theme/AppStyles.jsx";
 import {PasswordField, translateWarning} from "../../../utils/forms/CommonFields.jsx";
 
-export default function SignForm({dark, devMode = false, onSubmit, onClose, i18nPrefix, fallbackErrorKey}) {
+function SignForm({dark, devMode = false, onSubmit, onClose, i18nPrefix, fallbackErrorKey}) {
     const {t} = useTranslation();
     const s = getInternshipFormClasses(dark);
     const auth = getAuthClasses(dark);
@@ -71,3 +71,5 @@ export default function SignForm({dark, devMode = false, onSubmit, onClose, i18n
         </form>
     );
 }
+
+export default SignForm;

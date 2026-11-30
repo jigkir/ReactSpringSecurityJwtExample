@@ -9,7 +9,7 @@ import {getInterviewColor, sortInterviews} from "../../../utils/status/interview
 import {getInterviewRole, INTERVIEW_ROLES} from "../../../utils/roles/InterviewRole.js";
 import InterviewCard from "./InterviewCard.jsx";
 
-export default function InterviewList({user, audience}) {
+function InterviewList({user, audience}) {
     const {dark} = useOutletContext();
     const {t, i18n} = useTranslation();
     const s = getPostInternshipClasses(dark);
@@ -103,3 +103,5 @@ export default function InterviewList({user, audience}) {
         </div>
     );
 }
+
+export default InterviewList;

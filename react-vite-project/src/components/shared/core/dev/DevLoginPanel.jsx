@@ -40,7 +40,7 @@ const compareNames = (a, b) =>
     (a.lastName ?? "").localeCompare(b.lastName ?? "") ||
     (a.firstName ?? "").localeCompare(b.firstName ?? "");
 
-export default function DevLoginPanel({dark, fieldClass, labelClass, errorClass, onSelect}) {
+function DevLoginPanel({dark, fieldClass, labelClass, errorClass, onSelect}) {
     const {t} = useTranslation();
     const s = getDevClasses(dark);
     const [users, setUsers] = useState(null); // null = loading
@@ -130,3 +130,5 @@ export default function DevLoginPanel({dark, fieldClass, labelClass, errorClass,
         </section>
     );
 }
+
+export default DevLoginPanel;

@@ -36,7 +36,7 @@ function useInterviewsById(enabled, version) {
     return byId;
 }
 
-export default function NotificationMenu({dark}) {
+function NotificationMenu({dark}) {
     const {t, i18n} = useTranslation();
     const {items, notifications = [], errorKey} = useNotifications();
     const [open, setOpen] = useState(false);
@@ -173,3 +173,5 @@ export default function NotificationMenu({dark}) {
         </div>
     );
 }
+
+export default NotificationMenu;
