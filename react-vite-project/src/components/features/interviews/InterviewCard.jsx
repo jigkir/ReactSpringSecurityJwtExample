@@ -2,7 +2,6 @@ import {useState} from "react";
 import {useTranslation} from "react-i18next";
 import {getInternshipCardClasses} from "../../../styles/theme/AppStyles.jsx";
 import Icon from "../../../styles/ui/Icon.jsx";
-import Button from "../../../styles/ui/Button.jsx";
 import AutoResizeTextarea from "../../../styles/ui/AutoResizeTextarea.jsx";
 import InterviewStatusPill from "./InterviewStatusPill.jsx";
 import InterviewActions from "./InterviewActions.jsx";
@@ -55,6 +54,9 @@ function InterviewCard({
     const filtered = filterColor !== ALL;
     const cardS = getInternshipCardClasses(dark, borderStatusOf(filterColor));
 
+    // Status and cancellation wording depends on who is reading
+    const wording = role?.can.edit ? "employerInterviews" : "studentInterviews";
+
     const time = getInterviewTime(interview);
     const status = getInterviewStatus(interview);
     const cancelled = status === INTERVIEW_STATUS.CANCELLED;
@@ -86,7 +88,7 @@ function InterviewCard({
                 </div>
 
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
-                    <InterviewStatusPill dark={dark} status={status} label={t(`studentInterviews.statuses.${status}`)}/>
+                    <InterviewStatusPill dark={dark} status={status} label={t(`${wording}.statuses.${status}`)}/>
                 </div>
             </div>
 
@@ -129,7 +131,7 @@ function InterviewCard({
                 {/* --- Rejection Banner --- */}
                 {cancelled && interview.cancellationReason && (
                     <p className={`text-sm font-semibold ${dark ? "text-red-300" : "text-red-700"}`} role="note">
-                        {t(`studentInterviews.cancellationReasons.${interview.cancellationReason}`)}
+                        {t(`${wording}.cancellationReasons.${interview.cancellationReason}`)}
                     </p>
                 )}
                 {rejected && interview.rejectionMessage && (

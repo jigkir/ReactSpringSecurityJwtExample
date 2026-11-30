@@ -105,14 +105,6 @@ const Employer = ({fieldClass, labelClass, errorClass, eyeClass, serverErrorClas
         return valid;
     };
 
-    const handlePhoneChange = (e) => {
-        const digits = e.target.value
-            .replace(/\D/g, "")
-            .replace(/^0+/, "")   // a phone number can't start with 0
-            .slice(0, 10);
-        handleChange({target: {name: "phoneNumber", value: digits}});
-    };
-
     const handleSubmit = async (e) => {
         e.preventDefault();
         setServerError("");
@@ -198,7 +190,7 @@ const Employer = ({fieldClass, labelClass, errorClass, eyeClass, serverErrorClas
 
             <PhoneNumberField
                 value={form.phoneNumber}
-                onChange={handlePhoneChange}
+                onChange={handleChange}
                 warning={translateWarning(t, warnings.phoneNumber)}
                 labelClass={labelClass} errorClass={errorClass} fieldClass={fieldClass}
             />

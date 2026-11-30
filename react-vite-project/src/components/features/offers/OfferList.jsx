@@ -3,11 +3,11 @@ import {useLocation, useOutletContext} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import {getInternshipCardClasses, getPostInternshipClasses} from "../../../styles/theme/AppStyles.jsx";
 import Icon from "../../../styles/ui/Icon.jsx";
-import {acceptOffer, denyOffer, getStudentOffers} from "../../shared/core/api/Api.jsx";
-import {usePolling} from "../../../utils/hooks/usePolling.js";
 import {translateWarning} from "../../../utils/forms/CommonFields.jsx";
-import {StatusColorSelect, useColorFilter} from "../../../utils/sorting/Sort.jsx";
+import {compareId, reverse, StatusColorSelect, useColorFilter} from "../../../utils/sorting/Sort.jsx";
 import {ALL, borderStatusOf, colorOf, matchesColor} from "../../../utils/status/StatusColor.js";
+import {getOfferRole} from "../../../utils/roles/OfferRole.js";
+import {useLoadedList} from "../../../utils/hooks/useLoadedList.js";
 import Button from "../../../styles/ui/Button.jsx";
 import {useNotifications} from "../../shared/notification/NotificationsProvider.jsx";
 
@@ -36,7 +36,7 @@ const CONSENT_ACCENT = {
 };
 
 // Newest offer (highest application id) first
-const sortOffers = (list) => [...list].sort((a, b) => b.id - a.id);
+const newestFirst = reverse(compareId);
 
 const consentOf = (offer) => CONSENT_ICON[offer.studentInternshipConsent] ? offer.studentInternshipConsent : "PENDING";
 
@@ -44,42 +44,30 @@ const consentOf = (offer) => CONSENT_ICON[offer.studentInternshipConsent] ? offe
 const offerColor = (offer) => colorOf(consentOf(offer));
 
 // <Offers />  full page (route /offers), filterable by status color (initial value from ?status=)
-function OfferList() {
+function OfferList({user}) {
     const {dark} = useOutletContext();
     const {t} = useTranslation();
     const {refresh: refreshNotifications} = useNotifications();
     const {hash} = useLocation();
     const s = getPostInternshipClasses(dark);
+    const role = getOfferRole(user);
 
     const [status, setStatus] = useColorFilter("status");
     // While a color is selected, every card gets a full border of that color
     const filtered = status !== ALL;
     const cardS = getInternshipCardClasses(dark, borderStatusOf(status));
 
-    const [offers, setOffers] = useState(null); // null = loading
-    const [loadFailed, setLoadFailed] = useState(false);
     const [busyId, setBusyId] = useState(null);
     const [actionError, setActionError] = useState(null); // {key, options?}, translated at render
 
-    const load = useCallback(async () => {
-        try {
-            const data = await getStudentOffers();
-            if (!Array.isArray(data)) {
-                setLoadFailed(true);
-                return;
-            }
-            setOffers(data);
-            setLoadFailed(false);
-        } catch {
-            setLoadFailed(true);
-        }
-    }, []);
+    const fetchOffers = useCallback(async () => {
+        const data = await role.fetchList();
+        if (!Array.isArray(data)) throw new Error("Unexpected offer list");
+        return data;
+    }, [role]);
 
-    useEffect(() => {
-        void load();
-    }, [load]);
-
-    usePolling(load);
+    // null = loading; polling is handled by the hook
+    const {items: offers, failed: loadFailed, reload: load} = useLoadedList(fetchOffers);
 
     // Coming from a notification: scroll to the offer
     useEffect(() => {
@@ -104,8 +92,8 @@ function OfferList() {
         }
     };
 
-    const handleAccept = (offerId) => answer(offerId, acceptOffer, "studentOffers.acceptFailed");
-    const handleDeny = (offerId) => answer(offerId, denyOffer, "studentOffers.denyFailed");
+    const handleAccept = (offerId) => answer(offerId, role.accept, "studentOffers.acceptFailed");
+    const handleDeny = (offerId) => answer(offerId, role.deny, "studentOffers.denyFailed");
 
     const renderCard = (offer) => {
         const consent = consentOf(offer);
@@ -164,7 +152,7 @@ function OfferList() {
         <p className={`${s.errorText} mb-4`} role="alert">{translateWarning(t, actionError)}</p>
     );
 
-    const visible = offers ? sortOffers(offers.filter((offer) => matchesColor(offerColor(offer), status))) : [];
+    const visible = offers ? offers.filter((offer) => matchesColor(offerColor(offer), status)).sort(newestFirst) : [];
 
     let body;
     if (loadFailed && offers === null) {

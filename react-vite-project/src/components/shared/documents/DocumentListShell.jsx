@@ -34,7 +34,7 @@ export default function DocumentListShell({
     );
 
     let body;
-    if (failed) {
+    if (failed && items === null) {
         body = (
             <div className={th.muted} role="alert">
                 <p>{t("cvDocuments.loadError")}</p>
