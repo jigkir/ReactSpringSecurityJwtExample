@@ -631,6 +631,7 @@
   },
   "employerInternship": {
     "openInterviewPicker": "Invite to an interview",
+    "viewInterview": "View interview details",
     "editInterviewPicker": "Edit interview invitation",
     "cancelInterview": "Cancel Interview"
   },

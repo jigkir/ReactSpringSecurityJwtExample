@@ -5,7 +5,6 @@ import {getEmployerInterviewsByApplicationId} from "../../../shared/core/api/Api
 vi.mock('../../../shared/core/api/Api.jsx', () => ({
     getEmployerInterviewsByApplicationId: vi.fn(),
     createInterview: vi.fn(),
-    updateInterview: vi.fn(),
     getApplicationCoverLetter: vi.fn(),
     getApplicationTranscript: vi.fn(),
 }));
@@ -32,6 +31,10 @@ vi.mock('react-i18next', () => ({
 vi.mock('../../../../styles/ui/Button.jsx', () => ({
     default: ({children, onClick, 'aria-expanded': expanded}) => (
         <button onClick={onClick} aria-expanded={expanded}>{children}</button>)
+}));
+
+vi.mock('../../../../routes/AppRoutes.jsx', () => ({
+    PATHS: {EMPLOYER_INTERVIEWS: "/employer/interviews"}
 }));
 
 import ApplicationCard from "../ApplicationCard.jsx";
@@ -191,11 +194,21 @@ describe('ApplicationCard Component', () => {
         expect(screen.getByText('employerInternship.openInterviewPicker')).toBeInTheDocument();
     });
 
-    it('offers to edit the interview request when one already exists', async () => {
-        getEmployerInterviewsByApplicationId.mockResolvedValue([{id: 5, message: 'Hello'}]);
+    it('links to the interview when one is scheduled', async () => {
+        getEmployerInterviewsByApplicationId.mockResolvedValue([{id: 5, interviewStatus: 'SCHEDULED'}]);
         renderCard();
 
-        expect(await screen.findByText('employerInternship.editInterviewPicker')).toBeInTheDocument();
+        expect(await screen.findByText('employerInternship.viewInterview')).toBeInTheDocument();
+        expect(screen.queryByText('employerInternship.openInterviewPicker')).not.toBeInTheDocument();
+    });
+
+    it('offers to schedule a new interview when the last one was cancelled', async () => {
+        getEmployerInterviewsByApplicationId.mockResolvedValue([{id: 5, interviewStatus: 'CANCELLED'}]);
+        renderCard();
+        await waitForInterviewLoad();
+
+        await waitFor(() => expect(screen.getByText('employerInternship.openInterviewPicker')).toBeInTheDocument());
+        expect(screen.queryByText('employerInternship.viewInterview')).not.toBeInTheDocument();
     });
 
     it('falls back to "schedule an interview" when the interviews fail to load', async () => {

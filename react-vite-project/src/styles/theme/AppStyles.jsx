@@ -446,6 +446,7 @@ export const CV_BUTTON_TONES = {
         danger: "border-red-500/40 bg-red-500/10 text-red-300 hover:bg-red-500/20",
         success: "border-green-500/40 bg-green-500/10 text-green-300 hover:bg-green-500/20",
         warning: "border-orange-500/40 bg-orange-500/10 text-orange-300 hover:bg-orange-500/20",
+        notice: "border-yellow-300/40 bg-yellow-300/10 text-yellow-200 hover:bg-yellow-500/20",
         primary: `border-transparent ${BRAND_BTN}`,
         ghost: "border-transparent text-slate-300 hover:text-white hover:bg-slate-700",
     },
@@ -455,6 +456,7 @@ export const CV_BUTTON_TONES = {
         danger: "border-red-200 bg-red-50 text-red-700 hover:bg-red-100",
         success: "border-green-200 bg-green-50 text-green-700 hover:bg-green-100",
         warning: "border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100",
+        notice: "border-yellow-300 bg-yellow-50 text-yellow-800 hover:bg-yellow-100",
         primary: `border-transparent ${BRAND_BTN}`,
         ghost: "border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-100",
     },
@@ -573,26 +575,29 @@ export function getDevClasses(dark) {
 // endregion
 
 //region MutedText
-export function getMutedText(dark){
+export function getMutedText(dark) {
     return dark ? "text-slate-400" : "text-gray-500";
 }
 
-export function getSecondaryMutedText(dark){
+export function getSecondaryMutedText(dark) {
     return dark ? "text-slate-300" : "text-gray-700";
 }
+
 //endregion
 
 //region getDivider
-export function getDivider(dark, border){
+export function getDivider(dark, border) {
     return `border${border} ${dark ? "border-slate-700" : "border-gray-200"}`
 }
+
 //endregion
 
 //region getCardBorder
-export function getCardBorder(dark, status){
+export function getCardBorder(dark, status) {
     const statusBorder = getStatusBorder(status, dark);
     return statusBorder
         ? `border-2 ${statusBorder}`
         : getDivider(dark, "");
 }
+
 //endregion
