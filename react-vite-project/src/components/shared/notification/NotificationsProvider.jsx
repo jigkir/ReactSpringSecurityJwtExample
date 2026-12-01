@@ -41,6 +41,9 @@ const NOTIFICATION_TYPE = {
 
     WORKPLACE_EVALUATION_TO_FILL: "WORKPLACE_EVALUATION_TO_FILL",
     WORKPLACE_EVALUATION_SIGNED: "WORKPLACE_EVALUATION_SIGNED",
+
+    INTERN_EVALUATION_TO_FILL:"INTERN_EVALUATION_TO_FILL",
+    INTERN_EVALUATION_SIGNED:"INTERN_EVALUATION_SIGNED",
 };
 
 export const TARGET_TYPE = {
@@ -51,6 +54,7 @@ export const TARGET_TYPE = {
     INTERVIEW: "INTERVIEW",
     CONTRACT: "CONTRACT",
     WORKPLACE_EVALUATION: "WORKPLACE_EVALUATION",
+    INTERN_EVALUATION: "INTERN_EVALUATION",
 };
 
 // A notification closes when its page is opened (clicking it opens that page).
@@ -217,6 +221,14 @@ const buildNotificationItems = () => ({
             targetType: TARGET_TYPE.CONTRACT,
             labelKey: "navbar.contractToSignNotification",
             to: PATHS.EMPLOYER_CONTRACTS,
+            sessionScoped: true,
+        },
+        {
+            id: "internEvaluationToFill",
+            notificationType: NOTIFICATION_TYPE.INTERN_EVALUATION_TO_FILL,
+            targetType: TARGET_TYPE.INTERN_EVALUATION,
+            labelKey: "navbar.internEvaluationToFillNotification",
+            to: PATHS.EMPLOYER_EVALUATIONS,
             sessionScoped: true,
         },
     ],

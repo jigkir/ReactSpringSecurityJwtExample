@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useCallback, useMemo, useState} from "react";
 import {useTranslation} from "react-i18next";
 import {Link} from "react-router-dom";
 import {getInternshipCardClasses} from "../../../styles/theme/AppStyles.jsx";
@@ -22,9 +22,13 @@ function InternEvaluationCard({
                               }) {
     const {t} = useTranslation();
     const [isSigning, setIsSigning] = useState(false);
+    const [isDirty, setIsDirty] = useState(false);
 
     const source = evaluation ?? {};
-    const normalizedEvaluation = createInitialInternEvaluation(source.form ?? {});
+    const normalizedEvaluation = useMemo(
+        () => createInitialInternEvaluation(source.form ?? {}),
+        [source.form]
+    );
 
     const isSigned = Boolean(source.signedAt);
     const isCompleted = Boolean(source.complete);
@@ -47,8 +51,18 @@ function InternEvaluationCard({
             ? `${source.internshipStartDate} – ${source.internshipEndDate}`
             : source.internshipTitle || t("internEvaluation.card.pendingPeriod");
 
+    const handleDirtyChange = useCallback((dirty) => {
+        setIsDirty(dirty);
+        if (dirty) {
+            setIsSigning(false);
+        }
+    }, []);
+
     const handleSave = async (payload) => {
         const result = await onSave?.({...payload, id: source.id ?? payload.id});
+        if (result?.success) {
+            setIsSigning(false);
+        }
         return result ?? {success: false};
     };
 
@@ -91,9 +105,11 @@ function InternEvaluationCard({
             <InternEvaluationForm
                 initialData={normalizedEvaluation}
                 dark={dark}
+                isCompleted={isCompleted}
                 readOnly={readOnly}
                 onSubmit={handleSave}
-                extraActions={!isSigning && (
+                onDirtyChange={handleDirtyChange}
+                extraActions={!isSigning && !isDirty && (
                     <InternEvaluationActions
                         dark={dark}
                         role={role}
@@ -105,7 +121,7 @@ function InternEvaluationCard({
             />
 
             {/* Sign form */}
-            {isSigning && !isSigned && isCompleted && (
+            {isSigning && !isSigned && isCompleted && !isDirty && (
                 <SignForm
                     dark={dark}
                     devMode={devMode}
