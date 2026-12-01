@@ -1066,7 +1066,7 @@
     "file": {
       "subtitle": "Read the workplace evaluation as a PDF, in French or in English, and download it.",
       "back": "Back to evaluations",
-      "open": "View evaluation"
+      "open": "Download the evaluation"
     }
   },
   "employerApplicationStatus": {
@@ -1212,7 +1212,7 @@
     "file": {
       "subtitle": "Read the intern evaluation as a PDF, in French or in English, and download it.",
       "back": "Back to evaluations",
-      "open": "View evaluation"
+      "open": "Download the evaluation"
     }
   }
 }
