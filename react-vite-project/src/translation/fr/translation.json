@@ -1056,5 +1056,148 @@
     "pending": "En attente de votre décision",
     "rejected": "Refusée",
     "approved": "Offre envoyée"
+  },
+  "internEvaluation": {
+    "cancel": "Annuler",
+    "save": "Enregistrer l'évaluation",
+    "saving": "Enregistrement...",
+    "subtitleEmployer": "Remplir et signer les évaluations de stagiaire pour la session active.",
+    "subtitleManager": "Consulter les évaluations de stagiaire signées pour la session active.",
+    "ratings": {
+      "TOTALLY_AGREE": "Totalement en accord",
+      "SOMEWHAT_AGREE": "Plutôt en accord",
+      "SOMEWHAT_DISAGREE": "Plutôt en désaccord",
+      "TOTALLY_DISAGREE": "Totalement en désaccord",
+      "CANNOT_SAY": "N/A"
+    },
+    "sections": {
+      "PRODUCTIVITY": {
+        "title": "1. Productivité",
+        "description": "Capacité d'optimiser son rendement au travail."
+      },
+      "WORK_QUALITY": {
+        "title": "2. Qualité du travail",
+        "description": "Capacité de s'acquitter des tâches sous sa responsabilité en s'imposant personnellement des normes de qualité."
+      },
+      "INTERPERSONAL_RELATIONS": {
+        "title": "3. Qualités des relations interpersonnelles",
+        "description": "Capacité d'établir des interrelations harmonieuses dans son milieu de travail."
+      },
+      "PERSONAL_SKILLS": {
+        "title": "4. Habiletés personnelles",
+        "description": "Capacité de faire preuve d'attitudes ou de comportements matures et responsables."
+      }
+    },
+    "criteria": {
+      "PLAN_AND_ORGANIZE_WORK": "a) Planifier et organiser son travail de façon efficace",
+      "UNDERSTAND_INSTRUCTIONS_QUICKLY": "b) Comprendre rapidement les directives relatives à son travail",
+      "KEEP_STEADY_PACE": "c) Maintenir un rythme de travail soutenu",
+      "SET_PRIORITIES": "d) Établir ses priorités",
+      "MEET_DEADLINES": "e) Respecter ses échéanciers",
+      "FULFILL_MANDATES": "a) Respecter les mandats qui lui ont été confiés",
+      "PAY_ATTENTION_TO_DETAILS": "b) Porter attention aux détails dans la réalisation de ses tâches",
+      "CHECK_OWN_WORK": "c) Vérifier son travail, s'assurer que rien n'a été oublié",
+      "SEEK_IMPROVEMENT": "d) Rechercher des occasions de se perfectionner",
+      "ANALYZE_PROBLEMS": "e) Faire une bonne analyse des problèmes rencontrés",
+      "MAKE_CONTACTS_EASILY": "a) Établir facilement des contacts avec les gens",
+      "CONTRIBUTE_TO_TEAMWORK": "b) Contribuer activement au travail d'équipe",
+      "ADAPT_TO_COMPANY_CULTURE": "c) S'adapter facilement à la culture de l'entreprise",
+      "ACCEPT_CONSTRUCTIVE_CRITICISM": "d) Accepter les critiques constructives",
+      "BE_RESPECTFUL": "e) Être respectueux envers les gens",
+      "LISTEN_ACTIVELY": "f) Faire preuve d'écoute active en essayant de comprendre le point de vue de l'autre",
+      "SHOW_INTEREST_AND_MOTIVATION": "a) Démontrer de l'intérêt et de la motivation au travail",
+      "EXPRESS_IDEAS_CLEARLY": "b) Exprimer clairement ses idées",
+      "SHOW_INITIATIVE": "c) Faire preuve d'initiative",
+      "WORK_SAFELY": "d) Travailler de façon sécuritaire",
+      "SHOW_RESPONSIBILITY": "e) Démontrer un bon sens des responsabilités ne requérant qu'un minimum de supervision",
+      "BE_PUNCTUAL_AND_ASSIDUOUS": "f) Être ponctuel et assidu à son travail"
+    },
+    "sectionComments": {
+      "label": "Commentaires",
+      "placeholder": "Ajouter des commentaires pour cette section (facultatif)..."
+    },
+    "overallAppreciation": {
+      "label": "Appréciation globale du stagiaire",
+      "FAR_EXCEEDS_EXPECTATIONS": "Les habiletés démontrées dépassent de beaucoup les attentes",
+      "EXCEEDS_EXPECTATIONS": "Les habiletés démontrées dépassent les attentes",
+      "FULLY_MEETS_EXPECTATIONS": "Les habiletés démontrées répondent pleinement aux attentes",
+      "PARTIALLY_MEETS_EXPECTATIONS": "Les habiletés démontrées répondent partiellement aux attentes",
+      "DOES_NOT_MEET_EXPECTATIONS": "Les habiletés démontrées ne répondent pas aux attentes"
+    },
+    "appreciationDetails": {
+      "label": "Précisez votre appréciation",
+      "placeholder": "Ajouter des détails sur la performance globale du stagiaire..."
+    },
+    "discussedWithIntern": {
+      "label": "Cette évaluation a été discutée avec le stagiaire"
+    },
+    "supervisionHoursPerWeek": {
+      "label": "Nombre d'heures réel par semaine d'encadrement accordé au stagiaire"
+    },
+    "nextInternshipInterest": {
+      "label": "L'entreprise aimerait accueillir cet élève pour son prochain stage",
+      "YES": "Oui",
+      "NO": "Non",
+      "MAYBE": "Peut-être"
+    },
+    "technicalTrainingComments": {
+      "label": "La formation technique du stagiaire était-elle suffisante pour accomplir le mandat de stage?",
+      "placeholder": "Ajouter des commentaires sur la formation technique..."
+    },
+    "supervisorJobTitle": {
+      "label": "Fonction du superviseur",
+      "placeholder": "ex. : Chef d'équipe"
+    },
+    "common": {
+      "yes": "Oui",
+      "no": "Non"
+    },
+    "errors": {
+      "submitFailed": "Impossible d'enregistrer l'évaluation du stagiaire pour le moment.",
+      "signing": "Impossible de signer l'évaluation du stagiaire pour le moment."
+    },
+    "title": "Évaluations des stagiaires",
+    "loading": "Chargement des évaluations des stagiaires...",
+    "empty": "Aucune évaluation de stagiaire trouvée pour cette session.",
+    "noMatch": "Aucune évaluation de stagiaire ne correspond à ce filtre.",
+    "loadError": "Impossible de charger les évaluations des stagiaires.",
+    "retryBtn": "Réessayer",
+    "status": {
+      "toFill": "À remplir",
+      "saved": "Enregistrée",
+      "completed": "Complétée",
+      "signed": "Signée"
+    },
+    "card": {
+      "unassignedIntern": "Stagiaire non précisé",
+      "pendingPeriod": "Période non précisée",
+      "toFill": "Pas encore remplie",
+      "savedAt": "Enregistrée le {{date}}",
+      "signedAt": "Signée le {{date}}",
+      "noCommentsYet": "Aucun détail d'appréciation enregistré pour le moment.",
+      "criteriaProgress": "{{answered}} / {{total}} critères remplis",
+      "supervisionHours": "{{hours}} h/semaine d'encadrement",
+      "supervisionHoursMissing": "Heures d'encadrement non précisées",
+      "fillEvaluation": "Remplir l'évaluation",
+      "reviewOrEdit": "Consulter / Modifier",
+      "sign": "Signer l'évaluation"
+    },
+    "sign": {
+      "title": "Signer l'évaluation du stagiaire",
+      "accept": "Je confirme que cette évaluation du stagiaire est exacte et complète.",
+      "devHint": "Le mode dev est actif : la confirmation par mot de passe est contournée.",
+      "passwordHint": "Entrez le mot de passe de votre compte pour signer cette évaluation.",
+      "cancel": "Annuler",
+      "submit": "Signer",
+      "submitting": "Signature...",
+      "errorTerms": "Veuillez confirmer que vous acceptez l'évaluation avant de signer.",
+      "errorPassword": "Veuillez entrer votre mot de passe pour signer.",
+      "errorFailed": "Impossible de signer l'évaluation du stagiaire pour le moment."
+    },
+    "file": {
+      "subtitle": "Consulter l'évaluation du stagiaire en PDF, en français ou en anglais, et la télécharger.",
+      "back": "Retour aux évaluations",
+      "open": "Voir l'évaluation"
+    }
   }
 }

@@ -12,6 +12,7 @@ function RadioGroup({
                     }) {
     const { t } = useTranslation();
     const textClass = dark ? "text-slate-200" : "text-gray-800";
+    const deleteClass = dark ? "text-red-500" : "text-red-700"
     const hasSelection = value !== null && value !== undefined && value !== "";
 
     return (
@@ -22,7 +23,7 @@ function RadioGroup({
                     <button
                         type="button"
                         onClick={() => onChange(clearValue)}
-                        className="text-xs underline opacity-75 hover:opacity-100"
+                        className={`text-xs underline opacity-75 hover:opacity-100 ${deleteClass}`}
                     >
                         {t("workplaceEvaluation.clearSelection")}
                     </button>

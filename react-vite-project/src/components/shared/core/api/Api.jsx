@@ -579,6 +579,7 @@ export async function getWorkplaceEvaluationFile(evaluationId, language) {
 
 //endregion
 
+//region Workplace evaluation Manager
 export async function fetchWorkplaceEvaluationsManager(sessionId) {
     return handleResponse(await fetcher(`manager/workplace-evaluations?sessionId=${sessionId}`, {method: "GET"}));
 }
@@ -586,3 +587,64 @@ export async function fetchWorkplaceEvaluationsManager(sessionId) {
 export async function getWorkplaceEvaluationFileManager(evaluationId, language) {
     return handleResponse(await fetcher(`manager/workplace-evaluations/${evaluationId}/file?language=${language}`))
 }
+//endregion
+
+//region Intern evaluation Employer
+export async function fetchEmployerInternEvaluations(sessionId) {
+    const query = sessionId != null ? `?sessionId=${encodeURIComponent(sessionId)}` : "";
+    return handleResponse(await fetcher(`employer/intern-evaluations${query}`, {method: "GET"}));
+}
+
+export async function fetchEmployerInternEvaluationsToSign() {
+    return handleResponse(await fetcher("employer/intern-evaluations/to-sign", {method: "GET"}));
+}
+
+export async function saveEmployerInternEvaluation(evaluationId, form) {
+    return handleEmpty(await fetcher(`employer/intern-evaluations/${evaluationId}`, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(form),
+    }));
+}
+
+export async function signEmployerInternEvaluation(evaluationId, body) {
+    return handleEmpty(await fetcher(`employer/intern-evaluations/${evaluationId}/signature`, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(body),
+    }));
+}
+
+export async function getEmployerInternEvaluationFile(evaluationId, language = "FR") {
+    const lang = encodeURIComponent(language);
+    return handleResponse(
+        await fetcher(`employer/intern-evaluations/${evaluationId}/file?language=${lang}`, {method: "GET"})
+    );
+}
+//endregion
+
+//region Intern evaluation Manager
+export async function fetchManagerInternEvaluations(sessionId) {
+    const query = sessionId != null ? `?sessionId=${encodeURIComponent(sessionId)}` : "";
+    return handleResponse(await fetcher(`manager/intern-evaluations${query}`, {method: "GET"}));
+}
+
+export async function getManagerInternEvaluationFile(evaluationId, language = "FR") {
+    const lang = encodeURIComponent(language);
+    return handleResponse(
+        await fetcher(`manager/intern-evaluations/${evaluationId}/file?language=${lang}`, {method: "GET"})
+    );
+}
+
+export async function fetchManagerWorkplaceEvaluations(sessionId) {
+    const query = sessionId != null ? `?sessionId=${encodeURIComponent(sessionId)}` : "";
+    return handleResponse(await fetcher(`manager/workplace-evaluations${query}`, {method: "GET"}));
+}
+
+export async function getManagerWorkplaceEvaluationFile(evaluationId, language = "FR") {
+    const lang = encodeURIComponent(language);
+    return handleResponse(
+        await fetcher(`manager/workplace-evaluations/${evaluationId}/file?language=${lang}`, {method: "GET"})
+    );
+}
+//endregion
