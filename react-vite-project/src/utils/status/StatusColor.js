@@ -139,6 +139,16 @@ export const STATUS_LABEL_KEYS = {
         [COLOR.YELLOW]: "workplaceEvaluation.card.notSignedYet",
         [COLOR.GREEN]: "workplaceEvaluation.status.signed",
     },
+    employerInternEvaluations: {
+        [ALL]: ALL_STATUSES,
+        [COLOR.YELLOW]: "internEvaluation.card.notSignedYet",
+        [COLOR.GREEN]: "internEvaluation.status.signed",
+    },
+    managerInternEvaluations: {
+        [ALL]: ALL_STATUSES,
+        [COLOR.YELLOW]: "internEvaluation.card.notSignedYet",
+        [COLOR.GREEN]: "internEvaluation.status.signed",
+    },
 };
 
 /** Translation key of a color on a page, or undefined (the color name is shown instead). */
