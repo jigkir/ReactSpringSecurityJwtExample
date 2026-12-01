@@ -195,10 +195,7 @@
     "loading": "Loading students...",
     "loadError": "Unable to load student statuses.",
     "accountStatuses": {
-      "PENDING": "Pending",
-      "APPROVED": "Approved",
-      "REJECTED": "Rejected",
-      "INACTIVE": "Expired or disabled access"
+      "PENDING": "Account awating activation"
     },
     "internshipStatuses": {
       "NO_CV": "No CV",

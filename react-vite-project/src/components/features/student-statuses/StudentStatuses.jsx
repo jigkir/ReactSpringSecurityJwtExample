@@ -8,12 +8,7 @@ import StudentStatusCard from "./StudentStatusCard.jsx";
 import {getStudentStatuses} from "../../shared/core/api/Api.jsx";
 import {usePolling} from "../../../utils/hooks/usePolling.js";
 
-const ACCOUNT_STATUSES = [
-    "PENDING",
-    "APPROVED",
-    "REJECTED",
-    "INACTIVE",
-];
+const ACCOUNT_STATUSES = ["PENDING"];
 
 const INTERNSHIP_STATUSES = [
     "NO_CV",
