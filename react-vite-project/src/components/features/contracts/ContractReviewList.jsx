@@ -73,7 +73,8 @@ function toSignError(err) {
 }
 
 const ContractReviewList = ({dark, user}) => {
-    const {t} = useTranslation();
+    const {t, i18n} = useTranslation();
+    const lang = i18n.resolvedLanguage ?? i18n.language;
     const {refresh: refreshNotifications} = useNotifications();
     const {selectedSession} = useSession();
     const {devMode} = useDevMode();
@@ -86,7 +87,7 @@ const ContractReviewList = ({dark, user}) => {
 
     const fetchContracts = useCallback(async () => {
         return selectedSession ? getContracts(selectedSession.id) : null; // sessions still loading
-    }, [selectedSession]);
+    }, [selectedSession, lang]);
 
     const {items: contracts, setItems, failed, reload} = useLoadedList(fetchContracts);
 
@@ -112,7 +113,10 @@ const ContractReviewList = ({dark, user}) => {
                 : await signContract(contract.id, termsAccepted, password);
 
             setItems((previous) =>
-                (previous ?? []).map((item) => (item.id === contract.id ? {...item, ...signed} : item)));
+                (previous ?? []).map((item) => (item.id === contract.id ? {
+                    ...item, ...signed,
+                    internship: item.internship
+                } : item)));
             void refreshNotifications();
 
             return {success: true};

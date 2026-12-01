@@ -16,6 +16,7 @@ import com.lacouf.rsbjwt.model.contract.ContractParty;
 import com.lacouf.rsbjwt.model.document.student.cv.CV;
 import com.lacouf.rsbjwt.model.evaluation.intern.InternEvaluation;
 import com.lacouf.rsbjwt.model.internship.Internship;
+import com.lacouf.rsbjwt.model.internship.TranslatedContent;
 import com.lacouf.rsbjwt.model.internship.WorkMode;
 import com.lacouf.rsbjwt.model.internship_tracking.InternshipTracking;
 import com.lacouf.rsbjwt.model.notification.NotificationType;
@@ -43,6 +44,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -205,7 +207,7 @@ public class ContractServiceTest {
         when(academicSessionService.findSessionOrCurrent(1L)).thenReturn(internship.getSession());
 
         // Act
-        List<ContractResponseDto> contracts = contractService.getContracts(MANAGER_EMAIL, 1L);
+        List<ContractResponseDto> contracts = contractService.getContracts(MANAGER_EMAIL, 1L, null);
 
         // Assert
         assert contracts.size() == 1;
@@ -229,12 +231,29 @@ public class ContractServiceTest {
         when(contractRepository.findAll()).thenReturn(List.of(contract(), readyContract, signedContract));
 
         // Act
-        List<ContractResponseDto> contracts = contractService.getContractsToSign(MANAGER_EMAIL);
+        List<ContractResponseDto> contracts = contractService.getContractsToSign(MANAGER_EMAIL, null);
 
         // Assert
         assert contracts.size() == 1;
         assert contracts.getFirst().employerSignedAt() != null;
         assert contracts.getFirst().managerSignedAt() == null;
+    }
+
+    @Test
+    void shouldReturnTranslatedInternshipWhenUserGetsContractsInOtherLanguage() throws UserNotFoundException, AcademicSessionNotFoundException {
+        // Arrange
+        internship.replaceTranslations(Map.of("fr", new TranslatedContent("Développeur logiciel", "Développer des applications web", null)));
+
+        when(contractRepository.findByInternship_Session(internship.getSession())).thenReturn(List.of(contract()));
+        when(userAppService.findUserByEmail(MANAGER_EMAIL)).thenReturn(manager());
+        when(academicSessionService.findSessionOrCurrent(1L)).thenReturn(internship.getSession());
+
+        // Act
+        List<ContractResponseDto> contracts = contractService.getContracts(MANAGER_EMAIL, 1L, "fr-CA");
+
+        // Assert
+        assert "Développeur logiciel".equals(contracts.getFirst().internship().title());
+        assert "Développer des applications web".equals(contracts.getFirst().internship().description());
     }
 
     // ==========================================
@@ -484,7 +503,7 @@ public class ContractServiceTest {
         when(contractRepository.findByInternship_Session(internship.getSession())).thenReturn(List.of(contract()));
 
         // Act
-        List<ContractResponseDto> contracts = contractService.getContracts(EMPLOYER_EMAIL, null);
+        List<ContractResponseDto> contracts = contractService.getContracts(EMPLOYER_EMAIL, null, null);
 
         // Assert
         assert contracts.size() == 1;
@@ -512,7 +531,7 @@ public class ContractServiceTest {
         when(contractRepository.findByInternship_Session(internship.getSession())).thenReturn(List.of(contract()));
 
         // Act
-        List<ContractResponseDto> contracts = contractService.getContracts(STUDENT_EMAIL, null);
+        List<ContractResponseDto> contracts = contractService.getContracts(STUDENT_EMAIL, null, null);
 
         // Assert
         assert contracts.size() == 1;

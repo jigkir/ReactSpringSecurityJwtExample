@@ -17,6 +17,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Locale;
 
 @RestController
 @RequestMapping("/api/contracts")
@@ -28,13 +29,13 @@ public class ContractController {
     }
 
     @GetMapping("")
-    public ResponseEntity<List<ContractResponseDto>> getContracts(Authentication authentication, @RequestParam(required = false) Long sessionId) throws AcademicSessionNotFoundException, UserNotFoundException {
-        return ResponseEntity.ok(contractService.getContracts(authentication.getName(), sessionId));
+    public ResponseEntity<List<ContractResponseDto>> getContracts(Authentication authentication, @RequestParam(required = false) Long sessionId, Locale locale) throws AcademicSessionNotFoundException, UserNotFoundException {
+        return ResponseEntity.ok(contractService.getContracts(authentication.getName(), sessionId, locale.getLanguage()));
     }
 
     @GetMapping("/to-sign")
-    public ResponseEntity<List<ContractResponseDto>> getContractsToSign(Authentication authentication) throws UserNotFoundException {
-        return ResponseEntity.ok(contractService.getContractsToSign(authentication.getName()));
+    public ResponseEntity<List<ContractResponseDto>> getContractsToSign(Authentication authentication, Locale locale) throws UserNotFoundException {
+        return ResponseEntity.ok(contractService.getContractsToSign(authentication.getName(), locale.getLanguage()));
     }
 
     @PutMapping("/{contractId}/signature")

@@ -2,6 +2,7 @@ package com.lacouf.rsbjwt.service.dto.response.contract;
 
 import com.lacouf.rsbjwt.model.contract.Contract;
 import com.lacouf.rsbjwt.model.internship.Internship;
+import com.lacouf.rsbjwt.model.internship.TranslatedContent;
 import com.lacouf.rsbjwt.model.user.Employer;
 import com.lacouf.rsbjwt.model.user.Manager;
 import com.lacouf.rsbjwt.model.user.Student;
@@ -24,13 +25,17 @@ public record ContractResponseDto(
         LocalDateTime managerSignedAt
 ) {
     public static ContractResponseDto of(Contract contract) {
+        return of(contract, null);
+    }
+
+    public static ContractResponseDto of(Contract contract, TranslatedContent translation) {
         Internship internship = contract.getInternship();
         Student student = contract.getStudent();
         Employer employer = contract.getEmployer();
 
         return new ContractResponseDto(
                 contract.getId(),
-                InternshipResponseDto.of(contract.getInternship()),
+                InternshipResponseDto.of(internship, translation),
                 internship.getEndDate(),
                 student.getFullName(),
                 employer.getFullName(),
