@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useEffect, useMemo, useState} from "react";
 import {useTranslation} from "react-i18next";
 import {
     buildInternEvaluationPayload,
@@ -13,13 +13,38 @@ import AutoResizeTextarea from "../../../styles/ui/AutoResizeTextarea.jsx";
 import Button from "../../../styles/ui/Button.jsx";
 import RadioGroup from "../../../styles/ui/RadioGroup.jsx";
 
-function InternEvaluationForm({dark, initialData, onSubmit, onCancel, readOnly = false, extraActions = null}) {
+function InternEvaluationForm({
+                                  dark,
+                                  initialData,
+                                  onSubmit,
+                                  onCancel,
+                                  onDirtyChange,
+                                  isCompleted = false,
+                                  readOnly = false,
+                                  extraActions = null,
+                              }) {
     const {t} = useTranslation();
     const styles = getInternshipFormClasses(dark);
-    const [formData, setFormData] = useState(() => createInitialInternEvaluation(initialData));
+
+    const baseline = useMemo(() => createInitialInternEvaluation(initialData), [initialData]);
+    const [formData, setFormData] = useState(baseline);
     const [errors, setErrors] = useState({});
     const [submitting, setSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState(null);
+
+    useEffect(() => {
+        setFormData(baseline);
+        setErrors({});
+    }, [baseline]);
+
+    const isDirty = useMemo(
+        () => JSON.stringify(formData) !== JSON.stringify(baseline),
+        [formData, baseline]
+    );
+
+    useEffect(() => {
+        onDirtyChange?.(isDirty);
+    }, [isDirty, onDirtyChange]);
 
     const updateRating = (criterionKey, value) => {
         setFormData((previous) => ({
@@ -319,10 +344,12 @@ function InternEvaluationForm({dark, initialData, onSubmit, onCancel, readOnly =
                             {t("internEvaluation.cancel")}
                         </Button>
                     )}
-                    <Button type="submit" tone="success" dark={dark} icon="check" disabled={submitting}>
-                        {submitting ? t("internEvaluation.saving") : t("internEvaluation.save")}
-                    </Button>
-                    {extraActions}
+                    {(isDirty || !isCompleted) && (
+                        <Button type="submit" tone="success" dark={dark} icon="check" disabled={submitting}>
+                            {submitting ? t("internEvaluation.saving") : t("internEvaluation.save")}
+                        </Button>
+                    )}
+                    {!isDirty && extraActions}
                 </div>
             )}
         </form>
