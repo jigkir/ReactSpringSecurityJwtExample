@@ -930,6 +930,11 @@
   "signedEvaluation": {
     "lockedOn": "Signée le {{date}}. Elle ne peut plus être modifiée."
   },
+  "evaluationCard": {
+    "periodLabel": "Période : {{period}}",
+    "periodValue": "Du {{start}} au {{end}}",
+    "pendingPeriod": "Non précisée"
+  },
   "workplaceEvaluation": {
     "selectPlaceholder": "-- Sélectionner --",
     "saveChanges": "Enregistrer les modifications",
@@ -942,6 +947,7 @@
       "TOTALLY_DISAGREE": "Totalement en désaccord*",
       "CANNOT_SAY": "Impossible de se prononcer"
     },
+    "criteriaLabel": "Critères d'évaluation du milieu de stage",
     "criteria": {
       "tasksMatchAgreement": "Les tâches confiées au stagiaire sont conformes aux tâches annoncées dans l'entente de stage.",
       "onboardingMeasures": "Des mesures d'accueil facilitent l'intégration du nouveau stagiaire.",
@@ -1031,9 +1037,6 @@
       "unassignedIntern": "Étudiant non précisé",
       "unassignedEmployer": "Employeur non précisé",
       "studentLabel": "Étudiant : {{student}}",
-      "periodLabel": "Période : {{period}}",
-      "periodValue": "Du {{start}} au {{end}}",
-      "pendingPeriod": "Non précisée",
       "employerLabel": "Employeur : {{employer}}",
       "noCommentsYet": "Aucun commentaire enregistré pour le moment.",
       "criteriaProgress": "{{answered}} / {{total}} critères remplis",
@@ -1184,11 +1187,8 @@
     },
     "card": {
       "unassignedIntern": "Stagiaire non précisé",
-      "pendingPeriod": "Période non précisée",
-      "toFill": "Pas encore remplie",
+      "internshipLabel": "Stage : {{internship}}",
       "notSignedYet": "Non signée",
-      "savedAt": "Enregistrée le {{date}}",
-      "signedAt": "Signée le {{date}}",
       "noCommentsYet": "Aucun détail d'appréciation enregistré pour le moment.",
       "criteriaProgress": "{{answered}} / {{total}} critères remplis",
       "supervisionHours": "{{hours}} h/semaine d'encadrement",

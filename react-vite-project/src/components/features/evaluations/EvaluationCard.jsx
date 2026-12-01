@@ -12,6 +12,7 @@ import Icon from "../../../styles/ui/Icon.jsx";
 import {ALL, borderStatusOf} from "../../../utils/status/StatusColor.js";
 import {evaluationColor, isEvaluationComplete} from "../../../utils/roles/EvaluationRole.js";
 import {evaluationFilePath} from "../../../routes/AppRoutes.jsx";
+import {useInternshipPeriod} from "../../../utils/hooks/useInternshipPeriod.js";
 
 function EvaluationCard({
                             evaluation = {},
@@ -22,7 +23,7 @@ function EvaluationCard({
                             filterColor = ALL,
                             role,
                         }) {
-    const {t, i18n} = useTranslation();
+    const {t} = useTranslation();
     const [isSigning, setIsSigning] = useState(false);
     const [isDirty, setIsDirty] = useState(false);
     const [savedForm, setSavedForm] = useState(null);
@@ -54,16 +55,7 @@ function EvaluationCard({
     const workplaceLabel = source.companyName || t("workplaceEvaluation.card.defaultTitle");
     const studentLabel = source.studentName || t("workplaceEvaluation.card.unassignedIntern");
     const employerLabel = source.supervisorName || t("workplaceEvaluation.card.unassignedEmployer");
-
-    const locale = i18n.resolvedLanguage?.startsWith("fr") ? "fr-CA" : "en-CA";
-    const formatDate = (isoDate) =>
-        new Intl.DateTimeFormat(locale, {dateStyle: "long"}).format(new Date(`${isoDate}T00:00`));
-    const periodLabel = source.internshipStartDate && source.internshipEndDate
-        ? t("workplaceEvaluation.card.periodValue", {
-            start: formatDate(source.internshipStartDate),
-            end: formatDate(source.internshipEndDate),
-        })
-        : t("workplaceEvaluation.card.pendingPeriod");
+    const periodLabel = useInternshipPeriod(source);
 
     const handleDirtyChange = useCallback((dirty) => {
         setIsDirty(dirty);
@@ -107,7 +99,7 @@ function EvaluationCard({
                         {t("workplaceEvaluation.card.studentLabel", {student: studentLabel})}
                     </p>
                     <p className={cardClasses.description}>
-                        {t("workplaceEvaluation.card.periodLabel", {period: periodLabel})}
+                        {periodLabel}
                     </p>
                     <p className={cardClasses.description}>
                         {t("workplaceEvaluation.card.employerLabel", {employer: employerLabel})}

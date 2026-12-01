@@ -930,6 +930,11 @@
   "signedEvaluation": {
     "lockedOn": "Signed on {{date}}. It can no longer be edited."
   },
+  "evaluationCard": {
+    "periodLabel": "Period: {{period}}",
+    "periodValue": "From {{start}} to {{end}}",
+    "pendingPeriod": "Not specified"
+  },
   "workplaceEvaluation": {
     "selectPlaceholder": "-- Select --",
     "saveChanges": "Save changes",
@@ -942,6 +947,7 @@
       "TOTALLY_DISAGREE": "Totally disagree*",
       "CANNOT_SAY": "Cannot say"
     },
+    "criteriaLabel": "Workplace evaluation criteria",
     "criteria": {
       "tasksMatchAgreement": "Tasks assigned to the intern match the tasks announced in the internship agreement.",
       "onboardingMeasures": "Onboarding measures help integrate the new intern.",
@@ -1031,9 +1037,6 @@
       "unassignedIntern": "Student not specified",
       "unassignedEmployer": "Employer not specified",
       "studentLabel": "Student: {{student}}",
-      "periodLabel": "Period: {{period}}",
-      "periodValue": "From {{start}} to {{end}}",
-      "pendingPeriod": "Not specified",
       "employerLabel": "Employer: {{employer}}",
       "noCommentsYet": "No comments recorded yet.",
       "criteriaProgress": "{{answered}} / {{total}} criteria filled",
@@ -1184,11 +1187,8 @@
     },
     "card": {
       "unassignedIntern": "Student not specified",
-      "pendingPeriod": "Period not specified",
-      "toFill": "Not filled yet",
+      "internshipLabel": "Internship: {{internship}}",
       "notSignedYet": "Not signed yet",
-      "savedAt": "Saved on {{date}}",
-      "signedAt": "Signed on {{date}}",
       "noCommentsYet": "No appreciation details recorded yet.",
       "criteriaProgress": "{{answered}} / {{total}} criteria filled",
       "supervisionHours": "{{hours}} hrs/week supervision",

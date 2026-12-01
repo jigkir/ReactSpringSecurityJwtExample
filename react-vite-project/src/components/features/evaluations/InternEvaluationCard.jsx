@@ -10,6 +10,7 @@ import Button from "../../../styles/ui/Button.jsx";
 import {ALL, borderStatusOf} from "../../../utils/status/StatusColor.js";
 import {internEvaluationColor} from "../../../utils/roles/InternEvaluationRole.js";
 import {evaluationFilePath} from "../../../routes/AppRoutes.jsx";
+import {useInternshipPeriod} from "../../../utils/hooks/useInternshipPeriod.js";
 import SignedEvaluationFooter from "./SignedEvaluationFooter.jsx";
 import Icon from "../../../styles/ui/Icon.jsx";
 
@@ -43,15 +44,8 @@ function InternEvaluationCard({
         internEvaluationColor(source) === "GREEN" ? "APPROVED" : "PENDING"
     );
 
-    const studentLabel =
-        source.studentName ||
-        source.internName ||
-        t("internEvaluation.card.unassignedIntern");
-
-    const datesLabel =
-        source.internshipStartDate && source.internshipEndDate
-            ? `${source.internshipStartDate} – ${source.internshipEndDate}`
-            : source.internshipTitle || t("internEvaluation.card.pendingPeriod");
+    const studentLabel = source.studentName || t("internEvaluation.card.unassignedIntern");
+    const periodLabel = useInternshipPeriod(source);
 
     const handleDirtyChange = useCallback((dirty) => {
         setIsDirty(dirty);
@@ -80,16 +74,11 @@ function InternEvaluationCard({
                 <div className="min-w-0 flex-1">
                     <h3 className={cardClasses.title}>{studentLabel}</h3>
                     <p className={cardClasses.description}>
-                        {source.internshipTitle ? `${source.internshipTitle} • ` : ""}
-                        {datesLabel}
+                        {t("internEvaluation.card.internshipLabel", {internship: source.internshipTitle})}
                     </p>
-                    {!isSigned && (
-                        <p className={cardClasses.description}>
-                            {source.updatedAt
-                                ? t("internEvaluation.card.savedAt", {date: source.updatedAt})
-                                : t("internEvaluation.card.toFill")}
-                        </p>
-                    )}
+                    <p className={cardClasses.description}>
+                        {periodLabel}
+                    </p>
                 </div>
 
                 <span className={badgeClasses.statusBadge(statusKey)}>
