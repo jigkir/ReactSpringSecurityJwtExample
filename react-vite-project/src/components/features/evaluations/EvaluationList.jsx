@@ -52,9 +52,14 @@ const EvaluationList = ({dark, user}) => {
             return {success: true};
         } catch (err) {
             if (err?.status === 409 || err?.status === 404) await reload();
+            let answer = err.body.comments
+            let message
+            if (answer){
+                message = answer?.charAt(0).toUpperCase() + answer?.slice(1)
+            }
             return {
                 success: false,
-                message: err?.i18n ?? {key: "workplaceEvaluation.errors.submitFailed"},
+                message: message ?? {key: "workplaceEvaluation.errors.submitFailed"},
             };
         }
     };
