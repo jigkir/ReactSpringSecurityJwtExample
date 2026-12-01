@@ -326,9 +326,15 @@ public class EmployerService {
             throw new InternshipAlreadyOfferedException(application.getId());
         }
 
+        String phoneNumber = formatOptionalPhone(interviewRequestDto.interviewPhoneNumber());
+
+        if (isUnchanged(interview, interviewRequestDto, phoneNumber)) {
+            return InterviewEmployerResponseDto.of(interview);
+        }
+
         interview.update(
                 interviewRequestDto.message(),
-                formatOptionalPhone(interviewRequestDto.interviewPhoneNumber()),
+                phoneNumber,
                 interviewRequestDto.interviewDate(),
                 interviewRequestDto.meetingType(),
                 interviewRequestDto.meetingDetails()
@@ -468,6 +474,14 @@ public class EmployerService {
 
     private String formatOptionalPhone(String phone) {
         return phone == null ? null : userAppService.formatPhoneNumber(phone);
+    }
+
+    private boolean isUnchanged(Interview interview, InterviewRequestDto interviewRequestDto, String phoneNumber) {
+        return interview.getMessage().equals(interviewRequestDto.message())
+                && Objects.equals(interview.getInterviewPhoneNumber(), phoneNumber)
+                && interview.getInterviewDate().equals(interviewRequestDto.interviewDate())
+                && interview.getMeetingType() == interviewRequestDto.meetingType()
+                && interview.getMeetingDetails().equals(interviewRequestDto.meetingDetails());
     }
 
     private boolean isVisibleToEmployer(InternshipApplication application) {

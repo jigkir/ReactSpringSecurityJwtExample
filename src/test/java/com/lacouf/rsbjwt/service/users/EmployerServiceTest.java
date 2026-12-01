@@ -695,6 +695,26 @@ public class EmployerServiceTest {
     }
 
     @Test
+    void shouldKeepStudentDecisionWhenInterviewIsSavedWithoutChanges() throws Exception {
+        // Arrange
+        LocalDateTime interviewDate = LocalDateTime.now().plusDays(3).withNano(0);
+        Interview interview = new Interview(employer, receivedInternshipApplication(), null, "Message", interviewDate, MeetingType.ONLINE, "meet-link");
+        interview.setId(30L);
+        interview.setStudentDecision(StudentDecision.ACCEPTED);
+
+        when(interviewRepository.findByIdAndEmployer_Credentials_Email(30L, EMPLOYER_EMAIL)).thenReturn(Optional.of(interview));
+
+        // Act
+        employerService.updateInterview(30L, EMPLOYER_EMAIL, new InterviewRequestDto("Message", interviewDate, MeetingType.ONLINE, "meet-link", null));
+
+        // Assert
+        assert (StudentDecision.ACCEPTED).equals(interview.getStudentDecision());
+
+        verify(interviewRepository, never()).save(any(Interview.class));
+        verifyNoInteractions(notificationService);
+    }
+
+    @Test
     void shouldThrowWhenUpdatingUnknownInterview() {
         // Arrange
         when(interviewRepository.findByIdAndEmployer_Credentials_Email(30L, EMPLOYER_EMAIL)).thenReturn(Optional.empty());
