@@ -16,6 +16,7 @@ import {getDocumentFile} from "../../shared/core/api/Api.jsx";
 import {blobUrlFromFile} from "../../../utils/documents/Documents.js";
 import {DOC_TYPES} from "../../../utils/documents/DocumentTypes.js";
 import {useToggleSet} from "../../../utils/hooks/useToggleSet.js";
+import {getMutedText} from "../../../styles/theme/AppStyles.jsx";
 
 // One stable function per type, so an open preview is never reloaded by a re-render
 

@@ -23,7 +23,7 @@ import {useTranslation} from "react-i18next";
 import Button from "../../../styles/ui/Button.jsx";
 import Icon from "../../../styles/ui/Icon.jsx";
 import {getSelectClass} from "../../../styles/ui/FormControls.jsx";
-import {getCvUploadClasses} from "../../../styles/theme/AppStyles.jsx";
+import {getCvUploadClasses, getDivider} from "../../../styles/theme/AppStyles.jsx";
 import {uploadDocument} from "../../shared/core/api/Api.jsx";
 import {ACCEPTED_EXT, bytesToMb, validateFile} from "../../../utils/documents/Documents.js";
 import {DOC_TYPE_KEYS, DOC_TYPES, guessDocType} from "../../../utils/documents/DocumentTypes.js";

@@ -31,7 +31,7 @@ import {getSelectClass, SearchInput} from "../../../styles/ui/FormControls.jsx";
 import DocumentListShell from "../../shared/documents/DocumentListShell.jsx";
 import DocumentRow, {getRowListClass, ROW_BTN} from "../../shared/documents/DocumentRow.jsx";
 import {approveCv, getManagerCvFile, getPublicCvs, rejectCv} from "../../shared/core/api/Api.jsx";
-import {getCvDocumentsClasses} from "../../../styles/theme/AppStyles.jsx";
+import {getCvDocumentsClasses, getDivider} from "../../../styles/theme/AppStyles.jsx";
 import {
     TARGET_TYPE,
     useCloseShownNotifications,

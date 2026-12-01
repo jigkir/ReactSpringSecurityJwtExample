@@ -1,13 +1,12 @@
 import {useCallback, useEffect, useState} from "react";
 import {useTranslation} from "react-i18next";
-import {getInternshipTrackings, getAssignableTeachers, assignTeacher} from "../api/Api.jsx";
-import {usePolling} from "../../utils/usePolling.js";
 import {useOutletContext} from "react-router-dom";
-import {getPostInternshipClasses} from "../../styles/AppStyles.jsx";
-import {COLOR, matchesColor} from "../../utils/StatusColor.js";
-import {StatusColorSelect, useColorFilter} from "../../utils/Sort.jsx";
-import UserCard from "./UserCard.jsx";
-import Button from "../../styles/Button.jsx";
+import {getPostInternshipClasses} from "../../../styles/theme/AppStyles.jsx";
+import {assignTeacher, getAssignableTeachers} from "../../shared/core/api/Api.jsx";
+import {COLOR, matchesColor} from "../../../utils/status/StatusColor.js";
+import {StatusColorSelect, useColorFilter} from "../../../utils/sorting/Sort.jsx";
+import UserCard from "../users/UserCard.jsx";
+import Button from "../../../styles/ui/Button.jsx";
 
 const sortOffers = (list) => [...list].sort((a, b) => b.id - a.id);
 
@@ -140,9 +139,7 @@ function Tracking() {
     const visible = internships.filter((internship) => matchesColor(trackingColor(internship), status));
 
     let body;
-    if (failed && internships === null) {
-        body = <p className={s.errorText}>{t("tracking.error")}</p>;
-    } else if (internships.length === 0) {
+    if (internships.length === 0) {
         body = <p className={s.errorText}>{t("tracking.empty")}</p>;
     } else {
         body = sortOffers(visible).map(renderCard);

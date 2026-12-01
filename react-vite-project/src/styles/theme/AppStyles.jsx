@@ -366,10 +366,7 @@ export function getPostInternshipClasses(dark) {
 
 // region InternshipCard
 export function getInternshipCardClasses(dark, status = null) {
-    const statusBorder = getStatusBorder(status, dark);
-    const cardBorder = statusBorder
-        ? `border-2 ${statusBorder}`
-        : `border ${dark ? "border-slate-700" : "border-gray-200"}`;
+    const cardBorder = getCardBorder(dark, status);
 
     return {
         card: `rounded-xl shadow-sm p-6 text-left space-y-3 overflow-hidden min-w-0 ${cardBorder} ${dark ? "bg-slate-800" : "bg-white"}`,
@@ -535,10 +532,8 @@ export function getCvUploadClasses(dark, isDragging) {
 
 // region ApplicationCard
 export function getApplicationCardClasses(dark, status = null) {
-    const statusBorder = getStatusBorder(status, dark);
-    const cardBorder = statusBorder
-        ? `border-2 ${statusBorder}`
-        : `border ${dark ? "border-slate-700" : "border-gray-200"}`;
+
+    const cardBorder = getCardBorder(dark, status);
 
     return {
         card: [
@@ -573,3 +568,28 @@ export function getDevClasses(dark) {
 }
 
 // endregion
+
+//region MutedText
+export function getMutedText(dark){
+    return dark ? "text-slate-400" : "text-gray-500";
+}
+
+export function getSecondaryMutedText(dark){
+    return dark ? "text-slate-300" : "text-gray-700";
+}
+//endregion
+
+//region getDivider
+export function getDivider(dark, border){
+    return `border${border} ${dark ? "border-slate-700" : "border-gray-200"}`
+}
+//endregion
+
+//region getCardBorder
+export function getCardBorder(dark, status){
+    const statusBorder = getStatusBorder(status, dark);
+    return statusBorder
+        ? `border-2 ${statusBorder}`
+        : getDivider(dark, "");
+}
+//endregion
