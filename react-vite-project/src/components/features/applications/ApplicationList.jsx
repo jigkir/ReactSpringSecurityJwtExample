@@ -4,7 +4,7 @@ import {useTranslation} from "react-i18next";
 import ApplicationCard from "./ApplicationCard.jsx";
 import Icon from "../../../styles/ui/Icon.jsx";
 import Button from "../../../styles/ui/Button.jsx";
-import {getPostInternshipClasses} from "../../../styles/theme/AppStyles.jsx";
+import {getMutedText, getPostInternshipClasses, getSecondaryMutedText} from "../../../styles/theme/AppStyles.jsx";
 import {
     getApplicationCv,
     getApplications,
@@ -235,7 +235,7 @@ function Applications({user}) {
 
 
     const headerText = dark ? "text-white" : "text-gray-900";
-    const mutedText = dark ? "text-slate-400" : "text-gray-500";
+    const muted = getMutedText(dark);
 
     const renderHireToolbar = (group) => {
         const eligibleIds = eligibleIdsOf(group);
@@ -245,7 +245,7 @@ function Applications({user}) {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                     <label
-                        className={`flex items-center gap-2 cursor-pointer ${dark ? "text-slate-300" : "text-gray-700"}`}>
+                        className={`flex items-center gap-2 cursor-pointer ${getSecondaryMutedText(dark)}`}>
                         <input
                             type="checkbox"
                             checked={allSelected}
@@ -255,7 +255,7 @@ function Applications({user}) {
                         />
                         {t("viewApplication.selectAll")}
                     </label>
-                    <span className={`text-sm ${mutedText}`}>
+                    <span className={`text-sm ${muted}`}>
                         {t("viewApplication.selectedCount", {count: selectedIds.length})}
                     </span>
                 </div>
@@ -293,7 +293,7 @@ function Applications({user}) {
 
                     <div className="flex flex-wrap items-center gap-3">
                         <div className="min-w-48 flex-1">
-                            <p className={`text-xs font-bold uppercase tracking-wide ${mutedText}`}>
+                            <p className={`text-xs font-bold uppercase tracking-wide ${muted}`}>
                                 {t("applicationsPage.fromInternship")}
                             </p>
                             <h2 className={`text-xl font-bold wrap-break-word ${headerText}`}>{group.title}</h2>

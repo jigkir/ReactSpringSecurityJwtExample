@@ -43,6 +43,7 @@ import {
 } from "../../../utils/documents/Documents.js";
 import {DOC_TYPE_KEYS, DOC_TYPES} from "../../../utils/documents/DocumentTypes.js";
 import {translateWarning} from "../../../utils/forms/CommonFields.jsx";
+import {getMutedText, getSecondaryMutedText} from "../../../styles/theme/AppStyles.jsx";
 
 const MODE = {MOVE: "move", REPLACE: "replace"};
 
@@ -160,7 +161,8 @@ function ChangeDocType({type, id, fileName, dark, open, onOpen, onClose, onChang
 
     const isReplace = mode === MODE.REPLACE;
     const showCvHint = isReplace ? type === "CV" : target === "CV";
-    const muted = dark ? "text-slate-300" : "text-gray-700";
+    const secondaryMuted = getSecondaryMutedText(dark);
+    const muted = getMutedText(dark);
 
     const modal = (
         <div
@@ -181,7 +183,7 @@ function ChangeDocType({type, id, fileName, dark, open, onOpen, onClose, onChang
                 {/* Title: the modal offers two actions on the document */}
                 <h2 id={titleId} className="text-xl font-bold">{t("portfolio.changeType.btn")}</h2>
                 {fileName && (
-                    <p className={`mt-1 truncate text-sm ${dark ? "text-slate-400" : "text-gray-500"}`}
+                    <p className={`mt-1 truncate text-sm ${muted}`}
                        title={fileName}>
                         {fileName}
                     </p>
@@ -209,12 +211,12 @@ function ChangeDocType({type, id, fileName, dark, open, onOpen, onClose, onChang
                 {/* Details of the chosen action */}
                 <div className="mt-4 flex flex-col gap-3">
                     {isReplace ? (
-                        <span className={`text-sm ${dark ? "text-slate-400" : "text-gray-500"}`}>
+                        <span className={`text-sm ${muted}`}>
                             {t("portfolio.formatHint", {mb: bytesToMb(maxBytes)})}
                         </span>
                     ) : (
                         <>
-                            <span className={`text-sm ${muted}`}>{t("portfolio.changeType.ask")}</span>
+                            <span className={`text-sm ${secondaryMuted}`}>{t("portfolio.changeType.ask")}</span>
                             <select value={target} onChange={(e) => setTarget(e.target.value)} disabled={busy}
                                     className={selectClass} aria-label={t("portfolio.changeType.aria")}>
                                 {options.map((k) => (
@@ -225,7 +227,7 @@ function ChangeDocType({type, id, fileName, dark, open, onOpen, onClose, onChang
                     )}
 
                     {showCvHint && (
-                        <span className={`text-xs ${dark ? "text-slate-400" : "text-gray-500"}`}>
+                        <span className={`text-xs ${muted}`}>
                             {t("portfolio.changeType.cvHint")}
                         </span>
                     )}
