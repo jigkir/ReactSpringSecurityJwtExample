@@ -9,6 +9,7 @@ import {
 } from "../../../utils/status/interviewStatus.js";
 import {canSign, getContractRole} from "../../../utils/roles/ContractRole.js";
 import {PATHS, ROUTES} from "../../../routes/AppRoutes.jsx";
+import {NOTIFICATION_TYPE} from "../../shared/notification/NotificationsProvider.jsx";
 import {
     getApplications,
     getContracts,
@@ -17,6 +18,7 @@ import {
     getEmployerInterviews,
     getInternshipTrackings,
     getManagerInternships,
+    getNotifications,
     getPublicCvs,
     getStudentAppliedInternships,
     getStudentInternships,
@@ -56,7 +58,7 @@ export const countText = (counts, failed, color) => {
 };
 
 
-export const filteredPage = (section, color) => `${section.to}?${section.param}=${color}`;
+export const filteredPage = (section, color) => (section.param ? `${section.to}?${section.param}=${color}` : section.to);
 
 const STATUS_COLORS = [COLOR.RED, COLOR.YELLOW, COLOR.GREEN];
 
@@ -76,6 +78,15 @@ const loadEvaluations = (role) => async ({sessionId}) =>
     asList(await role.fetchList(sessionId)).map(evaluationColor);
 const loadInternEvaluations = (role) => async ({sessionId}) =>
     asList(await role.fetchList(sessionId)).map(internEvaluationColor);
+
+const loadNewSignedEvaluations = (role, notificationType) => async ({sessionId}) => {
+    const [evaluations, notifications] = await Promise.all([role.fetchList(sessionId), getNotifications()]);
+    const newIds = new Set(asList(notifications)
+        .filter((notification) => notification.notificationType === notificationType)
+        .map((notification) => notification.targetId));
+
+    return asList(evaluations).map((evaluation) => (newIds.has(evaluation.id) ? COLOR.YELLOW : COLOR.GREEN));
+};
 
 const isVisible = (doc) => (doc.visibility ?? "VISIBLE") === "VISIBLE";
 
@@ -241,21 +252,19 @@ const buildHomeCards = () => ({
     },
     [PATHS.MANAGER_EVALUATIONS]: {
         icon: "share_reviews",
-        page: "managerEvaluations",
+        page: "managerNewSignedEvaluations",
         titleKey: "home.managerEvaluationsLink",
-        param: "status",
         scoped: true,
         colors: PENDING_ONLY,
-        load: loadEvaluations(EVALUATION_ROLES.MANAGER),
+        load: loadNewSignedEvaluations(EVALUATION_ROLES.MANAGER, NOTIFICATION_TYPE.WORKPLACE_EVALUATION_SIGNED),
     },
     [PATHS.MANAGER_INTERN_EVALUATIONS]: {
         icon: "share_reviews",
-        page: "managerInternEvaluations",
+        page: "managerNewSignedEvaluations",
         titleKey: "home.managerInternEvaluationsLink",
-        param: "status",
         scoped: true,
         colors: PENDING_ONLY,
-        load: loadInternEvaluations(INTERN_EVALUATION_ROLES.MANAGER),
+        load: loadNewSignedEvaluations(INTERN_EVALUATION_ROLES.MANAGER, NOTIFICATION_TYPE.INTERN_EVALUATION_SIGNED),
     },
 
     [PATHS.MANAGER_STUDENT_STATUSES]: {

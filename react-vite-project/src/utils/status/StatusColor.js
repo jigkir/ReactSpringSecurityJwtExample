@@ -152,6 +152,9 @@ export const STATUS_LABEL_KEYS = {
         [COLOR.YELLOW]: "internEvaluation.card.notSignedYet",
         [COLOR.GREEN]: "internEvaluation.status.signed",
     },
+    managerNewSignedEvaluations: {
+        [COLOR.YELLOW]: "home.newSignedEvaluations",
+    },
 };
 
 /** Translation key of a color on a page, or undefined (the color name is shown instead). */

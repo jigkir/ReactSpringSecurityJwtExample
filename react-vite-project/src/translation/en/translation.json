@@ -406,7 +406,8 @@
     "teacherEvaluationsLink": "Evaluate internship workplaces",
     "managerEvaluationsLink": "Workplace evaluations",
     "managerStudentStatusesLink": "Track students",
-    "managerInternEvaluationsLink": "Review intern evaluations"
+    "managerInternEvaluationsLink": "Review intern evaluations",
+    "newSignedEvaluations": "New signed evaluations"
   },
   "applicationsPage": {
     "title": "Applications received",

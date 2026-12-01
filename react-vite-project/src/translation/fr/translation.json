@@ -406,7 +406,8 @@
     "teacherEvaluationsLink": "Évaluer les milieux de stage",
     "managerEvaluationsLink": "Évaluations des milieux de stage",
     "managerStudentStatusesLink": "Suivre les étudiants",
-    "managerInternEvaluationsLink": "Consulter les évaluations des stagiaires"
+    "managerInternEvaluationsLink": "Consulter les évaluations des stagiaires",
+    "newSignedEvaluations": "Nouvelles évaluations signées"
   },
   "applicationsPage": {
     "title": "Candidatures reçues",
