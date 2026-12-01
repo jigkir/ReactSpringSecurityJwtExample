@@ -40,6 +40,7 @@ function ApplicationCard({
                              internshipTitle,
                              onInterviewSent,
                              onDocumentOpened,
+                             onInterviewPickerOpened,
                              selected = false,
                              onSelect,
                              selectionMode = false,
@@ -106,6 +107,7 @@ function ApplicationCard({
     }, [application.id, isInterviewSelectOpen]);
 
     const openInterviewPicker = () => {
+        onInterviewPickerOpened?.(application.id);
         setInterviewLoading(true);
         setInterviewError(false);
         setIsInterviewSelectOpen(true);

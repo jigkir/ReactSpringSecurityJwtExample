@@ -342,6 +342,7 @@ function Applications({user}) {
                             getUrl={getUrl}
                             onInterviewSent={handleApplicationSeen}
                             onDocumentOpened={handleApplicationSeen}
+                            onInterviewPickerOpened={handleApplicationSeen}
                             showCvFileName={false}
                             selectionMode={inHireMode}
                             selected={selectedIds.includes(application.id)}
