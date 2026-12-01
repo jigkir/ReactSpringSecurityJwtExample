@@ -23,7 +23,7 @@ export const INTERN_EVALUATION_ROLES = {
         statusPage: "employerInternEvaluations",
         actionsKey: "employer",
         get filePath() {
-            return PATHS.EMPLOYER_EVALUATIONS;
+            return PATHS.EMPLOYER_EVALUATION;
         },
     },
     MANAGER: {

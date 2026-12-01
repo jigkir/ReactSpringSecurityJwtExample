@@ -2,10 +2,7 @@ import {useState} from "react";
 import {useTranslation} from "react-i18next";
 import {Link} from "react-router-dom";
 import {getInternshipCardClasses} from "../../../styles/theme/AppStyles.jsx";
-import {
-    createInitialInternEvaluation,
-    INTERN_EVALUATION_CRITERIA,
-} from "../../../utils/evaluations/InternEvaluation.js";
+import {createInitialInternEvaluation} from "../../../utils/evaluations/InternEvaluation.js";
 import InternEvaluationForm from "./InternEvaluationForm.jsx";
 import InternEvaluationActions from "./InternEvaluationActions.jsx";
 import SignForm from "../../shared/documents/SignForm.jsx";
@@ -24,7 +21,6 @@ function InternEvaluationCard({
                                   role,
                               }) {
     const {t} = useTranslation();
-    const [isEditing, setIsEditing] = useState(false);
     const [isSigning, setIsSigning] = useState(false);
 
     const source = evaluation ?? {};
@@ -33,16 +29,13 @@ function InternEvaluationCard({
     const isSigned = Boolean(source.signedAt);
     const isCompleted = Boolean(source.complete);
     const statusKey = isSigned || isCompleted ? "APPROVED" : "PENDING";
+    const readOnly = isSigned || !role?.can.fill;
 
     const cardClasses = getInternshipCardClasses(dark, borderStatusOf(filterColor));
     const badgeClasses = getInternshipCardClasses(
         dark,
         internEvaluationColor(source) === "GREEN" ? "APPROVED" : "PENDING"
     );
-
-    const answeredCriteriaCount = INTERN_EVALUATION_CRITERIA.filter(({key}) =>
-        Boolean(normalizedEvaluation.ratings?.[key])
-    ).length;
 
     const studentLabel =
         source.studentName ||
@@ -55,54 +48,18 @@ function InternEvaluationCard({
             : source.internshipTitle || t("internEvaluation.card.pendingPeriod");
 
     const handleSave = async (payload) => {
-        const result = await onSave?.({
-            ...payload,
-            id: source.id ?? payload.id,
-        });
-        if (result?.success) setIsEditing(false);
+        const result = await onSave?.({...payload, id: source.id ?? payload.id});
         return result ?? {success: false};
     };
 
     const handleSignSubmit = async ({termsAccepted, password}) => {
         if (!onSign) return {success: false};
-
-        return onSign(
-            source.id,
-            evaluation,
-            {termsAccepted, password}
-        );
+        return onSign(source.id, evaluation, {termsAccepted, password});
     };
 
-    if (isEditing && !isSigned) {
-        return (
-            <div className={cardClasses.card}>
-                <InternEvaluationForm
-                    initialData={normalizedEvaluation}
-                    dark={dark}
-                    onSubmit={handleSave}
-                    onCancel={() => setIsEditing(false)}
-                />
-            </div>
-        );
-    }
-
-    if (isSigning && !isSigned && isCompleted) {
-        return (
-            <div className={cardClasses.card}>
-                <SignForm
-                    dark={dark}
-                    devMode={devMode}
-                    onSubmit={handleSignSubmit}
-                    onClose={() => setIsSigning(false)}
-                    i18nPrefix="internEvaluation"
-                    fallbackErrorKey="internEvaluation.sign.errorFailed"
-                />
-            </div>
-        );
-    }
-
     return (
-        <article className={cardClasses.card}>
+        <article className={`${cardClasses.card} space-y-5!`}>
+            {/* Header */}
             <div className={cardClasses.topRow}>
                 <div className="min-w-0 flex-1">
                     <h3 className={cardClasses.title}>{studentLabel}</h3>
@@ -130,45 +87,38 @@ function InternEvaluationCard({
                 </span>
             </div>
 
-            <p className={cardClasses.description}>
-                {normalizedEvaluation.appreciationDetails ||
-                    t("internEvaluation.card.noCommentsYet")}
-            </p>
+            {/* The form is always visible (read-only once signed, or for the manager) */}
+            <InternEvaluationForm
+                initialData={normalizedEvaluation}
+                dark={dark}
+                readOnly={readOnly}
+                onSubmit={handleSave}
+                extraActions={!isSigning && (
+                    <InternEvaluationActions
+                        dark={dark}
+                        role={role}
+                        isSigned={isSigned}
+                        isCompleted={isCompleted}
+                        onSign={() => setIsSigning(true)}
+                    />
+                )}
+            />
 
-            <div className={cardClasses.detailsRow}>
-                <span className={cardClasses.detailBadge}>
-                    {t("internEvaluation.card.criteriaProgress", {
-                        answered: answeredCriteriaCount,
-                        total: INTERN_EVALUATION_CRITERIA.length,
-                    })}
-                </span>
-
-                <span className={cardClasses.detailBadge}>
-                    {normalizedEvaluation.supervisionHoursPerWeek !== ""
-                        ? t("internEvaluation.card.supervisionHours", {
-                            hours: normalizedEvaluation.supervisionHoursPerWeek,
-                        })
-                        : t("internEvaluation.card.supervisionHoursMissing")}
-                </span>
-            </div>
-
-            <div className={`${cardClasses.detailsRow} justify-end`}>
-                <InternEvaluationActions
+            {/* Sign form */}
+            {isSigning && !isSigned && isCompleted && (
+                <SignForm
                     dark={dark}
-                    role={role}
-                    isSigned={isSigned}
-                    isCompleted={isCompleted}
-                    hasProgress={Boolean(source.updatedAt)}
-                    onEdit={() => {
-                        setIsSigning(false);
-                        setIsEditing(true);
-                    }}
-                    onSign={() => {
-                        setIsEditing(false);
-                        setIsSigning(true);
-                    }}
+                    devMode={devMode}
+                    onSubmit={handleSignSubmit}
+                    onClose={() => setIsSigning(false)}
+                    i18nPrefix="internEvaluation"
+                    fallbackErrorKey="internEvaluation.sign.errorFailed"
                 />
-                {isSigned && role?.can.openFile && (
+            )}
+
+            {/* Download (only once signed) */}
+            {isSigned && role?.can.openFile && (
+                <div className={`${cardClasses.detailsRow} justify-end`}>
                     <Button
                         as={Link}
                         to={evaluationFilePath(role.filePath, evaluation.id)}
@@ -180,8 +130,8 @@ function InternEvaluationCard({
                     >
                         {t("internEvaluation.file.open")}
                     </Button>
-                )}
-            </div>
+                </div>
+            )}
         </article>
     );
 }
