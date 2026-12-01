@@ -38,7 +38,7 @@ export const INTERN_EVALUATION_ROLES = {
         statusPage: "managerInternEvaluations",
         actionsKey: null,
         get filePath() {
-            return PATHS.MANAGER_INTERN_EVALUATION;
+            return PATHS.MANAGER_EVALUATION;
         },
     },
 };

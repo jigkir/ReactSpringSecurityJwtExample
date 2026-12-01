@@ -1013,7 +1013,8 @@
     "loadError": "Impossible de charger les évaluations en milieu de stage.",
     "retryBtn": "Réessayer",
     "status": {
-      "inProgress": "En cours",
+      "toFill": "À remplir",
+      "saved": "En attente de finalisation",
       "completed": "Complétée",
       "signed": "Signée"
     },
@@ -1167,7 +1168,7 @@
     "retryBtn": "Réessayer",
     "status": {
       "toFill": "À remplir",
-      "saved": "Enregistrée",
+      "saved": "En attente de finalisation",
       "completed": "Complétée",
       "signed": "Signée"
     },

@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useEffect, useMemo, useRef, useState} from "react";
 import {useTranslation} from "react-i18next";
 import {
     buildEvaluationPayload,
@@ -9,21 +9,51 @@ import {
     hasDisagreement,
     INTERN_CAPACITY_OPTIONS,
     PREFERRED_STAGE_OPTIONS,
-    validateEvaluation,
 } from "../../../utils/evaluations/WorkplaceEvaluation.js";
 import {getInternshipFormClasses} from "../../../styles/theme/AppStyles.jsx";
 import AutoResizeTextarea from "../../../styles/ui/AutoResizeTextarea.jsx";
 import Button from "../../../styles/ui/Button.jsx";
 import RadioGroup from "../../../styles/ui/RadioGroup.jsx";
 
-function EvaluationForm({dark, initialData, onSubmit, onCancel}) {
+function EvaluationForm({
+                            dark,
+                            initialData,
+                            onSubmit,
+                            onCancel,
+                            onDirtyChange,
+                            isCompleted = false,
+                            readOnly = false,
+                            extraActions = null,
+                        }) {
     const {t} = useTranslation();
     const styles = getInternshipFormClasses(dark);
-    const [formData, setFormData] = useState(() => createInitialEvaluation(initialData));
+
+    const baseline = useMemo(() => createInitialEvaluation(initialData), [initialData]);
+    const baselineKey = useMemo(() => JSON.stringify(baseline), [baseline]);
+    const [formData, setFormData] = useState(baseline);
     const [errors, setErrors] = useState({});
     const [submitting, setSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState(null);
     const commentRequired = hasDisagreement(formData.criteria);
+
+    const isDirty = useMemo(
+        () => JSON.stringify(formData) !== baselineKey,
+        [formData, baselineKey]
+    );
+
+    const isDirtyRef = useRef(isDirty);
+    isDirtyRef.current = isDirty;
+
+    useEffect(() => {
+        if (!isDirtyRef.current) {
+            setFormData(baseline);
+            setErrors({});
+        }
+    }, [baselineKey, baseline]);
+
+    useEffect(() => {
+        onDirtyChange?.(isDirty);
+    }, [isDirty, onDirtyChange]);
 
     const updateCriterion = (key, value) => {
         setFormData((previous) => ({
@@ -41,6 +71,27 @@ function EvaluationForm({dark, initialData, onSubmit, onCancel}) {
         setErrors((previous) => ({...previous, [key]: undefined}));
     };
 
+    const handleVariableShiftsChange = (value) => {
+        setFormData((previous) => ({
+            ...previous,
+            generalObservations: {
+                ...previous.generalObservations,
+                variableShifts: value,
+                shiftRanges:
+                    value === true
+                        ? previous.generalObservations.shiftRanges?.length
+                            ? previous.generalObservations.shiftRanges
+                            : [createEmptyShiftRange()]
+                        : [],
+            },
+        }));
+        setErrors((previous) => ({
+            ...previous,
+            variableShifts: undefined,
+            shiftRanges: undefined,
+        }));
+    };
+
     const updateShiftRange = (index, field, value) => {
         setFormData((previous) => ({
             ...previous,
@@ -56,19 +107,18 @@ function EvaluationForm({dark, initialData, onSubmit, onCancel}) {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
-        if (submitting) return;
-
-        const validationErrors = validateEvaluation(formData);
-        if (Object.keys(validationErrors).length > 0) {
-            setErrors(validationErrors);
-            return;
-        }
+        if (readOnly || submitting) return;
 
         setSubmitting(true);
         setSubmitError(null);
+        setErrors({});
         try {
-            const result = await onSubmit(buildEvaluationPayload(formData));
+            const payload = buildEvaluationPayload(formData);
+            const result = await onSubmit(payload);
             if (!result?.success) {
+                if (result?.fieldErrors && typeof result.fieldErrors === "object") {
+                    setErrors(result.fieldErrors);
+                }
                 const message = result?.message;
                 setSubmitError(
                     typeof message === "string"
@@ -89,19 +139,20 @@ function EvaluationForm({dark, initialData, onSubmit, onCancel}) {
                 </div>
             )}
 
-            <section className="space-y-4">
-                <div className="overflow-x-auto">
-                    <table
-                        aria-label={t("workplaceEvaluation.criteriaLabel")}
-                        className="w-full min-w-[760px] table-fixed border-collapse"
-                    >
-                        <colgroup>
-                            <col style={{width: "34%"}} />
-                            {EVALUATION_RATINGS.map((rating) => (
-                                <col key={rating} style={{width: "13.2%"}} />
-                            ))}
-                        </colgroup>
-                        <thead>
+            <fieldset disabled={readOnly} className="m-0 min-w-0 space-y-6 border-0 p-0">
+                <section className="space-y-4">
+                    <div className="overflow-x-auto">
+                        <table
+                            aria-label={t("workplaceEvaluation.criteriaLabel")}
+                            className="w-full min-w-[760px] table-fixed border-collapse"
+                        >
+                            <colgroup>
+                                <col style={{width: "34%"}} />
+                                {EVALUATION_RATINGS.map((rating) => (
+                                    <col key={rating} style={{width: "13.2%"}} />
+                                ))}
+                            </colgroup>
+                            <thead>
                             <tr className="border-b border-slate-700/60">
                                 <th scope="col" className="px-3 py-3 text-left" />
                                 {EVALUATION_RATINGS.map((rating) => (
@@ -115,8 +166,8 @@ function EvaluationForm({dark, initialData, onSubmit, onCancel}) {
                                     </th>
                                 ))}
                             </tr>
-                        </thead>
-                        <tbody>
+                            </thead>
+                            <tbody>
                             {EVALUATION_CRITERIA.map(({key, extra}) => {
                                 const criterionLabel = t(`workplaceEvaluation.criteria.${key}`);
 
@@ -129,15 +180,15 @@ function EvaluationForm({dark, initialData, onSubmit, onCancel}) {
                                             <span id={`evaluation-criterion-${key}`}>{criterionLabel}</span>
                                             {errors[`criteria.${key}`] && (
                                                 <span className="mt-1 block text-xs font-normal text-red-500" role="alert">
-                                                    {t(errors[`criteria.${key}`])}
-                                                </span>
+                                                        {t(errors[`criteria.${key}`])}
+                                                    </span>
                                             )}
                                             {extra === "hourlySalary" && (
                                                 <label className="mt-3 block max-w-48 text-xs font-medium">
-                                                    <span className="mb-1 block">
-                                                        {t("workplaceEvaluation.hourlySalary.label")}
-                                                        {formData.criteria.salaryInteresting !== "CANNOT_SAY" && " *"}
-                                                    </span>
+                                                        <span className="mb-1 block">
+                                                            {t("workplaceEvaluation.hourlySalary.label")}
+                                                            {formData.criteria.salaryInteresting !== "CANNOT_SAY" && " *"}
+                                                        </span>
                                                     <input
                                                         type="number"
                                                         min="0"
@@ -158,8 +209,8 @@ function EvaluationForm({dark, initialData, onSubmit, onCancel}) {
                                                     />
                                                     {errors.hourlySalary && (
                                                         <span className="mt-1 block text-xs font-normal text-red-500" role="alert">
-                                                            {t(errors.hourlySalary)}
-                                                        </span>
+                                                                {t(errors.hourlySalary)}
+                                                            </span>
                                                     )}
                                                 </label>
                                             )}
@@ -170,9 +221,9 @@ function EvaluationForm({dark, initialData, onSubmit, onCancel}) {
                                                     </legend>
                                                     {["month1", "month2", "month3"].map((month) => (
                                                         <label key={month} className="flex items-center gap-2 text-xs font-normal">
-                                                            <span className="min-w-20">
-                                                                {t(`workplaceEvaluation.supervisionHours.${month}`)}
-                                                            </span>
+                                                                <span className="min-w-20">
+                                                                    {t(`workplaceEvaluation.supervisionHours.${month}`)}
+                                                                </span>
                                                             <input
                                                                 type="number"
                                                                 min="0"
@@ -201,8 +252,8 @@ function EvaluationForm({dark, initialData, onSubmit, onCancel}) {
                                                     ))}
                                                     {errors.supervisionHoursPerWeek && (
                                                         <span className="block text-xs font-normal text-red-500" role="alert">
-                                                            {t(errors.supervisionHoursPerWeek)}
-                                                        </span>
+                                                                {t(errors.supervisionHoursPerWeek)}
+                                                            </span>
                                                     )}
                                                 </fieldset>
                                             )}
@@ -210,183 +261,193 @@ function EvaluationForm({dark, initialData, onSubmit, onCancel}) {
                                         {EVALUATION_RATINGS.map((rating) => (
                                             <td key={rating} className="px-2 py-3 text-center align-middle">
                                                 <input
-                                                    type="radio"
+                                                    type="checkbox"
                                                     name={`criterion-${key}`}
-                                                    value={rating}
                                                     checked={formData.criteria[key] === rating}
                                                     aria-labelledby={`evaluation-criterion-${key} evaluation-rating-${rating}`}
                                                     aria-invalid={Boolean(errors[`criteria.${key}`])}
-                                                    onChange={() => updateCriterion(key, rating)}
-                                                    className="h-4 w-4 cursor-pointer appearance-none rounded-sm border border-slate-400 bg-white checked:border-indigo-500 checked:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+                                                    onChange={() =>
+                                                        updateCriterion(
+                                                            key,
+                                                            formData.criteria[key] === rating ? null : rating
+                                                        )
+                                                    }
+                                                    className="h-4 w-4 shrink-0 cursor-pointer accent-indigo-500"
                                                 />
                                             </td>
                                         ))}
                                     </tr>
                                 );
                             })}
-                        </tbody>
-                    </table>
-                </div>
-            </section>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
 
-            <section className="space-y-2">
-                <label htmlFor="evaluation-comments" className={styles.label}>
-                    {t("workplaceEvaluation.comments.label")}
-                    {commentRequired && <span className="ml-1 text-red-500">*</span>}
-                </label>
-                {commentRequired && (
-                    <p className={styles.hint}>
-                        {t("workplaceEvaluation.comments.requiredHint")}
-                    </p>
-                )}
-                <AutoResizeTextarea
-                    id="evaluation-comments"
-                    rows={3}
-                    value={formData.comments}
-                    required={commentRequired}
-                    aria-invalid={Boolean(errors.comments)}
-                    placeholder={t("workplaceEvaluation.comments.placeholder")}
-                    className={styles.input}
-                    onChange={(event) => {
-                        const value = event.target.value;
-                        setFormData((previous) => ({...previous, comments: value}));
-                        setErrors((previous) => ({...previous, comments: undefined}));
-                    }}
-                />
-                {errors.comments && (
-                    <p className="text-sm text-red-500" role="alert">{t(errors.comments)}</p>
-                )}
-            </section>
+                <section className="space-y-2">
+                    <label htmlFor="evaluation-comments" className={styles.label}>
+                        {t("workplaceEvaluation.comments.label")}
+                        {commentRequired && <span className="ml-1 text-red-500">*</span>}
+                    </label>
+                    {commentRequired && (
+                        <p className={styles.hint}>
+                            {t("workplaceEvaluation.comments.requiredHint")}
+                        </p>
+                    )}
+                    <AutoResizeTextarea
+                        id="evaluation-comments"
+                        rows={3}
+                        value={formData.comments}
+                        required={commentRequired}
+                        aria-invalid={Boolean(errors.comments)}
+                        placeholder={t("workplaceEvaluation.comments.placeholder")}
+                        className={styles.input}
+                        onChange={(event) => {
+                            const value = event.target.value;
+                            setFormData((previous) => ({...previous, comments: value}));
+                            setErrors((previous) => ({...previous, comments: undefined}));
+                        }}
+                    />
+                    {errors.comments && (
+                        <p className="text-sm text-red-500" role="alert">{t(errors.comments)}</p>
+                    )}
+                </section>
 
-            <section className="space-y-5">
-                <RadioGroup
-                    dark={dark}
-                    name="preferredForStage"
-                    label={t("workplaceEvaluation.observations.preferredStage.label")}
-                    value={formData.generalObservations.preferredForStage}
-                    error={errors.preferredForStage}
-                    onChange={(value) => updateObservation("preferredForStage", value)}
-                    options={PREFERRED_STAGE_OPTIONS.map((value) => ({
-                        value,
-                        label: t(`workplaceEvaluation.observations.preferredStage.${value}`),
-                    }))}
-                />
-                <RadioGroup
-                    dark={dark}
-                    name="openToInternCount"
-                    label={t("workplaceEvaluation.observations.internCapacity.label")}
-                    value={formData.generalObservations.openToInternCount}
-                    error={errors.openToInternCount}
-                    onChange={(value) => updateObservation("openToInternCount", value)}
-                    options={INTERN_CAPACITY_OPTIONS.map((value) => ({
-                        value,
-                        label: t(`workplaceEvaluation.observations.internCapacity.${value}`),
-                    }))}
-                />
-                <RadioGroup
-                    dark={dark}
-                    name="wouldWelcomeSameInternAgain"
-                    label={t("workplaceEvaluation.observations.welcomeAgain.label")}
-                    value={formData.generalObservations.wouldWelcomeSameInternAgain}
-                    error={errors.wouldWelcomeSameInternAgain}
-                    onChange={(value) => updateObservation("wouldWelcomeSameInternAgain", value)}
-                    options={[
-                        {value: true, label: t("workplaceEvaluation.observations.welcomeAgain.yes")},
-                        {value: false, label: t("workplaceEvaluation.observations.welcomeAgain.no")},
-                    ]}
-                />
-                <RadioGroup
-                    dark={dark}
-                    name="variableShifts"
-                    label={t("workplaceEvaluation.observations.variableShifts.label")}
-                    value={formData.generalObservations.variableShifts}
-                    error={errors.variableShifts}
-                    onChange={(value) => updateObservation("variableShifts", value)}
-                    options={[
-                        {value: true, label: t("workplaceEvaluation.observations.variableShifts.yes")},
-                        {value: false, label: t("workplaceEvaluation.observations.variableShifts.no")},
-                    ]}
-                />
-                {formData.generalObservations.variableShifts === true && (
-                    <div className="space-y-3 rounded-lg border border-slate-700/40 p-3">
-                        {formData.generalObservations.shiftRanges.map((range, index) => (
-                            <div key={index} className="flex flex-wrap items-center gap-2">
-                                <label className="space-x-2">
-                                    <span>{t("workplaceEvaluation.observations.variableShifts.from")}</span>
-                                    <input
-                                        type="time"
-                                        value={range.from}
-                                        onChange={(event) => updateShiftRange(index, "from", event.target.value)}
-                                    />
-                                </label>
-                                <label className="space-x-2">
-                                    <span>{t("workplaceEvaluation.observations.variableShifts.to")}</span>
-                                    <input
-                                        type="time"
-                                        value={range.to}
-                                        onChange={(event) => updateShiftRange(index, "to", event.target.value)}
-                                    />
-                                </label>
-                                {formData.generalObservations.shiftRanges.length > 1 && (
-                                    <Button
-                                        type="button"
-                                        tone="neutral"
-                                        dark={dark}
-                                        onClick={() => setFormData((previous) => ({
-                                            ...previous,
-                                            generalObservations: {
-                                                ...previous.generalObservations,
-                                                shiftRanges: previous.generalObservations.shiftRanges
-                                                    .filter((_, rangeIndex) => rangeIndex !== index),
-                                            },
-                                        }))}
-                                    >
-                                        {t("workplaceEvaluation.observations.variableShifts.removeRange")}
-                                    </Button>
-                                )}
-                            </div>
-                        ))}
-                        {errors.shiftRanges && (
-                            <p className="text-sm text-red-500" role="alert">{t(errors.shiftRanges)}</p>
-                        )}
+                <section className="space-y-5">
+                    <RadioGroup
+                        dark={dark}
+                        name="preferredForStage"
+                        label={t("workplaceEvaluation.observations.preferredStage.label")}
+                        value={formData.generalObservations.preferredForStage}
+                        error={errors.preferredForStage}
+                        onChange={(value) => updateObservation("preferredForStage", value)}
+                        options={PREFERRED_STAGE_OPTIONS.map((value) => ({
+                            value,
+                            label: t(`workplaceEvaluation.observations.preferredStage.${value}`),
+                        }))}
+                    />
+                    <RadioGroup
+                        dark={dark}
+                        name="openToInternCount"
+                        label={t("workplaceEvaluation.observations.internCapacity.label")}
+                        value={formData.generalObservations.openToInternCount}
+                        error={errors.openToInternCount}
+                        onChange={(value) => updateObservation("openToInternCount", value)}
+                        options={INTERN_CAPACITY_OPTIONS.map((value) => ({
+                            value,
+                            label: t(`workplaceEvaluation.observations.internCapacity.${value}`),
+                        }))}
+                    />
+                    <RadioGroup
+                        dark={dark}
+                        name="wouldWelcomeSameInternAgain"
+                        label={t("workplaceEvaluation.observations.welcomeAgain.label")}
+                        value={formData.generalObservations.wouldWelcomeSameInternAgain}
+                        error={errors.wouldWelcomeSameInternAgain}
+                        onChange={(value) => updateObservation("wouldWelcomeSameInternAgain", value)}
+                        options={[
+                            {value: true, label: t("workplaceEvaluation.observations.welcomeAgain.yes")},
+                            {value: false, label: t("workplaceEvaluation.observations.welcomeAgain.no")},
+                        ]}
+                    />
+                    <RadioGroup
+                        dark={dark}
+                        name="variableShifts"
+                        label={t("workplaceEvaluation.observations.variableShifts.label")}
+                        value={formData.generalObservations.variableShifts}
+                        error={errors.variableShifts}
+                        onChange={handleVariableShiftsChange}
+                        options={[
+                            {value: true, label: t("workplaceEvaluation.observations.variableShifts.yes")},
+                            {value: false, label: t("workplaceEvaluation.observations.variableShifts.no")},
+                        ]}
+                    />
+                    {formData.generalObservations.variableShifts === true && (
+                        <div className="space-y-3 rounded-lg border border-slate-700/40 p-3">
+                            {formData.generalObservations.shiftRanges.map((range, index) => (
+                                <div key={index} className="flex flex-wrap items-center gap-2">
+                                    <label className="space-x-2">
+                                        <span>{t("workplaceEvaluation.observations.variableShifts.from")}</span>
+                                        <input
+                                            type="time"
+                                            value={range.from}
+                                            onChange={(event) => updateShiftRange(index, "from", event.target.value)}
+                                        />
+                                    </label>
+                                    <label className="space-x-2">
+                                        <span>{t("workplaceEvaluation.observations.variableShifts.to")}</span>
+                                        <input
+                                            type="time"
+                                            value={range.to}
+                                            onChange={(event) => updateShiftRange(index, "to", event.target.value)}
+                                        />
+                                    </label>
+                                    {formData.generalObservations.shiftRanges.length > 1 && (
+                                        <Button
+                                            type="button"
+                                            tone="neutral"
+                                            dark={dark}
+                                            onClick={() => setFormData((previous) => ({
+                                                ...previous,
+                                                generalObservations: {
+                                                    ...previous.generalObservations,
+                                                    shiftRanges: previous.generalObservations.shiftRanges
+                                                        .filter((_, rangeIndex) => rangeIndex !== index),
+                                                },
+                                            }))}
+                                        >
+                                            {t("workplaceEvaluation.observations.variableShifts.removeRange")}
+                                        </Button>
+                                    )}
+                                </div>
+                            ))}
+                            {errors.shiftRanges && (
+                                <p className="text-sm text-red-500" role="alert">{t(errors.shiftRanges)}</p>
+                            )}
+                            <Button
+                                type="button"
+                                tone="neutral"
+                                dark={dark}
+                                onClick={() => setFormData((previous) => ({
+                                    ...previous,
+                                    generalObservations: {
+                                        ...previous.generalObservations,
+                                        shiftRanges: [
+                                            ...previous.generalObservations.shiftRanges,
+                                            createEmptyShiftRange(),
+                                        ],
+                                    },
+                                }))}
+                            >
+                                {t("workplaceEvaluation.observations.variableShifts.addRange")}
+                            </Button>
+                        </div>
+                    )}
+                </section>
+            </fieldset>
+
+            {!readOnly && (
+                <div className="flex flex-wrap justify-end gap-2">
+                    {onCancel && (
                         <Button
                             type="button"
                             tone="neutral"
                             dark={dark}
-                            onClick={() => setFormData((previous) => ({
-                                ...previous,
-                                generalObservations: {
-                                    ...previous.generalObservations,
-                                    shiftRanges: [
-                                        ...previous.generalObservations.shiftRanges,
-                                        createEmptyShiftRange(),
-                                    ],
-                                },
-                            }))}
+                            icon="close"
+                            disabled={submitting}
+                            onClick={onCancel}
                         >
-                            {t("workplaceEvaluation.observations.variableShifts.addRange")}
+                            {t("workplaceEvaluation.cancel")}
                         </Button>
-                    </div>
-                )}
-            </section>
-
-            <div className="flex flex-wrap justify-end gap-2">
-                {onCancel && (
-                    <Button
-                        type="button"
-                        tone="neutral"
-                        dark={dark}
-                        icon="close"
-                        disabled={submitting}
-                        onClick={onCancel}
-                    >
-                        {t("workplaceEvaluation.cancel")}
-                    </Button>
-                )}
-                <Button type="submit" tone="success" dark={dark} icon="check" disabled={submitting}>
-                    {submitting ? t("workplaceEvaluation.submitting") : t("workplaceEvaluation.submit")}
-                </Button>
-            </div>
+                    )}
+                    {(isDirty || !isCompleted) && (
+                        <Button type="submit" tone="success" dark={dark} icon="check" disabled={submitting}>
+                            {submitting ? t("workplaceEvaluation.submitting") : t("workplaceEvaluation.submit")}
+                        </Button>
+                    )}
+                    {!isDirty && extraActions}
+                </div>
+            )}
         </form>
     );
 }

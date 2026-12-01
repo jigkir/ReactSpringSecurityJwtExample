@@ -1,43 +1,53 @@
-import {useState} from "react";
+import {useCallback, useEffect, useMemo, useState} from "react";
 import {useTranslation} from "react-i18next";
+import {Link} from "react-router-dom";
 import {getInternshipCardClasses} from "../../../styles/theme/AppStyles.jsx";
-import {createInitialEvaluation, EVALUATION_CRITERIA} from "../../../utils/evaluations/WorkplaceEvaluation.js";
+import {createInitialEvaluation} from "../../../utils/evaluations/WorkplaceEvaluation.js";
 import EvaluationForm from "./EvaluationForm.jsx";
 import SignForm from "../../shared/documents/SignForm.jsx";
 import EvaluationActions from "./EvaluationActions.jsx";
 import Button from "../../../styles/ui/Button.jsx";
-import {Link} from "react-router-dom";
 import {ALL, borderStatusOf} from "../../../utils/status/StatusColor.js";
-import {evaluationColor} from "../../../utils/roles/EvaluationRole.js";
+import {evaluationColor, isEvaluationComplete} from "../../../utils/roles/EvaluationRole.js";
 import {evaluationFilePath} from "../../../routes/AppRoutes.jsx";
 
 function EvaluationCard({
-                                           evaluation = {},
-                                           onSave,
-                                           onSign,
-                                           dark = false,
-                                           devMode = false,
-                                           filterColor = ALL,
-                                           role,
-                                       }) {
+                            evaluation = {},
+                            onSave,
+                            onSign,
+                            dark = false,
+                            devMode = false,
+                            filterColor = ALL,
+                            role,
+                        }) {
     const {t} = useTranslation();
-    const [isEditing, setIsEditing] = useState(false);
     const [isSigning, setIsSigning] = useState(false);
+    const [isDirty, setIsDirty] = useState(false);
+    const [savedForm, setSavedForm] = useState(null);
 
     const source = evaluation ?? {};
-    const normalizedEvaluation = createInitialEvaluation(source.form ?? {});
+
+    useEffect(() => {
+        setSavedForm(null);
+    }, [source.form, source.updatedAt, source.complete]);
+
+    const effectiveForm = savedForm ?? source.form ?? {};
+    const normalizedEvaluation = useMemo(
+        () => createInitialEvaluation(effectiveForm),
+        [effectiveForm]
+    );
 
     const isSigned = Boolean(source.signedAt);
-    const isCompleted = Boolean(source.complete);
+    const isCompleted = Boolean(source.complete) || isEvaluationComplete(effectiveForm);
+    const hasSavedDraft = Boolean(source.updatedAt || savedForm);
     const statusKey = isSigned || isCompleted ? "APPROVED" : "PENDING";
+    const readOnly = isSigned || !role?.can.fill;
 
     const cardClasses = getInternshipCardClasses(dark, borderStatusOf(filterColor));
-
-    const badgeClasses = getInternshipCardClasses(dark, evaluationColor(source) === "GREEN" ? "APPROVED" : "PENDING");
-
-    const answeredCriteriaCount = EVALUATION_CRITERIA.filter(({key}) =>
-        Boolean(normalizedEvaluation.criteria?.[key])
-    ).length;
+    const badgeClasses = getInternshipCardClasses(
+        dark,
+        evaluationColor(source) === "GREEN" ? "APPROVED" : "PENDING"
+    );
 
     const workplaceLabel =
         source.workplaceName ||
@@ -57,12 +67,22 @@ function EvaluationCard({
         ? t("workplaceEvaluation.card.weekLabel", {week: source.week})
         : source.evaluationDate || t("workplaceEvaluation.card.pendingPeriod");
 
+    const handleDirtyChange = useCallback((dirty) => {
+        setIsDirty(dirty);
+        if (dirty) {
+            setIsSigning(false);
+        }
+    }, []);
+
     const handleSave = async (payload) => {
         const result = await onSave?.({
             ...payload,
             id: source.id ?? payload.id,
         });
-        if (result?.success) setIsEditing(false);
+        if (result?.success) {
+            setSavedForm(payload);
+            setIsSigning(false);
+        }
         return result ?? {success: false};
     };
 
@@ -72,43 +92,16 @@ function EvaluationCard({
         return onSign(
             source.id ?? normalizedEvaluation.id,
             {
-                ...normalizedEvaluation,
-                id: source.id ?? normalizedEvaluation.id,
+                ...source,
+                complete: isCompleted,
+                form: effectiveForm,
             },
             {termsAccepted, password}
         );
     };
 
-    if (isEditing && !isSigned) {
-        return (
-            <div className={cardClasses.card}>
-                <EvaluationForm
-                    initialData={normalizedEvaluation}
-                    dark={dark}
-                    onSubmit={handleSave}
-                    onCancel={() => setIsEditing(false)}
-                />
-            </div>
-        );
-    }
-
-    if (isSigning && !isSigned && isCompleted) {
-        return (
-            <div className={cardClasses.card}>
-                <SignForm
-                    dark={dark}
-                    devMode={devMode}
-                    onSubmit={handleSignSubmit}
-                    onClose={() => setIsSigning(false)}
-                    i18nPrefix="workplaceEvaluation"
-                    fallbackErrorKey="workplaceEvaluation.sign.errorFailed"
-                />
-            </div>
-        );
-    }
-
     return (
-        <article className={cardClasses.card}>
+        <article className={`${cardClasses.card} space-y-5!`}>
             <div className={cardClasses.topRow}>
                 <div className="min-w-0 flex-1">
                     <h3 className={cardClasses.title}>{workplaceLabel}</h3>
@@ -127,67 +120,56 @@ function EvaluationCard({
                         ? t("workplaceEvaluation.status.signed")
                         : isCompleted
                             ? t("workplaceEvaluation.status.completed")
-                            : t("workplaceEvaluation.status.inProgress")}
+                            : hasSavedDraft
+                                ? t("workplaceEvaluation.status.saved")
+                                : t("workplaceEvaluation.status.toFill")}
                 </span>
             </div>
 
-            <p className={cardClasses.description}>
-                {normalizedEvaluation.comments ||
-                    t("workplaceEvaluation.card.noCommentsYet")}
-            </p>
+            <EvaluationForm
+                initialData={normalizedEvaluation}
+                dark={dark}
+                isCompleted={isCompleted}
+                readOnly={readOnly}
+                onSubmit={handleSave}
+                onDirtyChange={handleDirtyChange}
+                extraActions={!isSigning && !isDirty && (
+                    <EvaluationActions
+                        dark={dark}
+                        role={role}
+                        isSigned={isSigned}
+                        isCompleted={isCompleted}
+                        onSign={() => setIsSigning(true)}
+                    />
+                )}
+            />
 
-            <div className={cardClasses.detailsRow}>
-                <span className={cardClasses.detailBadge}>
-                    {t("workplaceEvaluation.card.criteriaProgress", {
-                        answered: answeredCriteriaCount,
-                        total: EVALUATION_CRITERIA.length,
-                    })}
-                </span>
-
-                <span className={cardClasses.detailBadge}>
-                    {normalizedEvaluation.criteria?.hourlySalary != null &&
-                    normalizedEvaluation.criteria?.hourlySalary !== ""
-                        ? t("workplaceEvaluation.card.hourlySalary", {
-                            rate: normalizedEvaluation.criteria.hourlySalary,
-                        })
-                        : t("workplaceEvaluation.card.hourlySalaryMissing")}
-                </span>
-
-                <span className={cardClasses.detailBadge}>
-                    {normalizedEvaluation.generalObservations?.variableShifts === true
-                        ? t("workplaceEvaluation.card.variableShiftsCount", {
-                            count:
-                                normalizedEvaluation.generalObservations.shiftRanges
-                                    ?.length ?? 0,
-                        })
-                        : t("workplaceEvaluation.card.variableShiftsMissing")}
-                </span>
-            </div>
-
-            <div className={`${cardClasses.detailsRow} justify-end`}>
-                <EvaluationActions
-                    dark={dark} role={role} isSigned={isSigned} isCompleted={isCompleted}
-                    onEdit={() => {
-                        setIsSigning(false);
-                        setIsEditing(true);
-                    }}
-                    onSign={() => {
-                        setIsEditing(false);
-                        setIsSigning(true);
-                    }}
-                />
-                {isSigned && role?.can.openFile && (<Button
-                    as={Link}
-                    to={evaluationFilePath(role.filePath, evaluation.id)}
-                    state={{studentName: evaluation.studentName}}
-                    tone="accent"
-                    lockTone
+            {isSigning && !isSigned && isCompleted && !isDirty && (
+                <SignForm
                     dark={dark}
-                    icon="download"
-                >
-                    {t("workplaceEvaluation.file.open")}
-                </Button>)}
-            </div>
+                    devMode={devMode}
+                    onSubmit={handleSignSubmit}
+                    onClose={() => setIsSigning(false)}
+                    i18nPrefix="workplaceEvaluation"
+                    fallbackErrorKey="workplaceEvaluation.sign.errorFailed"
+                />
+            )}
+
+            {isSigned && role?.can.openFile && source.id != null && (
+                <div className={`${cardClasses.detailsRow} justify-end`}>
+                    <Button
+                        as={Link}
+                        to={evaluationFilePath(role.filePath, source.id)}
+                        state={{studentName: internLabel}}
+                        tone="accent"
+                        lockTone
+                        dark={dark}
+                        icon="download"
+                    >
+                        {t("workplaceEvaluation.file.open")}
+                    </Button>
+                </div>
+            )}
         </article>
     );
 }

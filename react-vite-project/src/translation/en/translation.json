@@ -1013,7 +1013,8 @@
     "loadError": "Unable to load workplace evaluations.",
     "retryBtn": "Retry",
     "status": {
-      "inProgress": "In progress",
+      "toFill": "To fill",
+      "saved": "Waiting completion",
       "completed": "Completed",
       "signed": "Signed"
     },

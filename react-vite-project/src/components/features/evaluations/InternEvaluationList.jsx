@@ -1,11 +1,11 @@
-import {useCallback, useMemo} from "react";
+import {useCallback, useEffect, useMemo} from "react";
 import {useTranslation} from "react-i18next";
 import Button from "../../../styles/ui/Button.jsx";
 import {getPostInternshipClasses, getAuthClasses} from "../../../styles/theme/AppStyles.jsx";
 import {useDevMode} from "../../shared/core/dev/DevMode.jsx";
 import {useLoadedList} from "../../../utils/hooks/useLoadedList.js";
 import {StatusColorSelect, useColorFilter} from "../../../utils/sorting/Sort.jsx";
-import {matchesColor} from "../../../utils/status/StatusColor.js";
+import {ALL, matchesColor} from "../../../utils/status/StatusColor.js";
 import InternEvaluationCard from "./InternEvaluationCard.jsx";
 import {useSession} from "../../../utils/session/useSession.js";
 import {useNotifications} from "../../shared/notification/NotificationsProvider.jsx";
@@ -36,10 +36,17 @@ const InternEvaluationList = ({dark, user}) => {
     const s = getPostInternshipClasses(dark);
     const {pageClass} = getAuthClasses(dark);
     const role = useMemo(() => getInternEvaluationRole(user), [user?.role]);
+    const isManager = role.actionsKey === "manager" || String(user?.role ?? "").replace("ROLE_", "") === "MANAGER";
     const {selectedSession} = useSession();
     const {refresh: refreshNotifications} = useNotifications();
 
     const [status, setStatus] = useColorFilter("status", INTERN_EVALUATION_COLORS);
+
+    useEffect(() => {
+        if (isManager && status !== ALL) {
+            setStatus(ALL);
+        }
+    }, [isManager, status, setStatus]);
 
     const loadEvaluations = useCallback(async () => {
         if (!selectedSession?.id) return null;
@@ -48,11 +55,13 @@ const InternEvaluationList = ({dark, user}) => {
 
     const {items, failed, reload} = useLoadedList(loadEvaluations);
 
+    const effectiveStatus = isManager ? ALL : status;
+
     const shown = useMemo(
         () => (items
-            ? sortInternEvaluations(items.filter((item) => matchesColor(internEvaluationColor(item), status)))
+            ? sortInternEvaluations(items.filter((item) => matchesColor(internEvaluationColor(item), effectiveStatus)))
             : null),
-        [items, status]
+        [items, effectiveStatus]
     );
 
     const handleSave = async (id, payload) => {
@@ -100,7 +109,7 @@ const InternEvaluationList = ({dark, user}) => {
             evaluation={evaluation}
             dark={dark}
             devMode={devMode}
-            filterColor={status}
+            filterColor={effectiveStatus}
             onSave={(payload) => handleSave(evaluation.id, payload)}
             onSign={handleSign}
             role={role}
@@ -150,7 +159,7 @@ const InternEvaluationList = ({dark, user}) => {
                     </div>
                 </div>
                 <div className="flex w-full min-w-0 flex-col gap-4">
-                    {items && items.length > 0 && (
+                    {!isManager && items && items.length > 0 && (
                         <div className="flex flex-wrap items-center gap-2">
                             <StatusColorSelect
                                 dark={dark}

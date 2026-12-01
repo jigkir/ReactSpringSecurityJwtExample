@@ -131,6 +131,7 @@ export const STATUS_LABEL_KEYS = {
     // Teacher evaluations: signed or not yet (no red)
     teacherEvaluations: {
         [ALL]: ALL_STATUSES,
+        [COLOR.RED]: "workplaceEvaluation.status.toFill",
         [COLOR.YELLOW]: "workplaceEvaluation.card.notSignedYet",
         [COLOR.GREEN]: "workplaceEvaluation.status.signed",
     },

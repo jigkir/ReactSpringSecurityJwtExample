@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState} from "react";
+import {useEffect, useMemo, useRef, useState} from "react";
 import {useTranslation} from "react-i18next";
 import {
     buildInternEvaluationPayload,
@@ -27,20 +27,26 @@ function InternEvaluationForm({
     const styles = getInternshipFormClasses(dark);
 
     const baseline = useMemo(() => createInitialInternEvaluation(initialData), [initialData]);
+    const baselineKey = useMemo(() => JSON.stringify(baseline), [baseline]);
     const [formData, setFormData] = useState(baseline);
     const [errors, setErrors] = useState({});
     const [submitting, setSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState(null);
 
-    useEffect(() => {
-        setFormData(baseline);
-        setErrors({});
-    }, [baseline]);
-
     const isDirty = useMemo(
-        () => JSON.stringify(formData) !== JSON.stringify(baseline),
-        [formData, baseline]
+        () => JSON.stringify(formData) !== baselineKey,
+        [formData, baselineKey]
     );
+
+    const isDirtyRef = useRef(isDirty);
+    isDirtyRef.current = isDirty;
+
+    useEffect(() => {
+        if (!isDirtyRef.current) {
+            setFormData(baseline);
+            setErrors({});
+        }
+    }, [baselineKey, baseline]);
 
     useEffect(() => {
         onDirtyChange?.(isDirty);

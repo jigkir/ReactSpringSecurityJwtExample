@@ -42,8 +42,8 @@ const NOTIFICATION_TYPE = {
     WORKPLACE_EVALUATION_TO_FILL: "WORKPLACE_EVALUATION_TO_FILL",
     WORKPLACE_EVALUATION_SIGNED: "WORKPLACE_EVALUATION_SIGNED",
 
-    INTERN_EVALUATION_TO_FILL:"INTERN_EVALUATION_TO_FILL",
-    INTERN_EVALUATION_SIGNED:"INTERN_EVALUATION_SIGNED",
+    INTERN_EVALUATION_TO_FILL: "INTERN_EVALUATION_TO_FILL",
+    INTERN_EVALUATION_SIGNED: "INTERN_EVALUATION_SIGNED",
 };
 
 export const TARGET_TYPE = {
@@ -108,6 +108,14 @@ const buildNotificationItems = () => ({
             notificationType: NOTIFICATION_TYPE.WORKPLACE_EVALUATION_SIGNED,
             targetType: TARGET_TYPE.WORKPLACE_EVALUATION,
             labelKey: "navbar.workplaceEvaluationSignedNotification",
+            to: PATHS.MANAGER_EVALUATIONS,
+            sessionScoped: true,
+        },
+        {
+            id: "internEvaluationSigned",
+            notificationType: NOTIFICATION_TYPE.INTERN_EVALUATION_SIGNED,
+            targetType: TARGET_TYPE.INTERN_EVALUATION,
+            labelKey: "navbar.internEvaluationSignedNotification",
             to: PATHS.MANAGER_EVALUATIONS,
             sessionScoped: true,
         },

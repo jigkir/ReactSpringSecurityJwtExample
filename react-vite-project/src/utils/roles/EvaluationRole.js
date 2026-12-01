@@ -49,9 +49,9 @@ export const getEvaluationRole = (user) => {
     return EVALUATION_ROLES[role] ?? EVALUATION_ROLES.MANAGER;
 };
 
-export const EVALUATION_COLORS = [ALL, COLOR.YELLOW, COLOR.GREEN];
+export const EVALUATION_COLORS = [ALL, COLOR.YELLOW, COLOR.GREEN, COLOR.RED];
 
-export const evaluationColor = (item) => item?.signedAt ? COLOR.GREEN : COLOR.YELLOW;
+export const evaluationColor = (item) => item?.signedAt ? COLOR.GREEN : isEvaluationComplete(item.form) ? COLOR.YELLOW: COLOR.RED;
 
 export const isEvaluationComplete = (form) =>
     Object.keys(validateEvaluation(createInitialEvaluation(form), {requireComplete: true})).length === 0;
