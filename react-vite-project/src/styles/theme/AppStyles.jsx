@@ -98,7 +98,7 @@ export function getAuthClasses(dark) {
 
         labelClass: [
             "block text-sm font-medium mb-1",
-            dark ? "text-slate-300" : "text-gray-700",
+            getSecondaryMutedText(dark),
         ].join(" "),
 
         errorClass: [
@@ -121,7 +121,7 @@ export function getAuthClasses(dark) {
 
         passwordHintClass: [
             "mt-1 text-xs",
-            dark ? "text-slate-400" : "text-gray-500",
+            getMutedText(dark)
         ].join(" "),
 
         submitClass: [
@@ -404,15 +404,14 @@ export function getInternshipFormClasses(dark) {
 
     return {
         wrapper: `max-w-5xl w-full mx-auto mb-6 rounded-xl border shadow-sm p-6 md:p-8 ${dark ? "bg-slate-800 border-slate-700" : "bg-white border-gray-200"}`,
-        header: `border-b pb-4 mb-6 ${dark ? "border-slate-700" : "border-gray-200"}`,
+        header: `pb-4 mb-6 ${getDivider(dark, "-b")}`,
         title: `text-2xl font-bold ${dark ? "text-white" : "text-gray-800"}`,
         errorBanner: `p-3 border rounded-lg flex items-center space-x-2 text-sm font-medium ${dark ? "bg-red-900/30 border-red-700 text-red-300" : "bg-red-50 border-red-200 text-red-600"}`,
-        label: `block text-sm font-semibold mb-1 ${dark ? "text-slate-300" : "text-gray-700"}`,
-        input,
-        textarea: input,
-        hint: `text-xs mt-1 ${dark ? "text-slate-400" : "text-gray-500"}`,
+        label: `block text-sm font-semibold mb-1 ${getSecondaryMutedText(dark)}`,
+        input: `w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${dark ? "bg-slate-700 border-slate-600 text-white placeholder-slate-400" : "border-gray-300 text-gray-900"}`,
+        hint: `text-xs mt-1 ${getMutedText(dark)}`,
         grid2: "grid grid-cols-1 md:grid-cols-2 gap-4",
-        footer: `flex flex-col-reverse gap-3 pt-6 border-t mt-6 sm:flex-row sm:items-center sm:justify-end ${dark ? "border-slate-700" : "border-gray-200"}`,
+        footer: `flex flex-col-reverse gap-3 pt-6  mt-6 sm:flex-row sm:items-center sm:justify-end ${getDivider(dark, "-t")}`,
         form: "space-y-4",
         fieldError: "mt-1 text-xs text-red-500",
         footerBtn: "w-full sm:w-auto",

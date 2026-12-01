@@ -35,7 +35,7 @@ function SentDocuments({application, dark}) {
 
     if (docs.length === 0) return null;
 
-    const muted = dark ? "text-slate-400" : "text-gray-500";
+    const muted = getMutedText(dark);
 
     return (
         <section className="flex w-full flex-col gap-3 text-left">

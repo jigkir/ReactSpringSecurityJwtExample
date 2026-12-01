@@ -40,7 +40,7 @@ function PortfolioUpload({dark, maxBytes, types = DOC_TYPE_KEYS, defaultType, on
     const [isDragging, setIsDragging] = useState(false);
 
     const u = getCvUploadClasses(dark, isDragging);
-    const divider = `border-t pt-3 ${dark ? "border-slate-700" : "border-gray-200"}`;
+    const divider = `pt-3 ${getDivider(dark, "-t")}`;
 
     const patch = (key, changes) =>
         setItems((prev) => prev.map((i) => (i.key === key ? {...i, ...changes} : i)));
