@@ -179,7 +179,7 @@ function ApplicationCard({
                         <div className="flex flex-col items-stretch gap-2 w-full sm:w-auto sm:ml-auto sm:min-w-52">
                             {!isHired && (
                                 <>
-                                    {interview !== null && (
+                                    {!interviewLoading && interview !== null && (
                                         <Button
                                             as={Link}
                                             to={`${PATHS.EMPLOYER_INTERVIEWS}#interview-${interview.id}`}
@@ -192,7 +192,7 @@ function ApplicationCard({
                                             {t("employerInternship.viewInterview")}
                                         </Button>
                                     )}
-                                    {interview === null && !isInterviewSelectOpen && (
+                                    {!interviewLoading && interview === null && !isInterviewSelectOpen && (
                                         <Button
                                             tone="accent"
                                             dark={dark}
