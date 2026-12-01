@@ -198,7 +198,7 @@ function ApplyControls({
                 </Button>
                 <Button tone="success" dark={dark} icon="send" disabled={sending || (application && unchanged)}
                         onClick={handleSubmit}>
-                    {t(application ? "interview.saveChanges" : "interview.submitBtn")}
+                    {t(application ? "studentInternship.saveApplication" : "studentInternship.submitApplication")}
                 </Button>
             </div>
         </div>
