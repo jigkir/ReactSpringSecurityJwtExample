@@ -84,7 +84,7 @@ function InterviewCard({
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                     <h2 className={`${cardS.title} wrap-break-word`}>{interview.internshipTitle}</h2>
-                    <p className={`mt-1 text-sm ${muted}`}>{interview.employerName}</p>
+                    {!role?.can.edit && <p className={`mt-1 text-sm ${muted}`}>{interview.employerName}</p>}
                 </div>
 
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -93,6 +93,20 @@ function InterviewCard({
             </div>
 
             <div className={`${cardS.detailsRow} mt-4 flex flex-wrap gap-2`}>
+                {role?.can.edit && (
+                    <>
+                        <span className={`${cardS.detailBadge} max-w-full flex-wrap gap-1.5`}>
+                            <Icon name="person" size={20}/>
+                            <span className="font-semibold">{t("employerInterviews.student")}:</span>
+                            <span>{interview.studentName}</span>
+                        </span>
+                        <span className={`${cardS.detailBadge} max-w-full flex-wrap gap-1.5`}>
+                            <Icon name="mail" size={20}/>
+                            <span className="font-semibold">{t("employerInterviews.email")}:</span>
+                            <span className="break-all">{interview.studentEmail}</span>
+                        </span>
+                    </>
+                )}
                 <span className={`${cardS.detailBadge} max-w-full flex-wrap gap-1.5`}>
                     <Icon name="event" size={20}/>
                     <span className="font-semibold">{t("studentInterviews.date")}:</span>

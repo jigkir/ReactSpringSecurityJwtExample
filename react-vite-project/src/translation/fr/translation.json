@@ -844,6 +844,8 @@
     "loadError": "Impossible de charger les entrevues.",
     "empty": "Vous n’avez encore planifié aucune entrevue.",
     "noMatch": "Aucune entrevue ne correspond à ce filtre.",
+    "student": "Étudiant",
+    "email": "Courriel",
     "confirmCancel": "Voulez-vous vraiment annuler cette entrevue ?",
     "statusAria": "Filtrer par statut",
     "invalidDate": "Date non valide",

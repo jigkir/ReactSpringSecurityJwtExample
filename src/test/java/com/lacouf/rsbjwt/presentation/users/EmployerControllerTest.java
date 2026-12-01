@@ -498,6 +498,7 @@ public class EmployerControllerTest {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].id").value(30))
                 .andExpect(jsonPath("$[0].studentName").value("Jane Doe"))
+                .andExpect(jsonPath("$[0].studentEmail").value("jane.doe@example.com"))
                 .andExpect(jsonPath("$[0].internshipTitle").value("Software Developer"))
                 .andExpect(jsonPath("$[0].studentDecision").value("PENDING"))
                 .andExpect(jsonPath("$[0].interviewDate").value("2026-11-01T14:30"));
@@ -525,7 +526,7 @@ public class EmployerControllerTest {
         // Arrange
         InterviewEmployerResponseDto updated = new InterviewEmployerResponseDto(
                 new InterviewResponseDto(30L, 10L, "Software Developer", "Please come to our office", "PENDING", "2026-11-01T14:30", "IN_PERSON", "123 Main St", "SCHEDULED", "", "5122222222", null),
-                "Jane Doe");
+                "Jane Doe", "jane.doe@example.com");
 
         when(employerService.updateInterview(eq(30L), eq(EMPLOYER_EMAIL), any(InterviewRequestDto.class))).thenReturn(updated);
 
@@ -609,7 +610,7 @@ public class EmployerControllerTest {
         // Arrange
         InterviewEmployerResponseDto cancelled = new InterviewEmployerResponseDto(
                 new InterviewResponseDto(30L, 10L, "Software Developer", "Please come to our office", "PENDING", "2026-11-01T14:30", "IN_PERSON", "123 Main St", "CANCELLED", "", "76767676", InterviewCancellationReason.CANCELLED_BY_EMPLOYER),
-                "Jane Doe");
+                "Jane Doe", "jane.doe@example.com");
 
         when(employerService.cancelInterview(30L, EMPLOYER_EMAIL)).thenReturn(cancelled);
 
@@ -667,6 +668,7 @@ public class EmployerControllerTest {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].id").value(30))
                 .andExpect(jsonPath("$[0].studentName").value("Jane Doe"))
+                .andExpect(jsonPath("$[0].studentEmail").value("jane.doe@example.com"))
                 .andExpect(jsonPath("$[0].internshipTitle").value("Software Developer"))
                 .andExpect(jsonPath("$[0].studentDecision").value("PENDING"))
                 .andExpect(jsonPath("$[0].interviewDate").value("2026-11-01T14:30"));
@@ -709,7 +711,8 @@ public class EmployerControllerTest {
                         "222222222",
                         null
                 ),
-                "Jane Doe"
+                "Jane Doe",
+                "jane.doe@example.com"
         );
     }
 

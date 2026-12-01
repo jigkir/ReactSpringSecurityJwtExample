@@ -651,6 +651,7 @@ public class EmployerServiceTest {
 
         assert (Long.valueOf(30L)).equals(firstInterview.id());
         assert ("Jane Doe").equals(first.studentName());
+        assert STUDENT_EMAIL.equals(first.studentEmail());
         assert ("Software Developer").equals(firstInterview.internshipTitle());
         assert ("Please come to our office").equals(firstInterview.message());
         assert ("PENDING").equals(firstInterview.studentDecision());
@@ -932,6 +933,7 @@ public class EmployerServiceTest {
 
         assertEquals(30L, firstInterview.id());
         assertEquals("Jane Doe", first.studentName());
+        assertEquals(STUDENT_EMAIL, first.studentEmail());
         assertEquals("Software Developer", firstInterview.internshipTitle());
         assertEquals("Please come to our office", firstInterview.message());
         assertEquals("PENDING", firstInterview.studentDecision());
