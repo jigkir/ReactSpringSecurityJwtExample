@@ -55,6 +55,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -184,7 +185,7 @@ public class EmployerServiceTest {
         when(internshipRepository.save(any(Internship.class)))
                 .thenAnswer(invocation -> {
                     Internship internship = invocation.getArgument(0);
-                    internship.setId(10L);
+                    ReflectionTestUtils.setField(internship, "id", 10L);
                     return internship;
                 });
 
@@ -203,7 +204,7 @@ public class EmployerServiceTest {
         when(internshipRepository.save(any(Internship.class)))
                 .thenAnswer(invocation -> {
                     Internship internship = invocation.getArgument(0);
-                    internship.setId(10L);
+                    ReflectionTestUtils.setField(internship, "id", 10L);
                     return internship;
                 });
 
@@ -385,7 +386,7 @@ public class EmployerServiceTest {
         when(employerRepository.findByCredentialsEmail(EMPLOYER_EMAIL)).thenReturn(Optional.of(employer));
         when(internshipRepository.save(any(Internship.class))).thenAnswer(invocation -> {
             Internship saved = invocation.getArgument(0);
-            saved.setId(10L);
+            ReflectionTestUtils.setField(saved, "id", 10L);
             return saved;
         });
 
@@ -1376,7 +1377,7 @@ public class EmployerServiceTest {
 
     private static Internship createInternship() {
         Internship newInternship = new Internship("Software Developer", "Develop applications", "Java, Spring", 16, "Montreal", WorkMode.HYBRID, START_DATE, APPLICATION_DEADLINE, new BigDecimal("25.00"), false, employer, currentSession, LocalDateTime.now());
-        newInternship.setId(10L);
+        ReflectionTestUtils.setField(newInternship, "id", 10L);
 
         return newInternship;
     }

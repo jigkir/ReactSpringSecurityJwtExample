@@ -1,15 +1,6 @@
-/**
- * Manager page: internship contracts to sign.
- *
- * Route /manager/contracts
- *
- * Access control is handled by <RequireRole roles={["MANAGER"]}/> in App.jsx,
- * and enforced again by the backend.
- */
-
 import {useOutletContext} from "react-router-dom";
-import ContractReviewList from "../../contracts/ContractReviewList.jsx";
-import {getAuthClasses} from "../../../styles/AppStyles.jsx";
+import ContractReviewList from "../../features/contracts/ContractReviewList.jsx";
+import {getAuthClasses} from "../../../styles/theme/AppStyles.jsx";
 
 const Contracts = () => {
     const {dark, user} = useOutletContext();

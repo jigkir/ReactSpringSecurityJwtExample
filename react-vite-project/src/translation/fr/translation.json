@@ -401,6 +401,7 @@
     "managerUsersLink": "Vérifier les accès étudiants",
     "managerTrackingLink": "Assigner les professeurs aux stages",
     "teacherEvaluationsLink": "Évaluer les milieux de stage",
+    "managerEvaluationsLink": "Évaluations des milieux de stage",
     "managerStudentStatusesLink": "Suivre les étudiants"
   },
   "applicationsPage": {
@@ -419,8 +420,7 @@
     "unknownInternship": "Offre de stage inconnue",
     "fromInternship": "Candidatures pour l'offre",
     "applicationCount_one": "{{count}} candidature",
-    "applicationCount_other": "{{count}} candidatures",
-    "openInternship": "Voir tous les candidats de cette offre"
+    "applicationCount_other": "{{count}} candidatures"
   },
   "applicationCard": {
     "coverLetter": "Aperçu de la lettre de motivation",
@@ -451,6 +451,7 @@
     "retryBtn": "Recharger les offres",
     "notFound": "Cette offre n'existe plus. La liste a été actualisée.",
     "actionFailed": "L'action a échoué. Veuillez réessayer.",
+    "noActionsAvailable": "Aucune action disponible : des étudiants ont déjà postulé à cette offre.",
     "rejectAsk": "Pourquoi refusez-vous cette offre ? L'employeur verra ce motif et pourra corriger l'offre.",
     "editRejectAsk": "Modifier le motif du refus. L'employeur verra la mise à jour.",
     "rejectPlaceholder": "Motif du refus (obligatoire)",
@@ -630,7 +631,6 @@
   "employerInternship": {
     "openInterviewPicker": "Convoquer en entrevue",
     "editInterviewPicker": "Modifier la convocation",
-    "closeInterviewPicker": "Fermer le formulaire d'entrevue",
     "cancelInterview": "Annuler l'entrevue"
   },
   "internshipFilters": {
@@ -738,6 +738,11 @@
     "errorTooShort": "Ajoutez un message et les détails de la rencontre (lien, numéro de téléphone ou adresse).",
     "errorTooLong": "Le message peut contenir jusqu'à 500 caractères et les détails jusqu'à 255.",
     "errorInvalidPhoneNumber": "Numéro de téléphone invalide",
+    "usePhoneQuestionStart": "Voulez-vous utiliser le",
+    "usePhoneQuestionEnd": "pour l'entrevue?",
+    "usePhoneYes": "Oui, utiliser ce numéro",
+    "usePhoneNo": "Non, utiliser un autre numéro",
+    "errorPhoneChoice": "Indiquez si vous voulez utiliser ce numéro de téléphone.",
     "loading": "Chargement de l'entrevue...",
     "loadError": "Impossible de charger l'entrevue. Veuillez réessayer.",
     "meetingTypes": {
@@ -834,6 +839,7 @@
     "loadError": "Impossible de charger les entrevues.",
     "empty": "Vous n’avez encore planifié aucune entrevue.",
     "noMatch": "Aucune entrevue ne correspond à ce filtre.",
+    "confirmCancel": "Voulez-vous vraiment annuler cette entrevue ?",
     "statusAria": "Filtrer par statut",
     "invalidDate": "Date non valide",
     "message": "Message de la rencontre",

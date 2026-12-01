@@ -306,7 +306,7 @@ class NotificationServiceTest {
 
         Internship internship = new Internship("Software Developer", "Develop applications", "Java, Spring", 16, "Montreal", WorkMode.HYBRID,
                 LocalDate.now().plusMonths(4), LocalDate.now().plusMonths(2), new BigDecimal("25.00"), false, employer, session, LocalDateTime.now());
-        internship.setId(10L);
+        ReflectionTestUtils.setField(internship, "id", 10L);
 
         InternshipApplication application = new InternshipApplication(internship, new CV(), student, LocalDate.now());
         application.setId(20L);

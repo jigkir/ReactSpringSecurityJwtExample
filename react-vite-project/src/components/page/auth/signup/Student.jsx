@@ -2,7 +2,7 @@ import {useEffect, useState} from "react";
 import {useNavigate} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import {PATHS} from "../../../../routes/AppRoutes.jsx";
-import {getDisciplines, getRegistrationSession, signupStudent} from "../../../api/Api.jsx";
+import {getDisciplines, getRegistrationSession, signupStudent} from "../../../shared/core/api/Api.jsx";
 import {
     ConfirmPasswordField,
     DisciplineField,
@@ -14,7 +14,7 @@ import {
     SubmitButton,
     translateWarning,
     validateField,
-} from "../../../../utils/CommonFields.jsx";
+} from "../../../../utils/forms/CommonFields.jsx";
 
 // The student-specific ID field name — single source of truth for all references below
 const ID_FIELD = "studentId";

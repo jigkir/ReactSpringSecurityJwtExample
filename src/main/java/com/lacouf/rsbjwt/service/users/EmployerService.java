@@ -224,6 +224,7 @@ public class EmployerService {
         return toAttachedDocumentFile(internshipApplication.getAcademicTranscript(), applicationId);
     }
 
+    @Transactional(readOnly = true)
     public Map<Long, Long> countReceivedInternshipApplicationsByInternship(String email) {
         return internshipApplicationRepository.findByInternship_PostedBy_Credentials_EmailAndInternship_DeletedFalse(email)
                 .stream()
