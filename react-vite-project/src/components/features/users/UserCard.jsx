@@ -1,7 +1,7 @@
 import {useTranslation} from "react-i18next";
 import Button from "../../../styles/ui/Button.jsx";
 import Icon from "../../../styles/ui/Icon.jsx";
-import {getCvDocumentsClasses, getDivider, getStatusBorder} from "../../../styles/theme/AppStyles.jsx";
+import {getCardBorder, getCvDocumentsClasses, getDivider, getStatusBorder} from "../../../styles/theme/AppStyles.jsx";
 import {ALL, borderStatusOf} from "../../../utils/status/StatusColor.js";
 
 const PILL_STATUS = {
@@ -34,10 +34,7 @@ function UserCard({
 
     const pillStatus = PILL_STATUS[badgeKey];
 
-    const statusBorder = getStatusBorder(borderStatusOf(filterColor), dark);
-    const cardBorder = statusBorder
-        ? `border-2 ${statusBorder}`
-        : getDivider(dark, "");
+    const cardBorder = getCardBorder(dark, borderStatusOf(filterColor));
 
     return (
         <div
