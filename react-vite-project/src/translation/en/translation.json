@@ -192,6 +192,8 @@
     "count_other": "{{count}} students",
     "empty": "No students found.",
     "unknown": "Unavailable",
+    "loading": "Loading students...",
+    "loadError": "Unable to load student statuses.",
     "accountStatuses": {
       "PENDING": "Pending",
       "APPROVED": "Approved",

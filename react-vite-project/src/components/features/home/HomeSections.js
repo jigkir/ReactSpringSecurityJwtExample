@@ -9,7 +9,6 @@ import {
 } from "../../../utils/status/interviewStatus.js";
 import {canSign, getContractRole} from "../../../utils/roles/ContractRole.js";
 import {PATHS, ROUTES} from "../../../routes/AppRoutes.jsx";
-import {MOCK_STUDENTS} from "../student-statuses/StudentStatusMock.js";
 import {
     getApplications,
     getContracts,
@@ -23,6 +22,7 @@ import {
     getStudentInternships,
     getStudentInterviews,
     getStudentOffers,
+    getStudentStatuses,
     getUsers,
 } from "../../shared/core/api/Api.jsx";
 import {EVALUATION_ROLES, evaluationColor} from "../../../utils/roles/EvaluationRole.js";
@@ -255,7 +255,7 @@ const buildHomeCards = () => ({
         titleKey: "home.managerStudentStatusesLink",
         param: "status",
         colors: [COLOR.RED, COLOR.YELLOW],
-        load: async () => MOCK_STUDENTS.map(studentStatusColor),
+        load: async () => asList(await getStudentStatuses()).map(studentStatusColor),
     },
 
 
