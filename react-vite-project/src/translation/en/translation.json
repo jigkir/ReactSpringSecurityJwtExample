@@ -100,6 +100,8 @@
     "contractToSignNotification": "{{amount}} contract(s) to sign",
     "workplaceEvaluationToFillNotification": "{{amount}} workplace evaluation(s) to fill",
     "workplaceEvaluationSignedNotification": "{{amount}} workplace evaluation(s) signed",
+    "internEvaluationToFillNotification": "{{amount}} intern evaluation(s) to fill",
+    "internEvaluationSignedNotification": "{{amount}} intern evaluation(s) signed",
     "newContractNotification": "{{amount}} new contract(s) added",
     "contractReadyToSignNotification": "{{amount}} contract(s) ready to sign",
     "newContractNotificationDetail": "You can sign it once the student and the employer have signed it.",
@@ -1165,7 +1167,7 @@
     "retryBtn": "Retry",
     "status": {
       "toFill": "To fill",
-      "saved": "Saved",
+      "saved": "Waiting completion",
       "completed": "Completed",
       "signed": "Signed"
     },

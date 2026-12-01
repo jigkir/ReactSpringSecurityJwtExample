@@ -141,6 +141,7 @@ export const STATUS_LABEL_KEYS = {
     },
     employerInternEvaluations: {
         [ALL]: ALL_STATUSES,
+        [COLOR.RED]: "internEvaluation.status.toFill",
         [COLOR.YELLOW]: "internEvaluation.card.notSignedYet",
         [COLOR.GREEN]: "internEvaluation.status.signed",
     },
