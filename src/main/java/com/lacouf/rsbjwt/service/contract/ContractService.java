@@ -12,6 +12,7 @@ import com.lacouf.rsbjwt.model.document.DocumentLanguage;
 import com.lacouf.rsbjwt.model.contract.ContractParty;
 import com.lacouf.rsbjwt.model.evaluation.intern.InternEvaluation;
 import com.lacouf.rsbjwt.model.internship.Internship;
+import com.lacouf.rsbjwt.model.internship.TranslatedContent;
 import com.lacouf.rsbjwt.model.internship_tracking.InternshipTracking;
 import com.lacouf.rsbjwt.model.notification.NotificationType;
 import com.lacouf.rsbjwt.model.user.Student;
@@ -22,6 +23,7 @@ import com.lacouf.rsbjwt.service.dto.response.contract.ContractResponseDto;
 import com.lacouf.rsbjwt.service.dto.response.document.DocumentFileResponseDto;
 import com.lacouf.rsbjwt.service.notification.NotificationService;
 import com.lacouf.rsbjwt.service.session.AcademicSessionService;
+import com.lacouf.rsbjwt.service.traduction.TraductionService;
 import com.lacouf.rsbjwt.service.users.UserAppService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -68,22 +70,24 @@ public class ContractService {
     }
 
     @Transactional(readOnly = true)
-    public List<ContractResponseDto> getContracts(String email, Long sessionId) throws UserNotFoundException, AcademicSessionNotFoundException {
+    public List<ContractResponseDto> getContracts(String email, Long sessionId, String lang) throws UserNotFoundException, AcademicSessionNotFoundException {
         UserApp user = userAppService.findUserByEmail(email);
+        String targetLang = TraductionService.normalizeLang(lang);
 
         return contractRepository.findByInternship_Session(academicSessionService.findSessionOrCurrent(sessionId)).stream()
                 .filter(contract -> contract.isPartyOf(user))
-                .map(ContractResponseDto::of)
+                .map(contract -> toResponseDto(contract, targetLang))
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<ContractResponseDto> getContractsToSign(String email) throws UserNotFoundException {
+    public List<ContractResponseDto> getContractsToSign(String email, String lang) throws UserNotFoundException {
         UserApp user = userAppService.findUserByEmail(email);
+        String targetLang = TraductionService.normalizeLang(lang);
 
         return contractRepository.findAll().stream()
                 .filter(contract -> contract.isWaitingForSignatureOf(user))
-                .map(ContractResponseDto::of)
+                .map(contract -> toResponseDto(contract, targetLang))
                 .toList();
     }
 
@@ -111,6 +115,12 @@ public class ContractService {
 
     private Contract findContract(long contractId) throws ContractNotFoundException {
         return contractRepository.findById(contractId).orElseThrow(() -> new ContractNotFoundException(contractId));
+    }
+
+    private ContractResponseDto toResponseDto(Contract contract, String targetLang) {
+        TranslatedContent translation = targetLang == null ? null : contract.getInternship().getTranslation(targetLang).orElse(null);
+
+        return ContractResponseDto.of(contract, translation);
     }
 
     private LocalDateTime getSigningTime(Contract contract, ContractParty party) throws ContractAlreadySignedException {

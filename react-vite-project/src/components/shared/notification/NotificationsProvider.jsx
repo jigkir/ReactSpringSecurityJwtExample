@@ -116,7 +116,7 @@ const buildNotificationItems = () => ({
             notificationType: NOTIFICATION_TYPE.INTERN_EVALUATION_SIGNED,
             targetType: TARGET_TYPE.INTERN_EVALUATION,
             labelKey: "navbar.internEvaluationSignedNotification",
-            to: PATHS.MANAGER_EVALUATIONS,
+            to: PATHS.MANAGER_INTERN_EVALUATIONS,
             sessionScoped: true,
         },
     ],
@@ -247,6 +247,7 @@ const buildNotificationItems = () => ({
             targetType: TARGET_TYPE.WORKPLACE_EVALUATION,
             labelKey: "navbar.workplaceEvaluationToFillNotification",
             to: PATHS.TEACHER_EVALUATIONS,
+            sessionScoped: true,
         },
     ],
 });

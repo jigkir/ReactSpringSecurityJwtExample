@@ -53,6 +53,7 @@ import EmployerInterviews from "../components/page/employer/Interviews.jsx";
 import EmployerContracts from "../components/page/employer/Contracts.jsx";
 import EvaluationFile from "../components/features/evaluations/EvaluationFile.jsx";
 import WorkplaceEvaluationsManager from "../components/page/manager/Evaluations.jsx";
+import ManagerInternEvaluations from "../components/page/manager/InternEvaluation.jsx";
 import WorkplaceEvaluations from "../components/page/teacher/Evaluations.jsx";
 import {generatePath} from "react-router-dom";
 import InternEvaluation from "../components/page/employer/InternEvaluation.jsx";
@@ -97,6 +98,8 @@ export const PATHS = {
     // Manager
     MANAGER_EVALUATIONS: "/manager/evaluations",
     MANAGER_EVALUATION: "/manager/evaluations/:id",
+    MANAGER_INTERN_EVALUATIONS: "/manager/intern-evaluations",
+    MANAGER_INTERN_EVALUATION: "/manager/intern-evaluations/:id",
     MANAGER_CVS: "/manager/cvs",
     MANAGER_INTERNSHIPS: "/manager/internships",
     MANAGER_CONTRACTS: "/manager/contracts",
@@ -199,6 +202,12 @@ export const ROUTES = [
         element: () => <WorkplaceEvaluationsManager/>
     },
     {path: PATHS.MANAGER_EVALUATION, roles: [ROLE.MANAGER], element: () => <EvaluationFile/>},
+    {
+        path: PATHS.MANAGER_INTERN_EVALUATIONS, roles: [ROLE.MANAGER], nav: {MANAGER: "navbar.internEvaluations"},
+        home: [ROLE.MANAGER],
+        element: () => <ManagerInternEvaluations/>
+    },
+    {path: PATHS.MANAGER_INTERN_EVALUATION, roles: [ROLE.MANAGER], element: () => <InternEvaluationFile/>},
     {
         path: PATHS.MANAGER_USERS, roles: [ROLE.MANAGER], nav: {MANAGER: "navbar.users"}, home: [ROLE.MANAGER],
         element: ({user}) => <Users user={user}/>

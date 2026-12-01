@@ -58,7 +58,7 @@ public class ContractControllerTest {
         // Arrange
         ContractResponseDto contract = new ContractResponseDto(30L, internshipWith(ReviewStatus.APPROVED, null), LocalDate.of(2027, 5, 2), "Marie Tremblay", "Jean Dupont", "Tech Corp", null, LocalDateTime.of(2026, 11, 10, 14, 30), null, null, null);
 
-        when(contractService.getContracts(MANAGER_EMAIL, 1L)).thenReturn(List.of(contract));
+        when(contractService.getContracts(MANAGER_EMAIL, 1L, "en")).thenReturn(List.of(contract));
 
         // Act + Assert
         mockMvc.perform(get("/api/contracts").param("sessionId", "1").principal(managerAuthentication))
@@ -68,7 +68,7 @@ public class ContractControllerTest {
                 .andExpect(jsonPath("$[0].internship.compensationAmount").value(25.00))
                 .andExpect(jsonPath("$[0].internshipEndDate").value("2027-05-02"));
 
-        verify(contractService).getContracts(MANAGER_EMAIL, 1L);
+        verify(contractService).getContracts(MANAGER_EMAIL, 1L, "en");
     }
 
     @Test
@@ -76,7 +76,7 @@ public class ContractControllerTest {
         // Arrange
         ContractResponseDto contract = new ContractResponseDto(30L, internshipWith(ReviewStatus.APPROVED, null), LocalDate.of(2027, 5, 2), "Marie Tremblay", "Jean Dupont", "Tech Corp", null, LocalDateTime.of(2026, 11, 10, 14, 30), null, null, null);
 
-        when(contractService.getContractsToSign(MANAGER_EMAIL)).thenReturn(List.of(contract));
+        when(contractService.getContractsToSign(MANAGER_EMAIL, "en")).thenReturn(List.of(contract));
 
         // Act + Assert
         mockMvc.perform(get("/api/contracts/to-sign").principal(managerAuthentication))
@@ -85,7 +85,19 @@ public class ContractControllerTest {
                 .andExpect(jsonPath("$[0].studentName").value("Marie Tremblay"))
                 .andExpect(jsonPath("$[0].managerSignedAt").doesNotExist());
 
-        verify(contractService).getContractsToSign(MANAGER_EMAIL);
+        verify(contractService).getContractsToSign(MANAGER_EMAIL, "en");
+    }
+
+    @Test
+    void shouldPassRequestLanguageWhenUserGetsContracts() throws Exception {
+        // Arrange
+        when(contractService.getContracts(MANAGER_EMAIL, null, "fr")).thenReturn(List.of());
+
+        // Act + Assert
+        mockMvc.perform(get("/api/contracts").header("Accept-Language", "fr").principal(managerAuthentication))
+                .andExpect(status().isOk());
+
+        verify(contractService).getContracts(MANAGER_EMAIL, null, "fr");
     }
 
     @Test

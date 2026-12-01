@@ -8,6 +8,7 @@ import com.lacouf.rsbjwt.model.contract.Contract;
 import com.lacouf.rsbjwt.model.contract.ContractParty;
 import com.lacouf.rsbjwt.model.document.DocumentLanguage;
 import com.lacouf.rsbjwt.model.internship.Internship;
+import com.lacouf.rsbjwt.model.internship.TranslatedContent;
 import com.lacouf.rsbjwt.model.user.Employer;
 import com.lacouf.rsbjwt.model.user.Manager;
 import com.lacouf.rsbjwt.model.user.Student;
@@ -43,12 +44,14 @@ public class ContractPdfGenerator {
 
     public byte[] generate(Contract contract, DocumentLanguage language) {
         PdfTexts texts = new PdfTexts(messageSource, language.getLocale(), MESSAGE_PREFIX);
+        Internship internship = contract.getInternship();
+        TranslatedContent translation = internship.getTranslation(language.getLocale().getLanguage()).orElse(null);
 
         return PdfLayout.write(texts, document -> {
             writeHeader(document, contract, texts);
             writeParties(document, contract, texts);
-            writeTerms(document, contract.getInternship(), texts);
-            writeTasks(document, contract.getInternship(), texts);
+            writeTerms(document, internship, translation, texts);
+            writeTasks(document, internship, translation, texts);
             writeCommitments(document, texts);
             writeSignatures(document, contract, texts);
         });
@@ -75,10 +78,10 @@ public class ContractPdfGenerator {
         document.add(new Table(PARTY_COLUMNS).useAllAvailableWidth().addCell(college).addCell(company).addCell(intern));
     }
 
-    private void writeTerms(Document document, Internship internship, PdfTexts texts) {
+    private void writeTerms(Document document, Internship internship, TranslatedContent translation, PdfTexts texts) {
         Table terms = detailsTable();
 
-        addDetail(terms, texts.get("position"), internship.getTitle());
+        addDetail(terms, texts.get("position"), translation == null ? internship.getTitle() : translation.getTitle());
         addDetail(terms, texts.get("location"), internship.getLocation());
         addDetail(terms, texts.get("workMode"), texts.get(WORK_MODE_KEY_PREFIX + internship.getWorkMode().name()));
         addDetail(terms, texts.get("period"), texts.shared("periodValue", formatDate(internship.getStartDate(), texts.locale()), formatDate(internship.getEndDate(), texts.locale())));
@@ -90,9 +93,9 @@ public class ContractPdfGenerator {
         document.add(terms);
     }
 
-    private void writeTasks(Document document, Internship internship, PdfTexts texts) {
+    private void writeTasks(Document document, Internship internship, TranslatedContent translation, PdfTexts texts) {
         document.add(heading(texts.get("tasksHeading")));
-        document.add(new Paragraph(internship.getDescription()));
+        document.add(new Paragraph(translation == null ? internship.getDescription() : translation.getDescription()));
         document.add(subheading(texts.get("requiredSkills")));
         document.add(new Paragraph(internship.getRequiredSkills()));
     }

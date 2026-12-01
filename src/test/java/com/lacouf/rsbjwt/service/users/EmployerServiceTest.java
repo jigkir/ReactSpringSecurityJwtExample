@@ -651,6 +651,7 @@ public class EmployerServiceTest {
 
         assert (Long.valueOf(30L)).equals(firstInterview.id());
         assert ("Jane Doe").equals(first.studentName());
+        assert STUDENT_EMAIL.equals(first.studentEmail());
         assert ("Software Developer").equals(firstInterview.internshipTitle());
         assert ("Please come to our office").equals(firstInterview.message());
         assert ("PENDING").equals(firstInterview.studentDecision());
@@ -691,6 +692,26 @@ public class EmployerServiceTest {
         assertEquals(newDate.toString(), response.interview().interviewDate());
 
         verify(interviewRepository).save(interview);
+    }
+
+    @Test
+    void shouldKeepStudentDecisionWhenInterviewIsSavedWithoutChanges() throws Exception {
+        // Arrange
+        LocalDateTime interviewDate = LocalDateTime.now().plusDays(3).withNano(0);
+        Interview interview = new Interview(employer, receivedInternshipApplication(), null, "Message", interviewDate, MeetingType.ONLINE, "meet-link");
+        interview.setId(30L);
+        interview.setStudentDecision(StudentDecision.ACCEPTED);
+
+        when(interviewRepository.findByIdAndEmployer_Credentials_Email(30L, EMPLOYER_EMAIL)).thenReturn(Optional.of(interview));
+
+        // Act
+        employerService.updateInterview(30L, EMPLOYER_EMAIL, new InterviewRequestDto("Message", interviewDate, MeetingType.ONLINE, "meet-link", null));
+
+        // Assert
+        assert (StudentDecision.ACCEPTED).equals(interview.getStudentDecision());
+
+        verify(interviewRepository, never()).save(any(Interview.class));
+        verifyNoInteractions(notificationService);
     }
 
     @Test
@@ -932,6 +953,7 @@ public class EmployerServiceTest {
 
         assertEquals(30L, firstInterview.id());
         assertEquals("Jane Doe", first.studentName());
+        assertEquals(STUDENT_EMAIL, first.studentEmail());
         assertEquals("Software Developer", firstInterview.internshipTitle());
         assertEquals("Please come to our office", firstInterview.message());
         assertEquals("PENDING", firstInterview.studentDecision());

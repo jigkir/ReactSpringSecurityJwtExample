@@ -1,15 +1,30 @@
+import {useState, useEffect, useCallback} from "react";
 import {useTranslation} from "react-i18next";
 import {useOutletContext} from "react-router-dom";
 import {getPostInternshipClasses} from "../../../styles/theme/AppStyles.jsx";
 import {StatusColorSelect, useStudentStatusFilters} from "../../../utils/sorting/Sort.jsx";
 import {ALL} from "../../../utils/status/StatusColor.js";
 import StudentStatusCard from "./StudentStatusCard.jsx";
-import {ACCOUNT_STATUSES, INTERNSHIP_STATUSES, MOCK_STUDENTS} from "./StudentStatusMock.js";
+import {getStudentStatuses} from "../../shared/core/api/Api.jsx";
+import {usePolling} from "../../../utils/hooks/usePolling.js";
 
-function StudentStatuses() {
+const ACCOUNT_STATUSES = ["PENDING"];
+
+const INTERNSHIP_STATUSES = [
+    "NO_CV",
+    "CV_PENDING",
+    "CV_REJECTED",
+    "NO_APPLICATION",
+    "NO_INTERVIEW",
+    "UPCOMING_INTERVIEW",
+    "AWAITING_DECISION",
+    "OFFER_PENDING",
+    "CONTRACT_PENDING",
+    "CONTRACT_SIGNED",
+];
+
+function StudentStatuses({dark}) {
     const {t} = useTranslation();
-    const {dark} = useOutletContext();
-
     const s = getPostInternshipClasses(dark);
 
     const inputClass = `w-full rounded-lg border px-3 py-2 text-sm ${
@@ -18,8 +33,33 @@ function StudentStatuses() {
             : "bg-white border-slate-300 text-slate-900"
     }`;
 
-    // Temporary data until the backend is implemented.
-    const students = MOCK_STUDENTS;
+    const [students, setStudents] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(false);
+
+    const loadStudents = useCallback(async () => {
+        try {
+            const data = await getStudentStatuses();
+
+            if (!Array.isArray(data)) {
+                throw new Error("Invalid student statuses response");
+            }
+
+            setStudents(data);
+            setError(false);
+        } catch (err) {
+            console.error("Failed to load student statuses:", err);
+            setError(true);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        void loadStudents();
+    }, [loadStudents]);
+
+    usePolling(loadStudents);
 
     const {
         search,
@@ -125,28 +165,42 @@ function StudentStatuses() {
                 </div>
 
                 {/* Student count */}
-                <p className={`${s.subtitle} mb-3`}>
-                    {t("studentStatuses.count", {
-                        count: visible.length
-                    })}
-                </p>
+                {!loading && !error && (
+                    <p className={`${s.subtitle} mb-3`}>
+                        {t("studentStatuses.count", {
+                            count: visible.length
+                        })}
+                    </p>
+                )}
 
                 {/* Student list */}
                 <div className={s.scrollArea}>
-                    {visible.length === 0 ? (
+                    {loading && (
+                        <p className={s.loadingText}>
+                            {t("studentStatuses.loading")}
+                        </p>
+                    )}
+
+                    {!loading && error && (
+                        <p className={s.errorText} role="alert">
+                            {t("studentStatuses.loadError")}
+                        </p>
+                    )}
+
+                    {!loading && !error && visible.length === 0 && (
                         <p className={s.emptyText}>
                             {t("studentStatuses.empty")}
                         </p>
-                    ) : (
-                        visible.map((student) => (
-                            <StudentStatusCard
-                                key={student.id}
-                                student={student}
-                                dark={dark}
-                                filterColor={progress}
-                            />
-                        ))
                     )}
+
+                    {!loading && !error && visible.map((student) => (
+                        <StudentStatusCard
+                            key={student.id}
+                            student={student}
+                            dark={dark}
+                            filterColor={progress}
+                        />
+                    ))}
                 </div>
             </div>
         </div>

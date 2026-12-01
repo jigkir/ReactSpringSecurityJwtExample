@@ -106,7 +106,8 @@
     "contractReadyToSignNotification": "{{amount}} contract(s) ready to sign",
     "newContractNotificationDetail": "You can sign it once the student and the employer have signed it.",
     "contractReadyToSignNotificationDetail": "The student and the employer have signed: the contract is waiting for your signature.",
-    "studentStatuses": "Student Statuses"
+    "studentStatuses": "Student Statuses",
+    "internEvaluations": "Intern evaluations"
   },
   "teacher": {
     "passwordRequirements": "8 to 50 characters, with a digit, a lowercase letter, an uppercase letter and a special character. No spaces.",
@@ -194,11 +195,10 @@
     "count_other": "{{count}} students",
     "empty": "No students found.",
     "unknown": "Unavailable",
+    "loading": "Loading students...",
+    "loadError": "Unable to load student statuses.",
     "accountStatuses": {
-      "PENDING": "Pending",
-      "APPROVED": "Approved",
-      "REJECTED": "Rejected",
-      "INACTIVE": "Expired or disabled access"
+      "PENDING": "Account awating activation"
     },
     "internshipStatuses": {
       "NO_CV": "No CV",
@@ -405,7 +405,8 @@
     "managerTrackingLink": "Assign teachers to internships",
     "teacherEvaluationsLink": "Evaluate internship workplaces",
     "managerEvaluationsLink": "Workplace evaluations",
-    "managerStudentStatusesLink": "Track students"
+    "managerStudentStatusesLink": "Track students",
+    "managerInternEvaluationsLink": "Review intern evaluations"
   },
   "applicationsPage": {
     "title": "Applications received",
@@ -633,6 +634,7 @@
   },
   "employerInternship": {
     "openInterviewPicker": "Invite to an interview",
+    "viewInterview": "View interview details",
     "editInterviewPicker": "Edit interview invitation",
     "cancelInterview": "Cancel Interview"
   },
@@ -842,6 +844,8 @@
     "loadError": "Could not load interviews.",
     "empty": "You have not scheduled any interviews yet.",
     "noMatch": "No interviews match this filter.",
+    "student": "Student",
+    "email": "Email",
     "confirmCancel": "Do you really want to cancel this interview?",
     "statusAria": "Filter by status",
     "invalidDate": "Invalid date",

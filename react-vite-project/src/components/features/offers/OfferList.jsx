@@ -8,6 +8,7 @@ import {compareId, reverse, StatusColorSelect, useColorFilter} from "../../../ut
 import {ALL, borderStatusOf, colorOf, matchesColor} from "../../../utils/status/StatusColor.js";
 import {getOfferRole} from "../../../utils/roles/OfferRole.js";
 import {useLoadedList} from "../../../utils/hooks/useLoadedList.js";
+import {useDelayedReorder} from "../../../utils/hooks/useDelayedReorder.js";
 import Button from "../../../styles/ui/Button.jsx";
 import {useNotifications} from "../../shared/notification/NotificationsProvider.jsx";
 
@@ -152,7 +153,8 @@ function OfferList() {
         <p className={`${s.errorText} mb-4`} role="alert">{translateWarning(t, actionError)}</p>
     );
 
-    const visible = offers ? offers.filter((offer) => matchesColor(offerColor(offer), status)).sort(newestFirst) : [];
+    const visible = offers ? offers.filter((offer) => matchesColor(offerColor(offer), status)).sort(newestFirst) : null;
+    const [displayed, listRef] = useDelayedReorder(visible, {source: offers, resetKey: status});
 
     let body;
     if (loadFailed && offers === null) {
@@ -161,10 +163,10 @@ function OfferList() {
         body = <p className={s.loadingText} aria-busy="true">{t("studentOffers.loading")}</p>;
     } else if (offers.length === 0) {
         body = <p className={s.emptyText}>{t("studentOffers.empty")}</p>;
-    } else if (visible.length === 0) {
+    } else if (displayed.length === 0) {
         body = <p className={s.emptyText}>{t("studentOffers.noMatch")}</p>;
     } else {
-        body = visible.map(renderCard);
+        body = displayed.map(renderCard);
     }
 
     return (
@@ -183,7 +185,7 @@ function OfferList() {
                                            ariaLabel={t("studentOffers.statusAria")}/>
                     </div>
                 )}
-                <div className={s.scrollArea}>{body}</div>
+                <div ref={listRef} className={s.scrollArea}>{body}</div>
             </div>
         </div>
     );

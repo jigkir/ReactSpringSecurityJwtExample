@@ -551,6 +551,21 @@ export async function assignTeacher(trackingId, teacherId) {
 
 //endregion
 
+// region Manager Student Statuses
+
+export async function getStudentStatuses() {
+    const students = await handleResponse(
+        await fetcher("manager/student-status", {method: "GET"})
+    );
+
+    return students.map((student) => ({
+        ...student,
+        accountStatus: student.accountStatus?.status,
+    }));
+}
+
+// endregion
+
 
 //region Workplace evaluation teacher
 export async function fetchWorkplaceEvaluations(sessionId) {

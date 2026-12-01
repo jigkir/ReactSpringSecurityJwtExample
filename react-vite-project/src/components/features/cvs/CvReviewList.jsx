@@ -41,6 +41,7 @@ import {blobUrlFromFile, formatDate} from "../../../utils/documents/Documents.js
 import {CV_SORT_OPTIONS, StatusColorSelect, useCvFilters} from "../../../utils/sorting/Sort.jsx";
 import {ALL} from "../../../utils/status/StatusColor.js";
 import {useLoadedList} from "../../../utils/hooks/useLoadedList.js";
+import {useDelayedReorder} from "../../../utils/hooks/useDelayedReorder.js";
 import {useToggleSet} from "../../../utils/hooks/useToggleSet.js";
 import {useSession} from "../../../utils/session/useSession.js";
 
@@ -82,6 +83,8 @@ function CvReviewList({dark}) {
     const bordered = filters.status !== ALL;
 
     const shown = docs === null ? null : filters.visible;
+    const [displayed, listRef] = useDelayedReorder(shown, {source: docs,
+        resetKey: JSON.stringify([filters.status, filters.discipline, filters.search, filters.sort])});
 
 
     const decide = async (doc, action) => {
@@ -209,9 +212,9 @@ function CvReviewList({dark}) {
 
     // ── Rows ──────────────────────────────────────────────────────────────────
 
-    const rows = shown?.length > 0 && (
-        <ul className={getRowListClass(dark, {bordered})}>
-            {shown.map((doc) => {
+    const rows = displayed?.length > 0 && (
+        <ul ref={listRef} className={getRowListClass(dark, {bordered})}>
+            {displayed.map((doc) => {
                 const status = statusOf(doc);
                 const busy = busyId === doc.id;
                 const {student} = doc;
@@ -253,7 +256,7 @@ function CvReviewList({dark}) {
         <DocumentListShell
             dark={dark}
             title={t("cvDocuments.titleManager")}
-            items={shown}
+            items={displayed}
             failed={failed}
             onRetry={reload}
             emptyText={t("cvDocuments.emptyManager")}

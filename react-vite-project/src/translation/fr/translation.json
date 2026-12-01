@@ -106,7 +106,8 @@
     "contractReadyToSignNotification": "{{amount}} contrat(s) prêt(s) à signer",
     "newContractNotificationDetail": "Vous pourrez le signer une fois que l'étudiant et l'employeur l'auront signé.",
     "contractReadyToSignNotificationDetail": "L'étudiant et l'employeur ont signé : le contrat attend votre signature.",
-    "studentStatuses": "Statuts des étudiants"
+    "studentStatuses": "Statuts des étudiants",
+    "internEvaluations": "Évaluations des stagiaires"
   },
   "teacher": {
     "passwordRequirements": "8 à 50 caractères, avec un chiffre, une minuscule, une majuscule et un caractère spécial. Sans espaces.",
@@ -194,11 +195,10 @@
     "count_other": "{{count}} étudiants",
     "empty": "Aucun étudiant trouvé.",
     "unknown": "Non disponible",
+    "loading": "Chargement des étudiants...",
+    "loadError": "Impossible de charger les statuts des étudiants.",
     "accountStatuses": {
-      "PENDING": "En attente",
-      "APPROVED": "Approuvé",
-      "REJECTED": "Refusé",
-      "INACTIVE": "Accès expiré ou désactivé"
+      "PENDING": "Compte en attente d'activation"
     },
     "internshipStatuses": {
       "NO_CV": "Sans CV",
@@ -405,7 +405,8 @@
     "managerTrackingLink": "Assigner les professeurs aux stages",
     "teacherEvaluationsLink": "Évaluer les milieux de stage",
     "managerEvaluationsLink": "Évaluations des milieux de stage",
-    "managerStudentStatusesLink": "Suivre les étudiants"
+    "managerStudentStatusesLink": "Suivre les étudiants",
+    "managerInternEvaluationsLink": "Consulter les évaluations des stagiaires"
   },
   "applicationsPage": {
     "title": "Candidatures reçues",
@@ -633,6 +634,7 @@
   },
   "employerInternship": {
     "openInterviewPicker": "Convoquer en entrevue",
+    "viewInterview": "Voir les détails de l'entrevue",
     "editInterviewPicker": "Modifier la convocation",
     "cancelInterview": "Annuler l'entrevue"
   },
@@ -842,6 +844,8 @@
     "loadError": "Impossible de charger les entrevues.",
     "empty": "Vous n’avez encore planifié aucune entrevue.",
     "noMatch": "Aucune entrevue ne correspond à ce filtre.",
+    "student": "Étudiant",
+    "email": "Courriel",
     "confirmCancel": "Voulez-vous vraiment annuler cette entrevue ?",
     "statusAria": "Filtrer par statut",
     "invalidDate": "Date non valide",
