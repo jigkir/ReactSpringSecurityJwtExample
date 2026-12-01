@@ -391,6 +391,7 @@
     "employerInternshipsLink": "Manage my internship offers",
     "employerApplicationsLink": "Review applications received",
     "employerContractsLink": "Sign internship contracts",
+    "employerInternEvaluationsLink": "Evaluate and sign interns",
     "studentContractsLink": "Sign my internship contracts",
     "managerCvLink": "Review student CVs",
     "managerInternshipsLink": "Review internship offers",
@@ -631,7 +632,6 @@
   "employerInternship": {
     "openInterviewPicker": "Invite to an interview",
     "editInterviewPicker": "Edit interview invitation",
-    "closeInterviewPicker": "Close interview form",
     "cancelInterview": "Cancel Interview"
   },
   "internshipFilters": {
@@ -1057,5 +1057,149 @@
     "pending": "Awaiting your decision",
     "rejected": "Rejected",
     "approved": "Job offered"
+  },
+  "internEvaluation": {
+    "cancel": "Cancel",
+    "save": "Save evaluation",
+    "saving": "Saving...",
+    "subtitleEmployer": "Complete and sign intern evaluations for your active session.",
+    "subtitleManager": "Review signed intern evaluations for your active session.",
+    "ratings": {
+      "TOTALLY_AGREE": "Totally agree",
+      "SOMEWHAT_AGREE": "Somewhat agree",
+      "SOMEWHAT_DISAGREE": "Somewhat disagree",
+      "TOTALLY_DISAGREE": "Totally disagree",
+      "CANNOT_SAY": "N/A"
+    },
+    "sections": {
+      "PRODUCTIVITY": {
+        "title": "1. Productivity",
+        "description": "Ability to optimize work output."
+      },
+      "WORK_QUALITY": {
+        "title": "2. Quality of Work",
+        "description": "Ability to carry out assigned tasks while setting personal quality standards."
+      },
+      "INTERPERSONAL_RELATIONS": {
+        "title": "3. Interpersonal Skills",
+        "description": "Ability to establish harmonious relationships in the workplace."
+      },
+      "PERSONAL_SKILLS": {
+        "title": "4. Personal Skills",
+        "description": "Ability to demonstrate mature and responsible attitudes or behaviours."
+      }
+    },
+    "criteria": {
+      "PLAN_AND_ORGANIZE_WORK": "a) Plan and organize work effectively",
+      "UNDERSTAND_INSTRUCTIONS_QUICKLY": "b) Quickly understand work instructions",
+      "KEEP_STEADY_PACE": "c) Maintain a steady work pace",
+      "SET_PRIORITIES": "d) Set priorities",
+      "MEET_DEADLINES": "e) Meet deadlines",
+      "FULFILL_MANDATES": "a) Fulfill assigned mandates",
+      "PAY_ATTENTION_TO_DETAILS": "b) Pay attention to detail when completing tasks",
+      "CHECK_OWN_WORK": "c) Check own work and make sure nothing is overlooked",
+      "SEEK_IMPROVEMENT": "d) Look for opportunities to improve",
+      "ANALYZE_PROBLEMS": "e) Analyze problems encountered effectively",
+      "MAKE_CONTACTS_EASILY": "a) Establish contact with people easily",
+      "CONTRIBUTE_TO_TEAMWORK": "b) Actively contribute to teamwork",
+      "ADAPT_TO_COMPANY_CULTURE": "c) Adapt easily to company culture",
+      "ACCEPT_CONSTRUCTIVE_CRITICISM": "d) Accept constructive criticism",
+      "BE_RESPECTFUL": "e) Be respectful toward others",
+      "LISTEN_ACTIVELY": "f) Practice active listening by trying to understand the other person's point of view",
+      "SHOW_INTEREST_AND_MOTIVATION": "a) Show interest and motivation at work",
+      "EXPRESS_IDEAS_CLEARLY": "b) Express ideas clearly",
+      "SHOW_INITIATIVE": "c) Show initiative",
+      "WORK_SAFELY": "d) Work safely",
+      "SHOW_RESPONSIBILITY": "e) Demonstrate a strong sense of responsibility requiring minimal supervision",
+      "BE_PUNCTUAL_AND_ASSIDUOUS": "f) Be punctual and diligent at work"
+    },
+    "sectionComments": {
+      "label": "Comments",
+      "placeholder": "Add comments for this section (optional)..."
+    },
+    "overallAppreciation": {
+      "label": "Overall appreciation of the intern",
+      "FAR_EXCEEDS_EXPECTATIONS": "Demonstrated skills far exceed expectations",
+      "EXCEEDS_EXPECTATIONS": "Demonstrated skills exceed expectations",
+      "FULLY_MEETS_EXPECTATIONS": "Demonstrated skills fully meet expectations",
+      "PARTIALLY_MEETS_EXPECTATIONS": "Demonstrated skills partially meet expectations",
+      "DOES_NOT_MEET_EXPECTATIONS": "Demonstrated skills do not meet expectations"
+    },
+    "appreciationDetails": {
+      "label": "Specify your appreciation",
+      "placeholder": "Add details about the intern's overall performance..."
+    },
+    "discussedWithIntern": {
+      "label": "This evaluation has been discussed with the intern"
+    },
+    "supervisionHoursPerWeek": {
+      "label": "Actual supervision hours per week provided to the intern"
+    },
+    "nextInternshipInterest": {
+      "label": "The company would like to host this student for their next internship",
+      "YES": "Yes",
+      "NO": "No",
+      "MAYBE": "Maybe"
+    },
+    "technicalTrainingComments": {
+      "label": "Was the intern's technical training sufficient to carry out the internship mandate?",
+      "placeholder": "Add comments on technical training..."
+    },
+    "supervisorJobTitle": {
+      "label": "Supervisor job title",
+      "placeholder": "e.g., Team Lead"
+    },
+    "common": {
+      "yes": "Yes",
+      "no": "No"
+    },
+    "errors": {
+      "submitFailed": "Unable to save the intern evaluation right now.",
+      "signing": "Unable to sign the intern evaluation right now."
+    },
+    "title": "Intern Evaluations",
+    "loading": "Loading intern evaluations...",
+    "empty": "No intern evaluations found for this session.",
+    "noMatch": "No intern evaluations match this filter.",
+    "loadError": "Unable to load intern evaluations.",
+    "retryBtn": "Retry",
+    "status": {
+      "toFill": "To fill",
+      "saved": "Saved",
+      "completed": "Completed",
+      "signed": "Signed"
+    },
+    "card": {
+      "unassignedIntern": "Student not specified",
+      "pendingPeriod": "Period not specified",
+      "toFill": "Not filled yet",
+      "notSignedYet": "Not signed yet",
+      "savedAt": "Saved on {{date}}",
+      "signedAt": "Signed on {{date}}",
+      "noCommentsYet": "No appreciation details recorded yet.",
+      "criteriaProgress": "{{answered}} / {{total}} criteria filled",
+      "supervisionHours": "{{hours}} hrs/week supervision",
+      "supervisionHoursMissing": "Supervision hours not specified",
+      "fillEvaluation": "Fill evaluation",
+      "reviewOrEdit": "Review / Edit",
+      "sign": "Sign evaluation"
+    },
+    "sign": {
+      "title": "Sign intern evaluation",
+      "accept": "I confirm that this intern evaluation is accurate and complete.",
+      "devHint": "Dev mode is active: password confirmation is bypassed.",
+      "passwordHint": "Enter your account password to sign this evaluation.",
+      "cancel": "Cancel",
+      "submit": "Sign",
+      "submitting": "Signing...",
+      "errorTerms": "Please confirm that you accept the evaluation before signing.",
+      "errorPassword": "Please enter your password to sign.",
+      "errorFailed": "Unable to sign the intern evaluation right now."
+    },
+    "file": {
+      "subtitle": "Read the intern evaluation as a PDF, in French or in English, and download it.",
+      "back": "Back to evaluations",
+      "open": "View evaluation"
+    }
   }
 }

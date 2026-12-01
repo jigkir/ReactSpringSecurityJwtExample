@@ -1,0 +1,139 @@
+import {useState} from "react";
+import {useTranslation} from "react-i18next";
+import {Link} from "react-router-dom";
+import {getInternshipCardClasses} from "../../../styles/theme/AppStyles.jsx";
+import {createInitialInternEvaluation} from "../../../utils/evaluations/InternEvaluation.js";
+import InternEvaluationForm from "./InternEvaluationForm.jsx";
+import InternEvaluationActions from "./InternEvaluationActions.jsx";
+import SignForm from "../../shared/documents/SignForm.jsx";
+import Button from "../../../styles/ui/Button.jsx";
+import {ALL, borderStatusOf} from "../../../utils/status/StatusColor.js";
+import {internEvaluationColor} from "../../../utils/roles/InternEvaluationRole.js";
+import {evaluationFilePath} from "../../../routes/AppRoutes.jsx";
+
+function InternEvaluationCard({
+                                  evaluation = {},
+                                  onSave,
+                                  onSign,
+                                  dark = false,
+                                  devMode = false,
+                                  filterColor = ALL,
+                                  role,
+                              }) {
+    const {t} = useTranslation();
+    const [isSigning, setIsSigning] = useState(false);
+
+    const source = evaluation ?? {};
+    const normalizedEvaluation = createInitialInternEvaluation(source.form ?? {});
+
+    const isSigned = Boolean(source.signedAt);
+    const isCompleted = Boolean(source.complete);
+    const statusKey = isSigned || isCompleted ? "APPROVED" : "PENDING";
+    const readOnly = isSigned || !role?.can.fill;
+
+    const cardClasses = getInternshipCardClasses(dark, borderStatusOf(filterColor));
+    const badgeClasses = getInternshipCardClasses(
+        dark,
+        internEvaluationColor(source) === "GREEN" ? "APPROVED" : "PENDING"
+    );
+
+    const studentLabel =
+        source.studentName ||
+        source.internName ||
+        t("internEvaluation.card.unassignedIntern");
+
+    const datesLabel =
+        source.internshipStartDate && source.internshipEndDate
+            ? `${source.internshipStartDate} – ${source.internshipEndDate}`
+            : source.internshipTitle || t("internEvaluation.card.pendingPeriod");
+
+    const handleSave = async (payload) => {
+        const result = await onSave?.({...payload, id: source.id ?? payload.id});
+        return result ?? {success: false};
+    };
+
+    const handleSignSubmit = async ({termsAccepted, password}) => {
+        if (!onSign) return {success: false};
+        return onSign(source.id, evaluation, {termsAccepted, password});
+    };
+
+    return (
+        <article className={`${cardClasses.card} space-y-5!`}>
+            {/* Header */}
+            <div className={cardClasses.topRow}>
+                <div className="min-w-0 flex-1">
+                    <h3 className={cardClasses.title}>{studentLabel}</h3>
+                    <p className={cardClasses.description}>
+                        {source.internshipTitle ? `${source.internshipTitle} • ` : ""}
+                        {datesLabel}
+                    </p>
+                    <p className={cardClasses.description}>
+                        {isSigned
+                            ? t("internEvaluation.card.signedAt", {date: source.signedAt})
+                            : source.updatedAt
+                                ? t("internEvaluation.card.savedAt", {date: source.updatedAt})
+                                : t("internEvaluation.card.toFill")}
+                    </p>
+                </div>
+
+                <span className={badgeClasses.statusBadge(statusKey)}>
+                    {isSigned
+                        ? t("internEvaluation.status.signed")
+                        : isCompleted
+                            ? t("internEvaluation.status.completed")
+                            : source.updatedAt
+                                ? t("internEvaluation.status.saved")
+                                : t("internEvaluation.status.toFill")}
+                </span>
+            </div>
+
+            {/* The form is always visible (read-only once signed, or for the manager) */}
+            <InternEvaluationForm
+                initialData={normalizedEvaluation}
+                dark={dark}
+                readOnly={readOnly}
+                onSubmit={handleSave}
+                extraActions={!isSigning && (
+                    <InternEvaluationActions
+                        dark={dark}
+                        role={role}
+                        isSigned={isSigned}
+                        isCompleted={isCompleted}
+                        onSign={() => setIsSigning(true)}
+                    />
+                )}
+            />
+
+            {/* Sign form */}
+            {isSigning && !isSigned && isCompleted && (
+                <SignForm
+                    dark={dark}
+                    devMode={devMode}
+                    onSubmit={handleSignSubmit}
+                    onClose={() => setIsSigning(false)}
+                    i18nPrefix="internEvaluation"
+                    fallbackErrorKey="internEvaluation.sign.errorFailed"
+                />
+            )}
+
+            {/* Download (only once signed) */}
+            {isSigned && role?.can.openFile && (
+                <div className={`${cardClasses.detailsRow} justify-end`}>
+                    <Button
+                        as={Link}
+                        to={evaluationFilePath(role.filePath, evaluation.id)}
+                        state={{studentName: evaluation.studentName}}
+                        tone="accent"
+                        lockTone
+                        dark={dark}
+                        icon="download"
+                    >
+                        {t("internEvaluation.file.open")}
+                    </Button>
+                </div>
+            )}
+        </article>
+    );
+}
+
+export default InternEvaluationCard;

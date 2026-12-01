@@ -24,7 +24,12 @@ import {Link} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import Button from "../../../styles/ui/Button.jsx";
 import Icon from "../../../styles/ui/Icon.jsx";
-import {getCvDocumentsClasses, getInternshipCardClasses} from "../../../styles/theme/AppStyles.jsx";
+import {
+    getCvDocumentsClasses,
+    getDivider,
+    getInternshipCardClasses,
+    getMutedText
+} from "../../../styles/theme/AppStyles.jsx";
 import {CONTRACT_ROLES, canSign} from "../../../utils/roles/ContractRole.js";
 import {ALL, borderStatusOf} from "../../../utils/status/StatusColor.js";
 import SignContractForm from "./SignContractForm.jsx";
@@ -52,10 +57,11 @@ function SectionHeading({dark, children}) {
 
 // One party box: role, name, detail (like the three boxes of the PDF)
 function PartyBox({dark, role, name, detail}) {
+    const muted = getMutedText(dark);
     return (
         <div
             className={`rounded-lg border-t-4 p-3 ${dark ? "border-sky-700 bg-slate-900/30" : "border-[#1f3a5f] bg-slate-50"}`}>
-            <p className={`text-xs font-bold uppercase tracking-wide ${dark ? "text-slate-400" : "text-gray-500"}`}>{role}</p>
+            <p className={`text-xs font-bold uppercase tracking-wide ${muted}`}>{role}</p>
             <p className="font-semibold wrap-break-word">{name}</p>
             <p className={`text-sm wrap-break-word ${dark ? "text-slate-400" : "text-gray-600"}`}>{detail}</p>
         </div>
@@ -88,7 +94,7 @@ function ContractCard({
     const s = getInternshipCardClasses(dark, borderStatusOf(filterColor));
     const th = getCvDocumentsClasses(dark);
     const bodyText = getBodyText(dark);
-
+    const muted = getMutedText(dark);
     const [signOpen, setSignOpen] = useState(false);
 
     const {internship} = contract;
@@ -146,16 +152,15 @@ function ContractCard({
     ];
 
     const hasActions = fullySigned || (!signedByMe && !signOpen);
-    const muted = dark ? "text-slate-400" : "text-gray-500";
     const warning = dark ? "text-red-400" : "text-red-600";
-    const rowBorder = dark ? "border-slate-700" : "border-gray-200";
-    const divider = `border-t pt-3 ${rowBorder}`;
+    const rowBorder = getDivider(dark, "-b");
+    const divider = `pt-3 ${getDivider(dark, "-t")}`;
 
     const renderSignature = ({key, name, signedAt}) => {
         const signed = Boolean(signedAt);
 
         return (
-            <tr key={key} className={`border-b ${rowBorder} last:border-b-0`}>
+            <tr key={key} className={`${rowBorder} last:border-b-0`}>
                 <td className="py-2 pr-3 font-semibold">{t(`managerContracts.parties.${key}`)}</td>
                 <td className="py-2 pr-3 wrap-break-word">{name ?? ""}</td>
                 <td className="py-2">
@@ -222,7 +227,7 @@ function ContractCard({
                 <SectionHeading dark={dark}>{t("managerContracts.sections.terms")}</SectionHeading>
                 <dl>
                     {terms.map(({key, value}) => (
-                        <div key={key} className={`grid grid-cols-[35%_1fr] gap-3 border-b py-2 ${rowBorder}`}>
+                        <div key={key} className={`grid grid-cols-[35%_1fr] gap-3 py-2 ${rowBorder}`}>
                             <dt className={`text-sm ${muted}`}>{t(`managerContracts.terms.${key}`)}</dt>
                             <dd className="text-sm font-semibold wrap-break-word">{value}</dd>
                         </div>
@@ -263,7 +268,7 @@ function ContractCard({
                 <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm">
                         <thead>
-                        <tr className={`border-b ${rowBorder} ${dark ? "text-sky-300" : "text-[#1f3a5f]"}`}>
+                        <tr className={`${rowBorder} ${dark ? "text-sky-300" : "text-[#1f3a5f]"}`}>
                             <th className="py-2 pr-3">{t("managerContracts.signatures.party")}</th>
                             <th className="py-2 pr-3">{t("managerContracts.signatures.name")}</th>
                             <th className="py-2">{t("managerContracts.signatures.status")}</th>

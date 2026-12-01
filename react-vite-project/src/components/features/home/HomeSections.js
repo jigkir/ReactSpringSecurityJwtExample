@@ -26,6 +26,10 @@ import {
     getUsers,
 } from "../../shared/core/api/Api.jsx";
 import {EVALUATION_ROLES, evaluationColor} from "../../../utils/roles/EvaluationRole.js";
+import {
+    INTERN_EVALUATION_ROLES,
+    internEvaluationColor
+} from "../../../utils/roles/InternEvaluationRole.js";
 
 
 export const LOAD_FAILED = "LOAD_FAILED";
@@ -70,6 +74,8 @@ const WITHOUT_REFUSED = [COLOR.YELLOW, COLOR.GREEN];
 const asList = (data) => (Array.isArray(data) ? data : []);
 const loadEvaluations = (role) => async ({sessionId}) =>
     asList(await role.fetchList(sessionId)).map(evaluationColor);
+const loadInternEvaluations = (role) => async ({sessionId}) =>
+    asList(await role.fetchList(sessionId)).map(internEvaluationColor);
 
 const isVisible = (doc) => (doc.visibility ?? "VISIBLE") === "VISIBLE";
 
@@ -175,6 +181,15 @@ const buildHomeCards = () => ({
         scoped: true,
         colors: CONTRACT_COLORS,
         load: loadContracts,
+    },
+    [PATHS.EMPLOYER_EVALUATIONS]: {
+        icon: "share_reviews",
+        page: "employerInternEvaluations",
+        titleKey: "home.employerInternEvaluationsLink",
+        param: "status",
+        scoped: true,
+        colors: CONTRACT_COLORS,
+        load: loadInternEvaluations(INTERN_EVALUATION_ROLES.EMPLOYER),
     },
 
 

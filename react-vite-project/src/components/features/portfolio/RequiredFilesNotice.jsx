@@ -9,10 +9,11 @@
 
 import {useTranslation} from "react-i18next";
 import Icon from "../../../styles/ui/Icon.jsx";
+import {getSecondaryMutedText} from "../../../styles/theme/AppStyles.jsx";
 
 function RequiredFilesNotice({dark}) {
     const {t} = useTranslation();
-    const muted = dark ? "text-slate-300" : "text-gray-700";
+    const secondaryMuted = getSecondaryMutedText(dark);
 
     return (
         <section role="status"
@@ -22,7 +23,7 @@ function RequiredFilesNotice({dark}) {
                 <Icon name="upload_file" size={28} className="text-indigo-500 shrink-0"/>
                 <div className="min-w-0 flex-1">
                     <h2 className="text-lg font-bold">{t("portfolio.onboarding.title")}</h2>
-                    <p className={`text-sm mt-1 ${muted}`}>{t("portfolio.onboarding.intro")}</p>
+                    <p className={`text-sm mt-1 ${secondaryMuted}`}>{t("portfolio.onboarding.intro")}</p>
                 </div>
             </div>
 

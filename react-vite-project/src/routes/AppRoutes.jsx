@@ -55,6 +55,8 @@ import EvaluationFile from "../components/features/evaluations/EvaluationFile.js
 import WorkplaceEvaluationsManager from "../components/page/manager/Evaluations.jsx";
 import WorkplaceEvaluations from "../components/page/teacher/Evaluations.jsx";
 import {generatePath} from "react-router-dom";
+import InternEvaluation from "../components/page/employer/InternEvaluation.jsx";
+import InternEvaluationFile from "../components/features/evaluations/InternEvaluationFile.jsx";
 
 export const ROLE = {
     STUDENT: "STUDENT",
@@ -109,6 +111,8 @@ export const PATHS = {
     EMPLOYER_INTERVIEWS: "/employer/interviews",
     EMPLOYER_CONTRACTS: "/employer/contracts",
     EMPLOYER_CONTRACT: "/employer/contracts/:id",
+    EMPLOYER_EVALUATIONS: "/employer/evaluations",
+    EMPLOYER_EVALUATION: "/employer/evaluations/:id",
 
     // Anything else
     NOT_FOUND: "*",
@@ -132,6 +136,7 @@ export const ROUTES = [
 
     // ───────── Any logged-in role ─────────
     {path: PATHS.HOME, roles: ALL_ROLES, element: () => <Home/>},
+
 
     // ───────── Student ─────────
     {
@@ -230,7 +235,14 @@ export const ROUTES = [
         home: [ROLE.EMPLOYER],
         element: () => <EmployerContracts/>
     },
+    {
+        path: PATHS.EMPLOYER_EVALUATIONS, roles: [ROLE.EMPLOYER], nav: {EMPLOYER: "navbar.evaluations"},
+        home: [ROLE.EMPLOYER],
+        element: () => <InternEvaluation/>
+    },
     {path: PATHS.EMPLOYER_CONTRACT, roles: [ROLE.EMPLOYER], element: () => <ContractFile/>},
+    {path: PATHS.EMPLOYER_EVALUATION, roles: [ROLE.EMPLOYER], element: () => <InternEvaluationFile/>},
+
 
     // ───────── Anything else ─────────
     {path: PATHS.NOT_FOUND, element: () => <Navigate to={PATHS.ROOT} replace/>},

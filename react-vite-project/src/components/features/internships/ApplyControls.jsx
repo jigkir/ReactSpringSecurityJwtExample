@@ -7,6 +7,7 @@ import PortfolioPanel from "../portfolio/PortfolioPanel.jsx";
 import {applyForInternship, updateApplicationCV} from "../../shared/core/api/Api.jsx";
 import SentDocuments from "./SentDocuments.jsx";
 import {PATHS} from "../../../routes/AppRoutes.jsx";
+import {getDivider} from "../../../styles/theme/AppStyles.jsx";
 
 const HTTP_CONFLICT = 409;
 const READ_BY_EMPLOYER = "READ";
@@ -144,8 +145,8 @@ function ApplyControls({
                 {application && <SentDocuments application={application} dark={dark}/>}
                 {/* Separator between the sent documents ("Preview CV"...) and the apply / edit button */}
                 {application ? (
-                    <div className={`flex w-full flex-wrap items-center justify-end gap-2 pt-3 border-t ${
-                        dark ? "border-slate-700" : "border-gray-200"}`}>
+                    <div className={`flex w-full flex-wrap items-center justify-end gap-2 pt-3 ${
+                        getDivider(dark, "-t")}`}>
                         {messages}
                         {actionButton}
                     </div>

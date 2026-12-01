@@ -63,10 +63,9 @@ function ApplicationCard({
     const [interviewLoading, setInterviewLoading] = useState(true);
     const [interviewError, setInterviewError] = useState(false);
     const openDocs = useToggleSet();
-    const interviewLabel =
-        isInterviewSelectOpen
-            ? t("employerInternship.closeInterviewPicker")
-            : (interview == null ? t("employerInternship.openInterviewPicker") : t("employerInternship.editInterviewPicker"));
+    const interviewLabel = interview == null
+        ? t("employerInternship.openInterviewPicker")
+        : t("employerInternship.editInterviewPicker");
 
     const hasCoverLetter = application.coverLetterId != null;
     const hasTranscript = application.transcriptId != null;
@@ -106,13 +105,10 @@ function ApplicationCard({
         };
     }, [application.id, isInterviewSelectOpen]);
 
-    const onToggleInterviewPicker = () => {
-        if (!isInterviewSelectOpen) {
-            setInterviewLoading(true);
-            setInterviewError(false);
-        }
-
-        setIsInterviewSelectOpen((prev) => !prev);
+    const openInterviewPicker = () => {
+        setInterviewLoading(true);
+        setInterviewError(false);
+        setIsInterviewSelectOpen(true);
     };
 
     const onCancelInterview = async () => {
@@ -202,16 +198,17 @@ function ApplicationCard({
                         <div className="flex flex-col items-stretch gap-2 w-full sm:w-auto sm:ml-auto sm:min-w-52">
                             {!isHired && (
                                 <>
-                                    <Button
-                                        tone={isInterviewSelectOpen ? "danger" : (interview !== null ? "warning" : "accent")}
-                                        dark={dark}
-                                        className="w-full"
-                                        icon={isInterviewSelectOpen ? "close" : (interview !== null ? "edit" : "send")}
-                                        onClick={onToggleInterviewPicker}
-                                        aria-expanded={isInterviewSelectOpen}
-                                    >
-                                        {interviewLabel}
-                                    </Button>
+                                    {!isInterviewSelectOpen && (
+                                        <Button
+                                            tone={interview !== null ? "warning" : "accent"}
+                                            dark={dark}
+                                            className="w-full"
+                                            icon={interview !== null ? "edit" : "send"}
+                                            onClick={openInterviewPicker}
+                                        >
+                                            {interviewLabel}
+                                        </Button>
+                                    )}
                                     {interview !== null && interview.interviewStatus !== "CANCELLED" && (
                                         <Button
                                             tone={"danger"}

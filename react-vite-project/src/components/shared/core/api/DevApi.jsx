@@ -20,3 +20,10 @@ export async function devSignContract(contractId, email) {
 export async function devSignWorkplaceEvaluation(evaluationId, email) {
     return handleResponse(await fetcher(`dev/workplace-evaluations/${evaluationId}/signature?email=${encodeURIComponent(email)}`, {method: "PUT"}))
 }
+
+export async function devSignEmployerInternEvaluation(evaluationId, email) {
+    const query = email ? `?email=${encodeURIComponent(email)}` : "";
+    return handleResponse(await fetcher(`dev/intern-evaluations/${evaluationId}/signature${query}`, {
+        method: "PUT",
+    }));
+}

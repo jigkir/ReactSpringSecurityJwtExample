@@ -16,6 +16,7 @@ import {getDocumentFile} from "../../shared/core/api/Api.jsx";
 import {blobUrlFromFile} from "../../../utils/documents/Documents.js";
 import {DOC_TYPES} from "../../../utils/documents/DocumentTypes.js";
 import {useToggleSet} from "../../../utils/hooks/useToggleSet.js";
+import {getMutedText} from "../../../styles/theme/AppStyles.jsx";
 
 // One stable function per type, so an open preview is never reloaded by a re-render
 
@@ -35,7 +36,7 @@ function SentDocuments({application, dark}) {
 
     if (docs.length === 0) return null;
 
-    const muted = dark ? "text-slate-400" : "text-gray-500";
+    const muted = getMutedText(dark);
 
     return (
         <section className="flex w-full flex-col gap-3 text-left">

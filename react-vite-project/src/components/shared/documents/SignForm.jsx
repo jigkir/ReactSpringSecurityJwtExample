@@ -1,7 +1,7 @@
 import {useId, useState} from "react";
 import {useTranslation} from "react-i18next";
 import Button from "../../../styles/ui/Button.jsx";
-import {getAuthClasses, getInternshipFormClasses} from "../../../styles/theme/AppStyles.jsx";
+import {getAuthClasses, getInternshipFormClasses, getSecondaryMutedText} from "../../../styles/theme/AppStyles.jsx";
 import {PasswordField, translateWarning} from "../../../utils/forms/CommonFields.jsx";
 
 function SignForm({dark, devMode = false, onSubmit, onClose, i18nPrefix, fallbackErrorKey}) {
@@ -33,13 +33,13 @@ function SignForm({dark, devMode = false, onSubmit, onClose, i18nPrefix, fallbac
         onClose();
     };
 
-    const muted = dark ? "text-slate-300" : "text-gray-700";
+    const secondaryMuted = getSecondaryMutedText(dark);
     return (
         <form onSubmit={handleSubmit} noValidate aria-busy={submitting}
               className={`space-y-4 rounded-lg border p-4 ${dark ? "border-slate-700 bg-slate-900/30" : "border-gray-200 bg-gray-50"}`}>
             <h4 className={`text-base font-semibold ${dark ? "text-white" : "text-gray-900"}`}>{t(`${i18nPrefix}.sign.title`)}</h4>
             {error && <div className={s.errorBanner} role="alert"><span>{translateWarning(t, error)}</span></div>}
-            <label htmlFor={termsId} className={`flex cursor-pointer items-start gap-2 text-sm font-medium ${muted}`}>
+            <label htmlFor={termsId} className={`flex cursor-pointer items-start gap-2 text-sm font-medium ${secondaryMuted}`}>
                 <input id={termsId} type="checkbox" checked={termsAccepted} disabled={submitting}
                        onChange={(event) => {
                            setTermsAccepted(event.target.checked);
