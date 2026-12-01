@@ -192,6 +192,8 @@
     "count_other": "{{count}} étudiants",
     "empty": "Aucun étudiant trouvé.",
     "unknown": "Non disponible",
+    "loading": "Chargement des étudiants...",
+    "loadError": "Impossible de charger les statuts des étudiants.",
     "accountStatuses": {
       "PENDING": "En attente",
       "APPROVED": "Approuvé",
