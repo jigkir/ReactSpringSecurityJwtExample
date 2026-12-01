@@ -274,7 +274,7 @@ const buildHomeCards = () => ({
         titleKey: "home.teacherEvaluationsLink",
         param: "status",
         scoped: true,
-        colors: CONTRACT_COLORS,
+        colors: STATUS_COLORS,
         load: loadEvaluations(EVALUATION_ROLES.TEACHER),
     },
 });
@@ -359,7 +359,10 @@ const managerSpotlight = (colorsByPage) => {
 };
 
 
-const teacherSpotlight = (colorsByPage) => pagesWithToDo(colorsByPage, [[PATHS.TEACHER_EVALUATIONS, COLOR.YELLOW]]);
+const teacherSpotlight = (colorsByPage) => pagesWithToDo(colorsByPage, [
+    [PATHS.TEACHER_EVALUATIONS, COLOR.RED],
+    [PATHS.TEACHER_EVALUATIONS, COLOR.YELLOW],
+]).slice(0, 1);
 
 const SPOTLIGHT_BY_ROLE = {
     STUDENT: studentSpotlight,
