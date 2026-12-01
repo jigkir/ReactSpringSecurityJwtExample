@@ -6,20 +6,21 @@ import Button from "../../../styles/ui/Button.jsx";
 import Badge from "../../../styles/ui/Badge.jsx";
 import PdfPreview from "../../shared/documents/PdfPreview.jsx";
 import InterviewPicker from "../interviews/InterviewPicker.jsx";
+import {Link} from "react-router-dom";
 import {
-    cancelInterview,
     createInterview,
     getApplicationCoverLetter,
     getApplicationTranscript,
-    getEmployerInterviewsByApplicationId,
-    updateInterview
+    getEmployerInterviewsByApplicationId
 } from "../../shared/core/api/Api.jsx";
+import {PATHS} from "../../../routes/AppRoutes.jsx";
 import {blobUrlFromFile} from "../../../utils/documents/Documents.js";
 import {useToggleSet} from "../../../utils/hooks/useToggleSet.js";
 import {ALL, borderStatusOf} from "../../../utils/status/StatusColor.js";
 
 const COVER_LETTER = "COVER_LETTER";
 const TRANSCRIPT = "TRANSCRIPT";
+const SCHEDULED = "SCHEDULED";
 
 const CONSENT_PILL = {
     PENDING: {status: "PENDING", icon: "hourglass_bottom"},
@@ -64,9 +65,6 @@ function ApplicationCard({
     const [interviewLoading, setInterviewLoading] = useState(true);
     const [interviewError, setInterviewError] = useState(false);
     const openDocs = useToggleSet();
-    const interviewLabel = interview == null
-        ? t("employerInternship.openInterviewPicker")
-        : t("employerInternship.editInterviewPicker");
 
     const hasCoverLetter = application.coverLetterId != null;
     const hasTranscript = application.transcriptId != null;
@@ -92,7 +90,7 @@ function ApplicationCard({
                     throw new Error("Invalid interviews response");
                 }
 
-                setInterview(interviews.at(-1) ?? null);
+                setInterview(interviews.find((item) => item.interviewStatus === SCHEDULED) ?? null);
             })
             .catch(() => {
                 if (active) setInterviewError(true);
@@ -113,28 +111,9 @@ function ApplicationCard({
         setIsInterviewSelectOpen(true);
     };
 
-    const onCancelInterview = async () => {
-        try {
-            if (interview !== null) {
-                await cancelInterview(interview.id);
-                const interviews = await getEmployerInterviewsByApplicationId(application.id);
-                setInterview(
-                    (Array.isArray(interviews) ? interviews : [])
-                        .filter(i => i.interviewStatus !== "CANCELLED").at(-1) ?? null);
-            }
-            return {success: true};
-        } catch (err) {
-            return {success: false, message: err.i18n ?? {key: "postInternship.createGenericError"}};
-        }
-    }
-
     const handleSendOffer = async (payload) => {
         try {
-            if (interview !== null) {
-                await updateInterview(interview.id, payload);
-            } else {
-                await createInterview(application.id, payload);
-            }
+            await createInterview(application.id, payload);
             onInterviewSent?.(application.id);
             return {success: true};
         } catch (err) {
@@ -200,26 +179,28 @@ function ApplicationCard({
                         <div className="flex flex-col items-stretch gap-2 w-full sm:w-auto sm:ml-auto sm:min-w-52">
                             {!isHired && (
                                 <>
-                                    {!isInterviewSelectOpen && (
+                                    {interview !== null && (
                                         <Button
-                                            tone={interview !== null ? "warning" : "accent"}
+                                            as={Link}
+                                            to={`${PATHS.EMPLOYER_INTERVIEWS}#interview-${interview.id}`}
+                                            tone="notice"
+                                            lockTone
                                             dark={dark}
                                             className="w-full"
-                                            icon={interview !== null ? "edit" : "send"}
-                                            onClick={openInterviewPicker}
+                                            icon="event"
                                         >
-                                            {interviewLabel}
+                                            {t("employerInternship.viewInterview")}
                                         </Button>
                                     )}
-                                    {interview !== null && interview.interviewStatus !== "CANCELLED" && (
+                                    {interview === null && !isInterviewSelectOpen && (
                                         <Button
-                                            tone={"danger"}
+                                            tone="accent"
                                             dark={dark}
                                             className="w-full"
-                                            icon={"close"}
-                                            onClick={onCancelInterview}
+                                            icon="send"
+                                            onClick={openInterviewPicker}
                                         >
-                                            {t("employerInternship.cancelInterview")}
+                                            {t("employerInternship.openInterviewPicker")}
                                         </Button>
                                     )}
                                 </>
@@ -280,7 +261,6 @@ function ApplicationCard({
                                     dark={dark}
                                     onClose={() => setIsInterviewSelectOpen(false)}
                                     onSendOffer={handleSendOffer}
-                                    interview={interview}
                                 />
                             )}
                         </div>

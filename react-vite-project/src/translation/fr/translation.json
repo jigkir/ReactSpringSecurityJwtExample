@@ -633,6 +633,7 @@
   },
   "employerInternship": {
     "openInterviewPicker": "Convoquer en entrevue",
+    "viewInterview": "Voir les détails de l'entrevue",
     "editInterviewPicker": "Modifier la convocation",
     "cancelInterview": "Annuler l'entrevue"
   },
