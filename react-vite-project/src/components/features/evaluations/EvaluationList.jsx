@@ -5,6 +5,7 @@ import {getPostInternshipClasses} from "../../../styles/theme/AppStyles.jsx";
 import {getAuthClasses} from "../../../styles/theme/AppStyles.jsx";
 import {useDevMode} from "../../shared/core/dev/DevMode.jsx";
 import {useLoadedList} from "../../../utils/hooks/useLoadedList.js";
+import {useDelayedReorder} from "../../../utils/hooks/useDelayedReorder.js";
 import {StatusColorSelect, useColorFilter} from "../../../utils/sorting/Sort.jsx";
 import {matchesColor} from "../../../utils/status/StatusColor.js";
 import EvaluationCard from "./EvaluationCard.jsx";
@@ -35,7 +36,7 @@ const EvaluationList = ({dark, user}) => {
         return role.fetchList(selectedSession.id);
     }, [selectedSession?.id, role]);
 
-    const {items, setItems, failed, reload} = useLoadedList(loadEvaluations);
+    const {items, failed, reload} = useLoadedList(loadEvaluations);
 
 
     const shown = useMemo(
@@ -43,6 +44,7 @@ const EvaluationList = ({dark, user}) => {
             ? sortEvaluations(items.filter((item) => matchesColor(evaluationColor(item), status)))
             : null),
         [items, status]);
+    const [displayed, listRef] = useDelayedReorder(shown, {source: items, resetKey: status});
 
     const handleSave = async (id, payload) => {
         try {
@@ -54,7 +56,7 @@ const EvaluationList = ({dark, user}) => {
             if (err?.status === 409 || err?.status === 404) await reload();
             let answer = err.body.comments
             let message
-            if (answer){
+            if (answer) {
                 message = answer?.charAt(0).toUpperCase() + answer?.slice(1)
             }
             return {
@@ -83,7 +85,7 @@ const EvaluationList = ({dark, user}) => {
         }
     };
 
-    const cards = (shown ?? []).map((evaluation) => (
+    const cards = (displayed ?? []).map((evaluation) => (
         <EvaluationCard
             key={evaluation.id}
             evaluation={evaluation}
@@ -111,7 +113,7 @@ const EvaluationList = ({dark, user}) => {
                 </Button>
             </div>
         );
-    } else if (shown === null) {
+    } else if (displayed === null) {
         body = (
             <p className={s.loadingText} aria-busy="true">
                 {t("workplaceEvaluation.loading")}
@@ -119,7 +121,7 @@ const EvaluationList = ({dark, user}) => {
         );
     } else if (items.length === 0) {
         body = <p className={s.emptyText}>{t("workplaceEvaluation.empty")}</p>;
-    } else if (shown.length === 0) {
+    } else if (displayed.length === 0) {
         body = <p className={s.emptyText}>{t("workplaceEvaluation.noMatch")}</p>;
     } else {
         body = cards;
@@ -144,7 +146,7 @@ const EvaluationList = ({dark, user}) => {
                                                ariaLabel={t("internshipFilters.statusAria")}/>
                         </div>
                     )}
-                    <div className="space-y-4">{body}</div>
+                    <div ref={listRef} className="space-y-4">{body}</div>
                 </div>
             </div>
         </div>

@@ -21,6 +21,7 @@ import {
     useNotifications
 } from "../../shared/notification/NotificationsProvider.jsx";
 import {usePolling} from "../../../utils/hooks/usePolling.js";
+import {useDelayedReorder} from "../../../utils/hooks/useDelayedReorder.js";
 import {useSession} from "../../../utils/session/useSession.js";
 import {useNewApplications} from "../../../utils/hooks/useNewApplications.js";
 
@@ -30,6 +31,11 @@ const compareApplications = (isNew) => (a, b) =>
 
 const canHireApplication = (application) =>
     application.employerDecision !== "INTERNSHIP_OFFERED" && application.employerDecision !== "REJECTED";
+
+function DelayedCards({items, source, resetKey, renderCard}) {
+    const [displayed, listRef] = useDelayedReorder(items, {source, resetKey});
+    return <div ref={listRef} className="space-y-3">{displayed.map(renderCard)}</div>;
+}
 
 function Applications({user}) {
     const {dark} = useOutletContext();
@@ -330,25 +336,28 @@ function Applications({user}) {
                         </p>
                     )}
 
-                    {group.apps.map((application) => (
-                        <ApplicationCard
-                            key={application.id}
-                            application={application}
-                            isNew={isNewApp(application)}
-                            dark={dark}
-                            filterColor={status}
-                            isPreviewOpen={openPreviewIds.includes(application.id)}
-                            onTogglePreview={() => togglePreview(application.id)}
-                            getUrl={getUrl}
-                            onInterviewSent={handleApplicationSeen}
-                            onDocumentOpened={handleApplicationSeen}
-                            showCvFileName={false}
-                            selectionMode={inHireMode}
-                            selected={selectedIds.includes(application.id)}
-                            onSelect={inHireMode ? toggleSelection : undefined}
-                            hiring={hiring}
-                        />
-                    ))}
+                    <DelayedCards items={group.apps}
+                        source={sessionApps.filter((a) => a.internshipId === group.id)}
+                        resetKey={JSON.stringify([search, status])}
+                        renderCard={(application) => (
+                            <ApplicationCard
+                                key={application.id}
+                                application={application}
+                                isNew={isNewApp(application)}
+                                dark={dark}
+                                filterColor={status}
+                                isPreviewOpen={openPreviewIds.includes(application.id)}
+                                onTogglePreview={() => togglePreview(application.id)}
+                                getUrl={getUrl}
+                                onInterviewSent={handleApplicationSeen}
+                                onDocumentOpened={handleApplicationSeen}
+                                showCvFileName={false}
+                                selectionMode={inHireMode}
+                                selected={selectedIds.includes(application.id)}
+                                onSelect={inHireMode ? toggleSelection : undefined}
+                                hiring={hiring}
+                            />
+                        )}/>
                 </section>
             );
         });

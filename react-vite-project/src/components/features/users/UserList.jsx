@@ -7,6 +7,7 @@ import {byStatusThen, StatusColorSelect, useColorFilter} from "../../../utils/so
 import {colorOf, matchesColor} from "../../../utils/status/StatusColor.js";
 import {getUserRole} from "../../../utils/roles/UserRole.js";
 import {useLoadedList} from "../../../utils/hooks/useLoadedList.js";
+import {useDelayedReorder} from "../../../utils/hooks/useDelayedReorder.js";
 
 const normalizeStatus = (status) => String(status ?? "").toUpperCase();
 
@@ -53,6 +54,9 @@ function UserList({user}) {
         .map((u) => ({...u, status: normalizeStatus(u.status) || undefined}))
         .filter((u) => matchesColor(colorOf(u.status), status))
         .sort(byUserStatus), [items, status]);
+    const [displayed, listRef] = useDelayedReorder(items === null ? null : sortedUsers, {
+        source: items?.map((u) => ({...u, status: normalizeStatus(u.status) || undefined})),
+        resetKey: status});
 
     let body;
     if (failed && items === null) {
@@ -60,7 +64,7 @@ function UserList({user}) {
     } else if (items === null) {
         body = <p className={s.loadingText}>{t("commonFields.loading")}</p>;
     } else {
-        body = sortedUsers.map((u) => (
+        body = displayed.map((u) => (
             <UserCard
                 key={u.id}
                 firstname={u.firstName}
@@ -77,7 +81,7 @@ function UserList({user}) {
 
     return (
         <div className={s.page}>
-            <div className={`${s.listSection} space-y-3`}>
+            <div ref={listRef} className={`${s.listSection} space-y-3`}>
                 <div className="flex justify-start">
                     <StatusColorSelect
                         dark={dark}

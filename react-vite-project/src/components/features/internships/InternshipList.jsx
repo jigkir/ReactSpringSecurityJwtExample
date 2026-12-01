@@ -22,6 +22,7 @@ import {getPostInternshipClasses} from "../../../styles/theme/AppStyles.jsx";
 import PageHeader from "../../shared/layout/PageHeader.jsx";
 import {TARGET_TYPE, useNotifications} from "../../shared/notification/NotificationsProvider.jsx";
 import {useLoadedList} from "../../../utils/hooks/useLoadedList.js";
+import {useDelayedReorder} from "../../../utils/hooks/useDelayedReorder.js";
 import {useCloseNotificationsOfItems} from "../../../utils/hooks/useCloseNotificationsOfItems.js";
 import {useMarkViewedOnLeave} from "../../../utils/hooks/useMarkViewedOnLeave.js";
 import {useSession} from "../../../utils/session/useSession.js";
@@ -72,6 +73,9 @@ function InternshipList({audience}) {
     const shown = useMemo(
         () => (role.can.apply ? orderByApplication(visible, applications.appliedIds) : visible),
         [role, visible, applications.appliedIds]);
+    const [displayed, listRef] = useDelayedReorder(internships === null ? null : shown, {source: internships,
+        resetKey: JSON.stringify([filters.search, filters.status, filters.discipline, filters.sort,
+            filters.applied, applications.cvs !== null])});
 
     useMarkViewedOnLeave(role.can.apply ? shown.filter((i) => !i.viewed).map((i) => i.id) : NONE);
 
@@ -198,13 +202,13 @@ function InternshipList({audience}) {
                     <InternshipFilters dark={dark} filters={filters} statusPage={role.statusPage} {...role.toolbar}/>
                 )}
 
-                <div className={s.scrollArea}>
+                <div ref={listRef} className={s.scrollArea}>
                     {locksFailed && <p className={s.errorText}>{t("postInternship.countError")}</p>}
                     {editor.actionError && <p className={s.errorText} role="alert">{t(editor.actionError)}</p>}
                     {reviewError && <p className={s.errorText} role="alert">{t(reviewError)}</p>}
                     <InternshipListBody s={s} dark={dark} items={internships} failed={failed}
-                                        visibleCount={shown.length} keys={role.listKeys} onRetry={reload}>
-                        {shown.map(renderCard)}
+                                        visibleCount={displayed?.length ?? 0} keys={role.listKeys} onRetry={reload}>
+                        {(displayed ?? []).map(renderCard)}
                     </InternshipListBody>
                 </div>
             </div>

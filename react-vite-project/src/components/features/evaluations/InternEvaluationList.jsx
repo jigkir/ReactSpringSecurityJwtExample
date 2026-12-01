@@ -4,6 +4,7 @@ import Button from "../../../styles/ui/Button.jsx";
 import {getPostInternshipClasses, getAuthClasses} from "../../../styles/theme/AppStyles.jsx";
 import {useDevMode} from "../../shared/core/dev/DevMode.jsx";
 import {useLoadedList} from "../../../utils/hooks/useLoadedList.js";
+import {useDelayedReorder} from "../../../utils/hooks/useDelayedReorder.js";
 import {StatusColorSelect, useColorFilter} from "../../../utils/sorting/Sort.jsx";
 import {matchesColor} from "../../../utils/status/StatusColor.js";
 import InternEvaluationCard from "./InternEvaluationCard.jsx";
@@ -54,6 +55,7 @@ const InternEvaluationList = ({dark, user}) => {
             : null),
         [items, status]
     );
+    const [displayed, listRef] = useDelayedReorder(shown, {source: items, resetKey: status});
 
     const handleSave = async (id, payload) => {
         try {
@@ -94,7 +96,7 @@ const InternEvaluationList = ({dark, user}) => {
         }
     };
 
-    const cards = (shown ?? []).map((evaluation) => (
+    const cards = (displayed ?? []).map((evaluation) => (
         <InternEvaluationCard
             key={evaluation.id}
             evaluation={evaluation}
@@ -122,7 +124,7 @@ const InternEvaluationList = ({dark, user}) => {
                 </Button>
             </div>
         );
-    } else if (shown === null) {
+    } else if (displayed === null) {
         body = (
             <p className={s.loadingText} aria-busy="true">
                 {t("internEvaluation.loading")}
@@ -130,7 +132,7 @@ const InternEvaluationList = ({dark, user}) => {
         );
     } else if (items.length === 0) {
         body = <p className={s.emptyText}>{t("internEvaluation.empty")}</p>;
-    } else if (shown.length === 0) {
+    } else if (displayed.length === 0) {
         body = <p className={s.emptyText}>{t("internEvaluation.noMatch")}</p>;
     } else {
         body = cards;
@@ -162,7 +164,7 @@ const InternEvaluationList = ({dark, user}) => {
                             />
                         </div>
                     )}
-                    <div className="space-y-4">{body}</div>
+                    <div ref={listRef} className="space-y-4">{body}</div>
                 </div>
             </div>
         </div>

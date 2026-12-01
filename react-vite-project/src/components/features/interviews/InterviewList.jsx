@@ -3,6 +3,7 @@ import {useLocation, useOutletContext} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import {getPostInternshipClasses} from "../../../styles/theme/AppStyles.jsx";
 import {useLoadedList} from "../../../utils/hooks/useLoadedList.js";
+import {useDelayedReorder} from "../../../utils/hooks/useDelayedReorder.js";
 import {ALL, matchesColor} from "../../../utils/status/StatusColor.js";
 import {StatusColorSelect, useColorFilter} from "../../../utils/sorting/Sort.jsx";
 import {getInterviewColor, sortInterviews} from "../../../utils/status/interviewStatus.js";
@@ -37,6 +38,8 @@ function InterviewList({user, audience}) {
                 && (type === ALL || item.meetingType === type);
         }));
     }, [items, search, status, type, role]);
+    const [displayed, listRef] = useDelayedReorder(visible,
+        {source: items, resetKey: JSON.stringify([search, status, type])});
 
     useEffect(() => {
         if (!items || !hash) return;
@@ -51,9 +54,9 @@ function InterviewList({user, audience}) {
                                        aria-busy="true">{t(role.can.accept ? "studentInterviews.loading" : "employerInterviews.loading")}</p>;
     else if (items.length === 0) body =
         <p className={s.emptyText}>{t(role.can.accept ? "studentInterviews.empty" : "employerInterviews.empty")}</p>;
-    else if (visible.length === 0) body =
+    else if (displayed.length === 0) body =
         <p className={s.emptyText}>{t(role.can.accept ? "studentInterviews.filters.noResults" : "employerInterviews.noMatch")}</p>;
-    else body = visible.map((item) => (
+    else body = displayed.map((item) => (
             <InterviewCard key={item.id} interview={item} dark={dark} locale={locale} hash={hash}
                            filterColor={status} role={role} reload={reload}/>
         ));
@@ -98,7 +101,7 @@ function InterviewList({user, audience}) {
                                            ariaLabel={t("employerInterviews.statusAria")}/>
                     </div>
                 )}
-                <div className={s.scrollArea}>{body}</div>
+                <div ref={listRef} className={s.scrollArea}>{body}</div>
             </div>
         </div>
     );

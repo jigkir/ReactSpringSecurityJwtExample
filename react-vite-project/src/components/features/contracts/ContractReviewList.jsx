@@ -38,6 +38,7 @@ import {
     useNotifications
 } from "../../shared/notification/NotificationsProvider.jsx";
 import {useLoadedList} from "../../../utils/hooks/useLoadedList.js";
+import {useDelayedReorder} from "../../../utils/hooks/useDelayedReorder.js";
 import {useSession} from "../../../utils/session/useSession.js";
 import {getContractRole} from "../../../utils/roles/ContractRole.js";
 import {StatusColorSelect, useColorFilter} from "../../../utils/sorting/Sort.jsx";
@@ -101,6 +102,7 @@ const ContractReviewList = ({dark, user}) => {
             matchesColor(contract[signedAtField] ? COLOR.GREEN : COLOR.YELLOW, status));
         return sortContracts(list, signedAtField);
     }, [contracts, status, signedAtField]);
+    const [displayed, listRef] = useDelayedReorder(shown, {source: contracts, resetKey: status});
 
     // Returns {success: true} or {success: false, message: {key}} (the form displays it)
     const handleSign = async (contract, {termsAccepted, password}) => {
@@ -121,7 +123,7 @@ const ContractReviewList = ({dark, user}) => {
         }
     };
 
-    const cards = (shown ?? []).map((contract) => (
+    const cards = (displayed ?? []).map((contract) => (
         <ContractCard
             key={contract.id}
             contract={contract}
@@ -143,11 +145,11 @@ const ContractReviewList = ({dark, user}) => {
                 </Button>
             </div>
         );
-    } else if (shown === null) {
+    } else if (displayed === null) {
         body = <p className={s.emptyText} aria-busy="true">{t("managerContracts.loading")}</p>;
     } else if (contracts.length === 0) {
         body = <p className={s.emptyText}>{t("managerContracts.empty")}</p>;
-    } else if (shown.length === 0) {
+    } else if (displayed.length === 0) {
         body = <p className={s.emptyText}>{t("managerContracts.noMatch")}</p>;
     } else {
         body = cards;
@@ -170,7 +172,7 @@ const ContractReviewList = ({dark, user}) => {
                                            ariaLabel={t("managerContracts.statusAria")}/>
                     </div>
                 )}
-                <div className={s.scrollArea}>{body}</div>
+                <div ref={listRef} className={s.scrollArea}>{body}</div>
             </div>
         </div>
     );
