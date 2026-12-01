@@ -147,14 +147,14 @@ function EvaluationForm({
                             className="w-full min-w-[760px] table-fixed border-collapse"
                         >
                             <colgroup>
-                                <col style={{width: "34%"}} />
+                                <col style={{width: "34%"}}/>
                                 {EVALUATION_RATINGS.map((rating) => (
-                                    <col key={rating} style={{width: "13.2%"}} />
+                                    <col key={rating} style={{width: "13.2%"}}/>
                                 ))}
                             </colgroup>
                             <thead>
                             <tr className="border-b border-slate-700/60">
-                                <th scope="col" className="px-3 py-3 text-left" />
+                                <th scope="col" className="px-3 py-3 text-left"/>
                                 {EVALUATION_RATINGS.map((rating) => (
                                     <th
                                         key={rating}
@@ -179,7 +179,8 @@ function EvaluationForm({
                                         >
                                             <span id={`evaluation-criterion-${key}`}>{criterionLabel}</span>
                                             {errors[`criteria.${key}`] && (
-                                                <span className="mt-1 block text-xs font-normal text-red-500" role="alert">
+                                                <span className="mt-1 block text-xs font-normal text-red-500"
+                                                      role="alert">
                                                         {t(errors[`criteria.${key}`])}
                                                     </span>
                                             )}
@@ -208,7 +209,8 @@ function EvaluationForm({
                                                         }}
                                                     />
                                                     {errors.hourlySalary && (
-                                                        <span className="mt-1 block text-xs font-normal text-red-500" role="alert">
+                                                        <span className="mt-1 block text-xs font-normal text-red-500"
+                                                              role="alert">
                                                                 {t(errors.hourlySalary)}
                                                             </span>
                                                     )}
@@ -220,7 +222,8 @@ function EvaluationForm({
                                                         {t("workplaceEvaluation.supervisionHours.title")}
                                                     </legend>
                                                     {["month1", "month2", "month3"].map((month) => (
-                                                        <label key={month} className="flex items-center gap-2 text-xs font-normal">
+                                                        <label key={month}
+                                                               className="flex items-center gap-2 text-xs font-normal">
                                                                 <span className="min-w-20">
                                                                     {t(`workplaceEvaluation.supervisionHours.${month}`)}
                                                                 </span>
@@ -251,7 +254,8 @@ function EvaluationForm({
                                                         </label>
                                                     ))}
                                                     {errors.supervisionHoursPerWeek && (
-                                                        <span className="block text-xs font-normal text-red-500" role="alert">
+                                                        <span className="block text-xs font-normal text-red-500"
+                                                              role="alert">
                                                                 {t(errors.supervisionHoursPerWeek)}
                                                             </span>
                                                     )}
@@ -259,7 +263,8 @@ function EvaluationForm({
                                             )}
                                         </th>
                                         {EVALUATION_RATINGS.map((rating) => (
-                                            <td key={rating} className="px-2 py-3 text-center align-middle">
+                                            <td key={rating}
+                                                className={`px-2 py-3 text-center ${extra ? "align-top" : "align-middle"}`}>
                                                 <input
                                                     type="checkbox"
                                                     name={`criterion-${key}`}
