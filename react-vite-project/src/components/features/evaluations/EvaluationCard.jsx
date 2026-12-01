@@ -157,7 +157,7 @@ function EvaluationCard({
                     <Button
                         as={Link}
                         to={evaluationFilePath(role.filePath, source.id)}
-                        state={{studentName: internLabel}}
+                        state={{studentName: studentLabel}}
                         tone="accent"
                         lockTone
                         dark={dark}

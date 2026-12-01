@@ -115,7 +115,9 @@ function EvaluationForm({
         try {
             const payload = buildEvaluationPayload(formData);
             const result = await onSubmit(payload);
-            if (!result?.success) {
+            if (result?.success) {
+                setFormData(createInitialEvaluation(payload));
+            } else {
                 if (result?.fieldErrors && typeof result.fieldErrors === "object") {
                     setErrors(result.fieldErrors);
                 }
@@ -445,11 +447,9 @@ function EvaluationForm({
                             {t("workplaceEvaluation.cancel")}
                         </Button>
                     )}
-                    {(isDirty || !isCompleted) && (
-                        <Button type="submit" tone="success" dark={dark} icon="check" disabled={submitting}>
-                            {submitting ? t("workplaceEvaluation.submitting") : t("workplaceEvaluation.submit")}
-                        </Button>
-                    )}
+                    <Button type="submit" tone="success" dark={dark} icon="check" disabled={submitting || !isDirty}>
+                        {submitting ? t("workplaceEvaluation.saving") : t("workplaceEvaluation.saveChanges")}
+                    </Button>
                     {!isDirty && extraActions}
                 </div>
             )}

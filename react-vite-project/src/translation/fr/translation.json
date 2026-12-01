@@ -928,8 +928,8 @@
   },
   "workplaceEvaluation": {
     "selectPlaceholder": "-- Sélectionner --",
-    "submit": "Soumettre l'évaluation",
-    "submitting": "Envoi en cours...",
+    "saveChanges": "Enregistrer les modifications",
+    "saving": "Enregistrement...",
     "cancel": "Annuler",
     "ratings": {
       "TOTALLY_AGREE": "Totalement en accord",

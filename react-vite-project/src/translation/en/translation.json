@@ -928,8 +928,8 @@
   },
   "workplaceEvaluation": {
     "selectPlaceholder": "-- Select --",
-    "submit": "Submit evaluation",
-    "submitting": "Submitting...",
+    "saveChanges": "Save changes",
+    "saving": "Saving...",
     "cancel": "Cancel",
     "ratings": {
       "TOTALLY_AGREE": "Totally agree",
