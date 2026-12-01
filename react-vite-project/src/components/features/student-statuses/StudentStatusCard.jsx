@@ -1,14 +1,7 @@
 import {useTranslation} from "react-i18next";
 import Icon from "../../../styles/ui/Icon.jsx";
-import {getCardBorder, getCvDocumentsClasses, getDivider, getStatusBorder} from "../../../styles/theme/AppStyles.jsx";
+import {getCardBorder, getCvDocumentsClasses, getDivider} from "../../../styles/theme/AppStyles.jsx";
 import {ALL, borderStatusOf} from "../../../utils/status/StatusColor.js";
-
-const ACCOUNT_TONES = {
-    PENDING: "PENDING",
-    APPROVED: "APPROVED",
-    REJECTED: "REJECTED",
-    INACTIVE: "NEUTRAL",
-};
 
 const INTERNSHIP_TONES = {
     NO_CV: "REJECTED",
@@ -62,6 +55,7 @@ function StudentStatusCard({student, dark, filterColor = ALL}) {
     return (
         <div className={`w-full rounded-xl shadow-sm p-4 space-y-3 ${cardBorder} ${
             dark ? "bg-slate-800" : "bg-white"}`}>
+
             <div>
                 <h3 className={s.title}>
                     {student.firstName} {student.lastName}
@@ -77,21 +71,8 @@ function StudentStatusCard({student, dark, filterColor = ALL}) {
             <div className={`pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 ${
                 getDivider(dark, "-t")
             }`}>
-                <div className="space-y-1">
-                    <p className={s.meta}>
-                        {t("studentStatuses.account")}
-                    </p>
 
-                    <StatusPill
-                        dark={dark}
-                        tone={ACCOUNT_TONES[student.accountStatus]}
-                        label={t(
-                            `studentStatuses.accountStatuses.${student.accountStatus}`,
-                            {defaultValue: t("studentStatuses.unknown")}
-                        )}
-                    />
-                </div>
-
+                {/* Internship status - left */}
                 <div className="space-y-1">
                     <p className={s.meta}>
                         {t("studentStatuses.internship")}
@@ -106,6 +87,21 @@ function StudentStatusCard({student, dark, filterColor = ALL}) {
                         )}
                     />
                 </div>
+
+                {/* Account status - right */}
+                {student.accountStatus === "PENDING" && (
+                    <div className="space-y-1">
+                        <p className={s.meta}>
+                            {t("studentStatuses.account")}
+                        </p>
+
+                        <StatusPill
+                            dark={dark}
+                            tone="PENDING"
+                            label={t("studentStatuses.accountStatuses.PENDING")}
+                        />
+                    </div>
+                )}
             </div>
         </div>
     );

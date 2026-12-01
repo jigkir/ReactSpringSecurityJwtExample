@@ -554,9 +554,14 @@ export async function assignTeacher(trackingId, teacherId) {
 // region Manager Student Statuses
 
 export async function getStudentStatuses() {
-    return handleResponse(
+    const students = await handleResponse(
         await fetcher("manager/student-status", {method: "GET"})
     );
+
+    return students.map((student) => ({
+        ...student,
+        accountStatus: student.accountStatus?.status,
+    }));
 }
 
 // endregion

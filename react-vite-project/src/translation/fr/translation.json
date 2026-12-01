@@ -198,10 +198,7 @@
     "loading": "Chargement des étudiants...",
     "loadError": "Impossible de charger les statuts des étudiants.",
     "accountStatuses": {
-      "PENDING": "En attente",
-      "APPROVED": "Approuvé",
-      "REJECTED": "Refusé",
-      "INACTIVE": "Accès expiré ou désactivé"
+      "PENDING": "Compte en attente d'activation"
     },
     "internshipStatuses": {
       "NO_CV": "Sans CV",
