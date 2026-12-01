@@ -1,31 +1,37 @@
-import {useCallback, useEffect, useState} from "react";
+import {useState} from "react";
 import {useTranslation} from "react-i18next";
-import {getInternshipTrackings, getAssignableTeachers, assignTeacher} from "../api/Api.jsx";
-import {usePolling} from "../../utils/usePolling.js";
+import {getInternshipTrackings, getAssignableTeachers, assignTeacher} from "../../shared/core/api/Api.jsx";
 import {useOutletContext} from "react-router-dom";
-import {getPostInternshipClasses} from "../../styles/AppStyles.jsx";
-import {COLOR, matchesColor} from "../../utils/StatusColor.js";
-import {StatusColorSelect, useColorFilter} from "../../utils/Sort.jsx";
-import UserCard from "./UserCard.jsx";
-import Button from "../../styles/Button.jsx";
+import {getPostInternshipClasses} from "../../../styles/theme/AppStyles.jsx";
+import {COLOR, matchesColor} from "../../../utils/status/StatusColor.js";
+import {compareId, reverse, StatusColorSelect, useColorFilter} from "../../../utils/sorting/Sort.jsx";
+import {getTrackingRole} from "../../../utils/roles/TrackingRole.js";
+import {useLoadedList} from "../../../utils/hooks/useLoadedList.js";
+import UserCard from "../users/UserCard.jsx";
+import Button from "../../../styles/ui/Button.jsx";
 
-const sortOffers = (list) => [...list].sort((a, b) => b.id - a.id);
+const newestFirst = reverse(compareId);
 
-// Teacher assigned = GREEN, still to assign = YELLOW (no red)
 const TRACKING_COLORS = ["ALL", COLOR.YELLOW, COLOR.GREEN];
 const trackingColor = (internship) => (internship.teacher ? COLOR.GREEN : COLOR.YELLOW);
+
+const fetchTrackings = async () => {
+    const data = await getInternshipTrackings();
+    if (!Array.isArray(data)) throw new Error("Invalid internship response");
+    return data;
+};
 
 function Tracking() {
     const {t} = useTranslation();
     const {dark} = useOutletContext();
     const s = getPostInternshipClasses(dark);
-    const [internships, setInternships] = useState([]);
-    const [error, setError] = useState(false);
-    const [loading, setLoading] = useState(true);
-    // Initial filter comes from the Home buttons (?status=GREEN|YELLOW)
+    const role = getTrackingRole();
+
     const [status, setStatus] = useColorFilter("status", TRACKING_COLORS);
 
-    // Store teachers per trackingId: { [trackingId]: TeacherAssignmentDto[] }
+    // null = loading; polling is handled by the hook
+    const {items: internships, failed, reload: loadInternships} = useLoadedList(fetchTrackings);
+
     const [teachersByTracking, setTeachersByTracking] = useState({});
     const [selectedTeachers, setSelectedTeachers] = useState({});
     const [loadingTeachersFor, setLoadingTeachersFor] = useState(null);
@@ -70,8 +76,7 @@ function Tracking() {
         }
     };
 
-    const renderCard = (internship) => {
-        const student = internship.student;
+    const renderAssignControls = (internship) => {
         const availableTeachers = teachersByTracking[internship.id];
         const selectedTeacherId = selectedTeachers[internship.id] || "";
         const isLoadingTeachers = loadingTeachersFor === internship.id;
@@ -84,6 +89,42 @@ function Tracking() {
         } else if (hasNoTeachers) {
             defaultOptionText = t("tracking.selectNull");
         }
+
+        return (
+            <>
+                <select
+                    value={selectedTeacherId}
+                    onFocus={() => fetchTeachersForTracking(internship.id)}
+                    onChange={(e) => handleTeacherChange(internship.id, e.target.value)}
+                    disabled={isAssigning}
+                    className={`px-3 py-1.5 text-sm rounded-lg border ${
+                        dark
+                            ? "bg-slate-700 border-slate-600 text-slate-200"
+                            : "bg-white border-gray-300 text-gray-800"
+                    }`}
+                >
+                    <option value="">{defaultOptionText}</option>
+                    {availableTeachers?.map((teacher) => (
+                        <option key={teacher.id} value={teacher.id}>
+                            {teacher.firstName} {teacher.lastName} ({teacher.numberOfStudentsAssigned})
+                        </option>
+                    ))}
+                </select>
+
+                <Button
+                    dark={dark}
+                    tone="primary"
+                    disabled={!selectedTeacherId || hasNoTeachers || isAssigning}
+                    onClick={() => handleAssign(internship.id)}
+                >
+                    {isAssigning ? t("tracking.assigneLoading") : t("tracking.assigneDefault")}
+                </Button>
+            </>
+        );
+    };
+
+    const renderCard = (internship) => {
+        const student = internship.student;
 
         return (
             <UserCard
@@ -101,35 +142,7 @@ function Tracking() {
                                 {internship.teacher.firstName} {internship.teacher.lastName}
                             </span>
                         ) : (
-                            <>
-                                <select
-                                    value={selectedTeacherId}
-                                    onFocus={() => fetchTeachersForTracking(internship.id)}
-                                    onChange={(e) => handleTeacherChange(internship.id, e.target.value)}
-                                    disabled={isAssigning}
-                                    className={`px-3 py-1.5 text-sm rounded-lg border ${
-                                        dark
-                                            ? "bg-slate-700 border-slate-600 text-slate-200"
-                                            : "bg-white border-gray-300 text-gray-800"
-                                    }`}
-                                >
-                                    <option value="">{defaultOptionText}</option>
-                                    {availableTeachers?.map((teacher) => (
-                                        <option key={teacher.id} value={teacher.id}>
-                                            {teacher.firstName} {teacher.lastName} ({teacher.numberOfStudentsAssigned})
-                                        </option>
-                                    ))}
-                                </select>
-
-                                <Button
-                                    dark={dark}
-                                    tone="primary"
-                                    disabled={!selectedTeacherId || hasNoTeachers || isAssigning}
-                                    onClick={() => handleAssign(internship.id)}
-                                >
-                                    {isAssigning ? t("tracking.assigneLoading") : t("tracking.assigneDefault")}
-                                </Button>
-                            </>
+                            role.canAssignTeacher && renderAssignControls(internship)
                         )}
                     </div>
                 }
@@ -137,15 +150,17 @@ function Tracking() {
         );
     };
 
-    const visible = internships.filter((internship) => matchesColor(trackingColor(internship), status));
+    const visible = (internships ?? []).filter((internship) => matchesColor(trackingColor(internship), status));
 
     let body;
     if (failed && internships === null) {
         body = <p className={s.errorText}>{t("tracking.error")}</p>;
+    } else if (internships === null) {
+        body = <p className={s.loadingText}>{t("tracking.loading")}</p>;
     } else if (internships.length === 0) {
         body = <p className={s.errorText}>{t("tracking.empty")}</p>;
     } else {
-        body = sortOffers(visible).map(renderCard);
+        body = [...visible].sort(newestFirst).map(renderCard);
     }
 
     return (
