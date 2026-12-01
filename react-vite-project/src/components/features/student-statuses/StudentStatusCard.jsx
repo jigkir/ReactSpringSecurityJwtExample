@@ -1,6 +1,6 @@
 import {useTranslation} from "react-i18next";
 import Icon from "../../../styles/ui/Icon.jsx";
-import {getCvDocumentsClasses, getDivider, getStatusBorder} from "../../../styles/theme/AppStyles.jsx";
+import {getCardBorder, getCvDocumentsClasses, getDivider, getStatusBorder} from "../../../styles/theme/AppStyles.jsx";
 import {ALL, borderStatusOf} from "../../../utils/status/StatusColor.js";
 
 const ACCOUNT_TONES = {
@@ -57,10 +57,7 @@ function StudentStatusCard({student, dark, filterColor = ALL}) {
     const s = getCvDocumentsClasses(dark);
 
     // The card only gets a colored border while a progress color is selected in the filter
-    const statusBorder = getStatusBorder(borderStatusOf(filterColor), dark);
-    const cardBorder = statusBorder
-        ? `border-2 ${statusBorder}`
-        : getDivider(dark, "");
+    const cardBorder = getCardBorder(dark, borderStatusOf(filterColor));
 
     return (
         <div className={`w-full rounded-xl shadow-sm p-4 space-y-3 ${cardBorder} ${

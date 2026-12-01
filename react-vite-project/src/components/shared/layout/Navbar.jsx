@@ -1,7 +1,7 @@
 import {Link, NavLink, useLocation} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import {useEffect, useRef, useState} from "react";
-import {getNavbarClasses} from "../../../styles/theme/AppStyles.jsx";
+import {getMutedText, getNavbarClasses} from "../../../styles/theme/AppStyles.jsx";
 import Icon from "../../../styles/ui/Icon.jsx";
 import NavbarMobile from "./NavbarMobile.jsx";
 import NotificationMenu from "../notification/NotificationMenu.jsx";
@@ -110,7 +110,7 @@ function Navbar({user, accountStatus, dark, toggleDark}) {
     const mobileLinkClass = ({isActive}) => `block px-4 py-2 text-lg pl-8 ${isActive ? (dark ? "bg-slate-700 text-white" : "bg-violet-200 text-indigo-700") : (dark ? "text-slate-300 hover:bg-slate-700/50" : "text-gray-700 hover:bg-gray-100")}`;
 
     const tldBadge = `ml-1 px-1.5 py-0.5 rounded-md font-bold transition-all duration-150 group-hover:scale-105 whitespace-nowrap ${dark ? "bg-indigo-500/20 text-indigo-600 border border-indigo-700/30 group-hover:bg-indigo-500/30" : "bg-indigo-500/10 text-indigo-200 border border-indigo-400/30 group-hover:bg-indigo-500/20"}`;
-
+    const muted = getMutedText(dark);
     return (<>
         <header className={`sticky top-0 z-50 w-full max-w-full transition-colors duration-300 ${theme.header}`}>
             <div className="w-full max-w-full mx-auto px-2 sm:px-6 xl:px-8">
@@ -277,7 +277,7 @@ function Navbar({user, accountStatus, dark, toggleDark}) {
                                             {user.firstName} {user.lastName}
                                         </p>
                                         {role && (
-                                            <p className={`text-xs ${dark ? "text-slate-400" : "text-gray-500"}`}>
+                                            <p className={`text-xs ${muted}`}>
                                                 {formatRole(role)}
                                             </p>
                                         )}
