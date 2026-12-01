@@ -14,7 +14,8 @@ sql "UPDATE notification
      SET status = 'READ'
      WHERE status = 'UNREAD'
        AND user_id NOT IN (SELECT id FROM manager)
-       AND notification_type NOT IN ('CONTRACT_TO_SIGN_BY_EMPLOYER', 'CONTRACT_TO_SIGN_BY_STUDENT', 'INTERVIEW_CONVOCATION')
+              AND notification_type NOT IN ('CONTRACT_TO_SIGN_BY_EMPLOYER', 'CONTRACT_TO_SIGN_BY_STUDENT', 'INTERVIEW_CONVOCATION',
+                                            'WORKPLACE_EVALUATION_TO_FILL', 'INTERN_EVALUATION_TO_FILL')
        AND NOT (notification_type = 'INTERNSHIP_OFFERED'
                 AND target_id IN (SELECT id FROM internship_application WHERE student_internship_consent = 'PENDING'));"
 
