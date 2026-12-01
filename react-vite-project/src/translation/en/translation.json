@@ -106,7 +106,8 @@
     "contractReadyToSignNotification": "{{amount}} contract(s) ready to sign",
     "newContractNotificationDetail": "You can sign it once the student and the employer have signed it.",
     "contractReadyToSignNotificationDetail": "The student and the employer have signed: the contract is waiting for your signature.",
-    "studentStatuses": "Student Statuses"
+    "studentStatuses": "Student Statuses",
+    "internEvaluations": "Intern evaluations"
   },
   "teacher": {
     "passwordRequirements": "8 to 50 characters, with a digit, a lowercase letter, an uppercase letter and a special character. No spaces.",
@@ -407,7 +408,8 @@
     "managerTrackingLink": "Assign teachers to internships",
     "teacherEvaluationsLink": "Evaluate internship workplaces",
     "managerEvaluationsLink": "Workplace evaluations",
-    "managerStudentStatusesLink": "Track students"
+    "managerStudentStatusesLink": "Track students",
+    "managerInternEvaluationsLink": "Review intern evaluations"
   },
   "applicationsPage": {
     "title": "Applications received",

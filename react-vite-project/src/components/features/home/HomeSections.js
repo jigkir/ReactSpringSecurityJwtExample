@@ -188,7 +188,7 @@ const buildHomeCards = () => ({
         titleKey: "home.employerInternEvaluationsLink",
         param: "status",
         scoped: true,
-        colors: CONTRACT_COLORS,
+        colors: STATUS_COLORS,
         load: loadInternEvaluations(INTERN_EVALUATION_ROLES.EMPLOYER),
     },
 
@@ -247,6 +247,15 @@ const buildHomeCards = () => ({
         scoped: true,
         colors: PENDING_ONLY,
         load: loadEvaluations(EVALUATION_ROLES.MANAGER),
+    },
+    [PATHS.MANAGER_INTERN_EVALUATIONS]: {
+        icon: "share_reviews",
+        page: "managerInternEvaluations",
+        titleKey: "home.managerInternEvaluationsLink",
+        param: "status",
+        scoped: true,
+        colors: PENDING_ONLY,
+        load: loadInternEvaluations(INTERN_EVALUATION_ROLES.MANAGER),
     },
 
     [PATHS.MANAGER_STUDENT_STATUSES]: {
@@ -333,7 +342,11 @@ const employerSpotlight = (colorsByPage) => {
     if (hasColor(colorsByPage, PATHS.EMPLOYER_CONTRACTS, COLOR.YELLOW)) return [PATHS.EMPLOYER_CONTRACTS];
     if (colorsByPage[PATHS.EMPLOYER_INTERNSHIPS].length === 0) return [PATHS.EMPLOYER_INTERNSHIPS];
 
-    return pagesWithToDo(colorsByPage, [[PATHS.EMPLOYER_INTERNSHIPS, COLOR.RED], [PATHS.EMPLOYER_APPLICATIONS, COLOR.YELLOW]]);
+    return pagesWithToDo(colorsByPage, [
+        [PATHS.EMPLOYER_INTERNSHIPS, COLOR.RED],
+        [PATHS.EMPLOYER_APPLICATIONS, COLOR.YELLOW],
+        [PATHS.EMPLOYER_EVALUATIONS, COLOR.RED],
+    ]);
 };
 
 

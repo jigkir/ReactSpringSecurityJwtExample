@@ -48,7 +48,7 @@ export const getInternEvaluationRole = (user) => {
     return INTERN_EVALUATION_ROLES[role] ?? INTERN_EVALUATION_ROLES.MANAGER;
 };
 
-export const INTERN_EVALUATION_COLORS = [ALL, COLOR.YELLOW, COLOR.GREEN, COLOR.RED];
+export const INTERN_EVALUATION_COLORS = [ALL, COLOR.RED, COLOR.YELLOW, COLOR.GREEN];
 
 export const internEvaluationColor = (item) => (item?.signedAt ? COLOR.GREEN : isInternEvaluationComplete(item) ? COLOR.YELLOW : COLOR.RED);
 

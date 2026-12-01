@@ -6,11 +6,12 @@ import {getAuthClasses} from "../../../styles/theme/AppStyles.jsx";
 import {useDevMode} from "../../shared/core/dev/DevMode.jsx";
 import {useLoadedList} from "../../../utils/hooks/useLoadedList.js";
 import {useDelayedReorder} from "../../../utils/hooks/useDelayedReorder.js";
+import {useCloseNotificationsOfItems} from "../../../utils/hooks/useCloseNotificationsOfItems.js";
 import {StatusColorSelect, useColorFilter} from "../../../utils/sorting/Sort.jsx";
 import {matchesColor} from "../../../utils/status/StatusColor.js";
 import EvaluationCard from "./EvaluationCard.jsx";
 import {useSession} from "../../../utils/session/useSession.js";
-import {useNotifications} from "../../shared/notification/NotificationsProvider.jsx";
+import {TARGET_TYPE, useNotifications} from "../../shared/notification/NotificationsProvider.jsx";
 import {
     getEvaluationRole,
     EVALUATION_COLORS,
@@ -38,6 +39,7 @@ const EvaluationList = ({dark, user}) => {
 
     const {items, failed, reload} = useLoadedList(loadEvaluations);
 
+    useCloseNotificationsOfItems(TARGET_TYPE.WORKPLACE_EVALUATION, items);
 
     const shown = useMemo(
         () => (items

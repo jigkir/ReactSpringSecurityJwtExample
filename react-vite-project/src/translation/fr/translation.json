@@ -106,7 +106,8 @@
     "contractReadyToSignNotification": "{{amount}} contrat(s) prêt(s) à signer",
     "newContractNotificationDetail": "Vous pourrez le signer une fois que l'étudiant et l'employeur l'auront signé.",
     "contractReadyToSignNotificationDetail": "L'étudiant et l'employeur ont signé : le contrat attend votre signature.",
-    "studentStatuses": "Statuts des étudiants"
+    "studentStatuses": "Statuts des étudiants",
+    "internEvaluations": "Évaluations des stagiaires"
   },
   "teacher": {
     "passwordRequirements": "8 à 50 caractères, avec un chiffre, une minuscule, une majuscule et un caractère spécial. Sans espaces.",
@@ -407,7 +408,8 @@
     "managerTrackingLink": "Assigner les professeurs aux stages",
     "teacherEvaluationsLink": "Évaluer les milieux de stage",
     "managerEvaluationsLink": "Évaluations des milieux de stage",
-    "managerStudentStatusesLink": "Suivre les étudiants"
+    "managerStudentStatusesLink": "Suivre les étudiants",
+    "managerInternEvaluationsLink": "Consulter les évaluations des stagiaires"
   },
   "applicationsPage": {
     "title": "Candidatures reçues",
