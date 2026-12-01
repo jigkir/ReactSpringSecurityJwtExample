@@ -35,7 +35,7 @@ function RequiredFilesNotice({dark}) {
                         {t("portfolio.onboarding.requiredLabel")}
                     </p>
                     <p className="font-semibold mt-1">{t("portfolio.onboarding.requiredFile")}</p>
-                    <p className={`text-sm mt-1 ${muted}`}>{t("portfolio.onboarding.requiredHint")}</p>
+                    <p className={`text-sm mt-1 ${secondaryMuted}`}>{t("portfolio.onboarding.requiredHint")}</p>
                 </div>
 
                 {/* Optional */}
@@ -48,7 +48,7 @@ function RequiredFilesNotice({dark}) {
                         <li>{t("portfolio.types.COVER_LETTER")}</li>
                         <li>{t("portfolio.types.TRANSCRIPT")}</li>
                     </ul>
-                    <p className={`text-sm mt-1 ${muted}`}>{t("portfolio.onboarding.optionalHint")}</p>
+                    <p className={`text-sm mt-1 ${secondaryMuted}`}>{t("portfolio.onboarding.optionalHint")}</p>
                 </div>
             </div>
         </section>
