@@ -20,7 +20,7 @@ function EvaluationCard({
                             filterColor = ALL,
                             role,
                         }) {
-    const {t} = useTranslation();
+    const {t, i18n} = useTranslation();
     const [isSigning, setIsSigning] = useState(false);
     const [isDirty, setIsDirty] = useState(false);
     const [savedForm, setSavedForm] = useState(null);
@@ -49,23 +49,19 @@ function EvaluationCard({
         evaluationColor(source) === "GREEN" ? "APPROVED" : "PENDING"
     );
 
-    const workplaceLabel =
-        source.workplaceName ||
-        source.companyName ||
-        t("workplaceEvaluation.card.defaultTitle");
+    const workplaceLabel = source.companyName || t("workplaceEvaluation.card.defaultTitle");
+    const studentLabel = source.studentName || t("workplaceEvaluation.card.unassignedIntern");
+    const employerLabel = source.supervisorName || t("workplaceEvaluation.card.unassignedEmployer");
 
-    const internLabel =
-        source.internName ||
-        source.studentName ||
-        t("workplaceEvaluation.card.unassignedIntern");
-
-    const supervisorLabel =
-        source.supervisorName ||
-        t("workplaceEvaluation.card.unassignedSupervisor");
-
-    const periodLabel = source.week
-        ? t("workplaceEvaluation.card.weekLabel", {week: source.week})
-        : source.evaluationDate || t("workplaceEvaluation.card.pendingPeriod");
+    const locale = i18n.resolvedLanguage?.startsWith("fr") ? "fr-CA" : "en-CA";
+    const formatDate = (isoDate) =>
+        new Intl.DateTimeFormat(locale, {dateStyle: "long"}).format(new Date(`${isoDate}T00:00`));
+    const periodLabel = source.internshipStartDate && source.internshipEndDate
+        ? t("workplaceEvaluation.card.periodValue", {
+            start: formatDate(source.internshipStartDate),
+            end: formatDate(source.internshipEndDate),
+        })
+        : t("workplaceEvaluation.card.pendingPeriod");
 
     const handleDirtyChange = useCallback((dirty) => {
         setIsDirty(dirty);
@@ -106,12 +102,13 @@ function EvaluationCard({
                 <div className="min-w-0 flex-1">
                     <h3 className={cardClasses.title}>{workplaceLabel}</h3>
                     <p className={cardClasses.description}>
-                        {internLabel} • {periodLabel}
+                        {t("workplaceEvaluation.card.studentLabel", {student: studentLabel})}
                     </p>
                     <p className={cardClasses.description}>
-                        {t("workplaceEvaluation.card.supervisorLabel", {
-                            supervisor: supervisorLabel,
-                        })}
+                        {t("workplaceEvaluation.card.periodLabel", {period: periodLabel})}
+                    </p>
+                    <p className={cardClasses.description}>
+                        {t("workplaceEvaluation.card.employerLabel", {employer: employerLabel})}
                     </p>
                 </div>
 
