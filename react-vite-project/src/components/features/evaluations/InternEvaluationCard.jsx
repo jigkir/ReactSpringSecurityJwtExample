@@ -10,6 +10,8 @@ import Button from "../../../styles/ui/Button.jsx";
 import {ALL, borderStatusOf} from "../../../utils/status/StatusColor.js";
 import {internEvaluationColor} from "../../../utils/roles/InternEvaluationRole.js";
 import {evaluationFilePath} from "../../../routes/AppRoutes.jsx";
+import SignedEvaluationFooter from "./SignedEvaluationFooter.jsx";
+import Icon from "../../../styles/ui/Icon.jsx";
 
 function InternEvaluationCard({
                                   evaluation = {},
@@ -81,16 +83,17 @@ function InternEvaluationCard({
                         {source.internshipTitle ? `${source.internshipTitle} • ` : ""}
                         {datesLabel}
                     </p>
-                    <p className={cardClasses.description}>
-                        {isSigned
-                            ? t("internEvaluation.card.signedAt", {date: source.signedAt})
-                            : source.updatedAt
+                    {!isSigned && (
+                        <p className={cardClasses.description}>
+                            {source.updatedAt
                                 ? t("internEvaluation.card.savedAt", {date: source.updatedAt})
                                 : t("internEvaluation.card.toFill")}
-                    </p>
+                        </p>
+                    )}
                 </div>
 
                 <span className={badgeClasses.statusBadge(statusKey)}>
+                    {isSigned && <Icon name="lock" size={18}/>}
                     {isSigned
                         ? t("internEvaluation.status.signed")
                         : isCompleted
@@ -132,21 +135,22 @@ function InternEvaluationCard({
                 />
             )}
 
-            {/* Download (only once signed) */}
-            {isSigned && role?.can.openFile && (
-                <div className={`${cardClasses.detailsRow} justify-end`}>
-                    <Button
-                        as={Link}
-                        to={evaluationFilePath(role.filePath, evaluation.id)}
-                        state={{studentName: evaluation.studentName}}
-                        tone="accent"
-                        lockTone
-                        dark={dark}
-                        icon="download"
-                    >
-                        {t("internEvaluation.file.open")}
-                    </Button>
-                </div>
+            {isSigned && (
+                <SignedEvaluationFooter dark={dark} signedAt={source.signedAt}>
+                    {role?.can.openFile && (
+                        <Button
+                            as={Link}
+                            to={evaluationFilePath(role.filePath, evaluation.id)}
+                            state={{studentName: evaluation.studentName}}
+                            tone="accent"
+                            lockTone
+                            dark={dark}
+                            icon="download"
+                        >
+                            {t("internEvaluation.file.open")}
+                        </Button>
+                    )}
+                </SignedEvaluationFooter>
             )}
         </article>
     );

@@ -1,4 +1,5 @@
 import {useTranslation} from "react-i18next";
+import {getChoiceClasses} from "../theme/AppStyles.jsx";
 
 function RadioGroup({
                         label,
@@ -10,7 +11,7 @@ function RadioGroup({
                         clearValue = null,
                         dark,
                     }) {
-    const { t } = useTranslation();
+    const {t} = useTranslation();
     const textClass = dark ? "text-slate-200" : "text-gray-800";
     const deleteClass = dark ? "text-red-500" : "text-red-700"
     const hasSelection = value !== null && value !== undefined && value !== "";
@@ -23,7 +24,7 @@ function RadioGroup({
                     <button
                         type="button"
                         onClick={() => onChange(clearValue)}
-                        className={`text-xs underline opacity-75 hover:opacity-100 ${deleteClass}`}
+                        className={`text-xs underline opacity-75 hover:opacity-100 disabled:hidden ${deleteClass}`}
                     >
                         {t("workplaceEvaluation.clearSelection")}
                     </button>
@@ -41,7 +42,7 @@ function RadioGroup({
                             value={String(opt.value)}
                             checked={value === opt.value}
                             onChange={() => onChange(opt.value)}
-                            className="h-4 w-4 accent-indigo-500"
+                            className={getChoiceClasses(dark).radio}
                         />
                         <span>{opt.label}</span>
                     </label>

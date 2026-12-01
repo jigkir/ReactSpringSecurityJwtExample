@@ -423,6 +423,21 @@ export function getInternshipFormClasses(dark) {
     };
 }
 
+const CHECK_MARK = "before:[clip-path:polygon(14%_44%,0_65%,50%_100%,100%_16%,80%_0%,43%_62%)]";
+
+export function getChoiceClasses(dark) {
+    const base = "grid h-4 w-4 shrink-0 cursor-pointer appearance-none place-content-center border-2 transition-colors "
+        + "before:h-2 before:w-2 before:scale-0 before:content-[''] checked:border-indigo-500 checked:before:scale-100 disabled:cursor-default";
+    const border = dark
+        ? "border-slate-400 disabled:checked:border-slate-400"
+        : "border-gray-400 disabled:border-gray-600 disabled:checked:border-gray-600";
+
+    return {
+        checkbox: `${base} ${border} rounded ${CHECK_MARK} before:bg-white checked:bg-indigo-500 ${dark ? "disabled:checked:bg-slate-400 disabled:before:bg-slate-900" : "disabled:checked:bg-gray-600"}`,
+        radio: `${base} ${border} rounded-full before:rounded-full before:bg-indigo-500 ${dark ? "disabled:before:bg-slate-400" : "disabled:before:bg-gray-600"}`,
+    };
+}
+
 // endregion
 
 // region Button

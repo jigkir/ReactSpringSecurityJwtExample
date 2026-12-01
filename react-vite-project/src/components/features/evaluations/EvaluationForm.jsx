@@ -10,10 +10,11 @@ import {
     INTERN_CAPACITY_OPTIONS,
     PREFERRED_STAGE_OPTIONS,
 } from "../../../utils/evaluations/WorkplaceEvaluation.js";
-import {getInternshipFormClasses} from "../../../styles/theme/AppStyles.jsx";
+import {getChoiceClasses, getInternshipFormClasses} from "../../../styles/theme/AppStyles.jsx";
 import AutoResizeTextarea from "../../../styles/ui/AutoResizeTextarea.jsx";
 import Button from "../../../styles/ui/Button.jsx";
 import RadioGroup from "../../../styles/ui/RadioGroup.jsx";
+import {LockableInput} from "../../../styles/ui/FormControls.jsx";
 
 function EvaluationForm({
                             dark,
@@ -27,6 +28,7 @@ function EvaluationForm({
                         }) {
     const {t} = useTranslation();
     const styles = getInternshipFormClasses(dark);
+    const choiceClasses = getChoiceClasses(dark);
 
     const baseline = useMemo(() => createInitialEvaluation(initialData), [initialData]);
     const baselineKey = useMemo(() => JSON.stringify(baseline), [baseline]);
@@ -192,7 +194,8 @@ function EvaluationForm({
                                                             {t("workplaceEvaluation.hourlySalary.label")}
                                                             {formData.criteria.salaryInteresting !== "CANNOT_SAY" && " *"}
                                                         </span>
-                                                    <input
+                                                    <LockableInput
+                                                        locked={readOnly}
                                                         type="number"
                                                         min="0"
                                                         step="0.01"
@@ -229,7 +232,8 @@ function EvaluationForm({
                                                                 <span className="min-w-20">
                                                                     {t(`workplaceEvaluation.supervisionHours.${month}`)}
                                                                 </span>
-                                                            <input
+                                                            <LockableInput
+                                                                locked={readOnly}
                                                                 type="number"
                                                                 min="0"
                                                                 step="0.5"
@@ -279,7 +283,7 @@ function EvaluationForm({
                                                             formData.criteria[key] === rating ? null : rating
                                                         )
                                                     }
-                                                    className="h-4 w-4 shrink-0 cursor-pointer accent-indigo-500"
+                                                    className={choiceClasses.checkbox}
                                                 />
                                             </td>
                                         ))}
@@ -301,7 +305,9 @@ function EvaluationForm({
                             {t("workplaceEvaluation.comments.requiredHint")}
                         </p>
                     )}
-                    <AutoResizeTextarea
+                    <LockableInput
+                        as={AutoResizeTextarea}
+                        locked={readOnly}
                         id="evaluation-comments"
                         rows={3}
                         value={formData.comments}

@@ -1,4 +1,5 @@
 import Icon from "./Icon.jsx";
+import {useTranslation} from "react-i18next";
 
 /**
  * Class of a <select> / text input / textarea.
@@ -35,4 +36,19 @@ export function SearchInput({value, onChange, placeholder, ariaLabel, clearAriaL
             )}
         </div>
     );
+}
+
+const EMPTY_VALUE = "—";
+
+export function LockableInput({locked, as: Control = "input", value, type, ...inputProps}) {
+    const {i18n} = useTranslation();
+
+    if (!locked) {
+        return <Control type={type} value={value} {...inputProps}/>;
+    }
+    const isEmpty = value === "" || value == null;
+    const text = isEmpty
+        ? EMPTY_VALUE
+        : type === "number" ? new Intl.NumberFormat(i18n.resolvedLanguage).format(Number(value)) : value;
+    return <span className="block whitespace-pre-line wrap-break-word font-medium">{text}</span>;
 }

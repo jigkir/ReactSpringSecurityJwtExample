@@ -8,10 +8,11 @@ import {
     NEXT_INTERNSHIP_INTEREST_OPTIONS,
     OVERALL_APPRECIATION_OPTIONS,
 } from "../../../utils/evaluations/InternEvaluation.js";
-import {getInternshipFormClasses} from "../../../styles/theme/AppStyles.jsx";
+import {getChoiceClasses, getInternshipFormClasses} from "../../../styles/theme/AppStyles.jsx";
 import AutoResizeTextarea from "../../../styles/ui/AutoResizeTextarea.jsx";
 import Button from "../../../styles/ui/Button.jsx";
 import RadioGroup from "../../../styles/ui/RadioGroup.jsx";
+import {LockableInput} from "../../../styles/ui/FormControls.jsx";
 
 function InternEvaluationForm({
                                   dark,
@@ -25,6 +26,7 @@ function InternEvaluationForm({
                               }) {
     const {t} = useTranslation();
     const styles = getInternshipFormClasses(dark);
+    const choiceClasses = getChoiceClasses(dark);
 
     const baseline = useMemo(() => createInitialInternEvaluation(initialData), [initialData]);
     const baselineKey = useMemo(() => JSON.stringify(baseline), [baseline]);
@@ -178,7 +180,7 @@ function InternEvaluationForm({
                                                             formData.ratings[criterionKey] === rating ? null : rating
                                                         )
                                                     }
-                                                    className="h-4 w-4 shrink-0 cursor-pointer accent-indigo-500"
+                                                    className={choiceClasses.checkbox}
                                                 />
                                             </td>
                                         ))}
@@ -195,7 +197,9 @@ function InternEvaluationForm({
                             >
                                 {t("internEvaluation.sectionComments.label")}
                             </label>
-                            <AutoResizeTextarea
+                            <LockableInput
+                                as={AutoResizeTextarea}
+                                locked={readOnly}
                                 id={`intern-section-comment-${section.id}`}
                                 rows={2}
                                 value={formData.sectionComments[section.id] ?? ""}
@@ -230,7 +234,9 @@ function InternEvaluationForm({
                         <label htmlFor="intern-appreciation-details" className={styles.label}>
                             {t("internEvaluation.appreciationDetails.label")}
                         </label>
-                        <AutoResizeTextarea
+                        <LockableInput
+                            as={AutoResizeTextarea}
+                            locked={readOnly}
                             id="intern-appreciation-details"
                             rows={4}
                             value={formData.appreciationDetails}
@@ -263,7 +269,8 @@ function InternEvaluationForm({
                         <label htmlFor="intern-supervision-hours" className={styles.label}>
                             {t("internEvaluation.supervisionHoursPerWeek.label")}
                         </label>
-                        <input
+                        <LockableInput
+                            locked={readOnly}
                             id="intern-supervision-hours"
                             type="number"
                             min="0"
@@ -297,7 +304,9 @@ function InternEvaluationForm({
                         <label htmlFor="intern-technical-training" className={styles.label}>
                             {t("internEvaluation.technicalTrainingComments.label")}
                         </label>
-                        <AutoResizeTextarea
+                        <LockableInput
+                            as={AutoResizeTextarea}
+                            locked={readOnly}
                             id="intern-technical-training"
                             rows={3}
                             value={formData.technicalTrainingComments}
@@ -317,7 +326,8 @@ function InternEvaluationForm({
                         <label htmlFor="intern-supervisor-job-title" className={styles.label}>
                             {t("internEvaluation.supervisorJobTitle.label")}
                         </label>
-                        <input
+                        <LockableInput
+                            locked={readOnly}
                             id="intern-supervisor-job-title"
                             type="text"
                             maxLength={100}

@@ -6,7 +6,9 @@ import {createInitialEvaluation} from "../../../utils/evaluations/WorkplaceEvalu
 import EvaluationForm from "./EvaluationForm.jsx";
 import SignForm from "../../shared/documents/SignForm.jsx";
 import EvaluationActions from "./EvaluationActions.jsx";
+import SignedEvaluationFooter from "./SignedEvaluationFooter.jsx";
 import Button from "../../../styles/ui/Button.jsx";
+import Icon from "../../../styles/ui/Icon.jsx";
 import {ALL, borderStatusOf} from "../../../utils/status/StatusColor.js";
 import {evaluationColor, isEvaluationComplete} from "../../../utils/roles/EvaluationRole.js";
 import {evaluationFilePath} from "../../../routes/AppRoutes.jsx";
@@ -113,6 +115,7 @@ function EvaluationCard({
                 </div>
 
                 <span className={badgeClasses.statusBadge(statusKey)}>
+                    {isSigned && <Icon name="lock" size={18}/>}
                     {isSigned
                         ? t("workplaceEvaluation.status.signed")
                         : isCompleted
@@ -152,20 +155,22 @@ function EvaluationCard({
                 />
             )}
 
-            {isSigned && role?.can.openFile && source.id != null && (
-                <div className={`${cardClasses.detailsRow} justify-end`}>
-                    <Button
-                        as={Link}
-                        to={evaluationFilePath(role.filePath, source.id)}
-                        state={{studentName: studentLabel}}
-                        tone="accent"
-                        lockTone
-                        dark={dark}
-                        icon="download"
-                    >
-                        {t("workplaceEvaluation.file.open")}
-                    </Button>
-                </div>
+            {isSigned && (
+                <SignedEvaluationFooter dark={dark} signedAt={source.signedAt}>
+                    {role?.can.openFile && source.id != null && (
+                        <Button
+                            as={Link}
+                            to={evaluationFilePath(role.filePath, source.id)}
+                            state={{studentName: studentLabel}}
+                            tone="accent"
+                            lockTone
+                            dark={dark}
+                            icon="download"
+                        >
+                            {t("workplaceEvaluation.file.open")}
+                        </Button>
+                    )}
+                </SignedEvaluationFooter>
             )}
         </article>
     );

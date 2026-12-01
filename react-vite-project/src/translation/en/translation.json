@@ -927,6 +927,9 @@
       "pendingAttribution": "Pending for attribution"
     }
   },
+  "signedEvaluation": {
+    "lockedOn": "Signed on {{date}}. It can no longer be edited."
+  },
   "workplaceEvaluation": {
     "selectPlaceholder": "-- Select --",
     "saveChanges": "Save changes",
