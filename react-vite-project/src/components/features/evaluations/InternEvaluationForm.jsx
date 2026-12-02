@@ -3,16 +3,18 @@ import {useTranslation} from "react-i18next";
 import {
     buildInternEvaluationPayload,
     createInitialInternEvaluation,
+    getMissingInternEvaluationFields,
     INTERN_EVALUATION_RATINGS,
     INTERN_EVALUATION_SECTIONS,
     NEXT_INTERNSHIP_INTEREST_OPTIONS,
     OVERALL_APPRECIATION_OPTIONS,
 } from "../../../utils/evaluations/InternEvaluation.js";
-import {getChoiceClasses, getInternshipFormClasses} from "../../../styles/theme/AppStyles.jsx";
+import {getChoiceClasses, getEvaluationFormClasses} from "../../../styles/theme/AppStyles.jsx";
 import AutoResizeTextarea from "../../../styles/ui/AutoResizeTextarea.jsx";
 import Button from "../../../styles/ui/Button.jsx";
 import RadioGroup from "../../../styles/ui/RadioGroup.jsx";
-import {LockableInput} from "../../../styles/ui/FormControls.jsx";
+import RequiredMark, {RequiredNote} from "../../../styles/ui/RequiredMark.jsx";
+import {decimalInputProps, LockableInput} from "../../../styles/ui/FormControls.jsx";
 
 function InternEvaluationForm({
                                   dark,
@@ -25,7 +27,7 @@ function InternEvaluationForm({
                                   extraActions = null,
                               }) {
     const {t} = useTranslation();
-    const styles = getInternshipFormClasses(dark);
+    const styles = getEvaluationFormClasses(dark);
     const choiceClasses = getChoiceClasses(dark);
 
     const baseline = useMemo(() => createInitialInternEvaluation(initialData), [initialData]);
@@ -38,6 +40,12 @@ function InternEvaluationForm({
     const isDirty = useMemo(
         () => JSON.stringify(formData) !== baselineKey,
         [formData, baselineKey]
+    );
+
+    // Number of mandatory fields still empty
+    const missingCount = useMemo(
+        () => getMissingInternEvaluationFields(formData).length,
+        [formData]
     );
 
     const isDirtyRef = useRef(isDirty);
@@ -109,14 +117,16 @@ function InternEvaluationForm({
                 </div>
             )}
 
+            {!readOnly && <RequiredNote dark={dark} missing={missingCount} dirty={isDirty}/>}
+
             <fieldset disabled={readOnly} className="m-0 min-w-0 space-y-8 border-0 p-0">
                 {INTERN_EVALUATION_SECTIONS.map((section) => (
                     <section key={section.id} className="space-y-3">
                         <div>
-                            <h4 className="text-base font-bold">
+                            <h4 className={styles.sectionTitle}>
                                 {t(`internEvaluation.sections.${section.id}.title`)}
                             </h4>
-                            <p className={styles.hint}>
+                            <p className={styles.sectionHint}>
                                 {t(`internEvaluation.sections.${section.id}.description`)}
                             </p>
                         </div>
@@ -124,7 +134,7 @@ function InternEvaluationForm({
                         <div className="overflow-x-auto">
                             <table
                                 aria-label={t(`internEvaluation.sections.${section.id}.title`)}
-                                className="w-full min-w-190 table-fixed border-collapse"
+                                className={`w-full ${styles.tableMinWidth} table-fixed border-collapse`}
                             >
                                 <colgroup>
                                     <col style={{width: "34%"}}/>
@@ -140,7 +150,7 @@ function InternEvaluationForm({
                                             key={rating}
                                             scope="col"
                                             id={`intern-rating-${section.id}-${rating}`}
-                                            className="px-2 py-3 text-center text-xs font-semibold leading-tight"
+                                            className={styles.ratingHeader}
                                         >
                                             {t(`internEvaluation.ratings.${rating}`)}
                                         </th>
@@ -150,18 +160,13 @@ function InternEvaluationForm({
                                 <tbody>
                                 {section.criteria.map((criterionKey) => (
                                     <tr key={criterionKey} className="border-b border-slate-700/30">
-                                        <th
-                                            scope="row"
-                                            className="px-3 py-3 text-left align-middle text-sm font-semibold leading-5"
-                                        >
+                                        <th scope="row" className={styles.criterion}>
                                             <span id={`intern-criterion-${criterionKey}`}>
                                                 {t(`internEvaluation.criteria.${criterionKey}`)}
                                             </span>
+                                            {!readOnly && <RequiredMark/>}
                                             {errors[`ratings.${criterionKey}`] && (
-                                                <span
-                                                    className="mt-1 block text-xs font-normal text-red-500"
-                                                    role="alert"
-                                                >
+                                                <span className={styles.fieldError} role="alert">
                                                     {t(errors[`ratings.${criterionKey}`])}
                                                 </span>
                                             )}
@@ -219,6 +224,7 @@ function InternEvaluationForm({
                 <section className="space-y-5 border-t border-slate-700/40 pt-6">
                     <RadioGroup
                         dark={dark}
+                        required={!readOnly}
                         name="overallAppreciation"
                         label={t("internEvaluation.overallAppreciation.label")}
                         value={formData.overallAppreciation}
@@ -233,6 +239,7 @@ function InternEvaluationForm({
                     <div className="space-y-2">
                         <label htmlFor="intern-appreciation-details" className={styles.label}>
                             {t("internEvaluation.appreciationDetails.label")}
+                            {!readOnly && <RequiredMark/>}
                         </label>
                         <LockableInput
                             as={AutoResizeTextarea}
@@ -254,6 +261,7 @@ function InternEvaluationForm({
 
                     <RadioGroup
                         dark={dark}
+                        required={!readOnly}
                         name="discussedWithIntern"
                         label={t("internEvaluation.discussedWithIntern.label")}
                         value={formData.discussedWithIntern}
@@ -268,6 +276,7 @@ function InternEvaluationForm({
                     <div className="space-y-1">
                         <label htmlFor="intern-supervision-hours" className={styles.label}>
                             {t("internEvaluation.supervisionHoursPerWeek.label")}
+                            {!readOnly && <RequiredMark/>}
                         </label>
                         <LockableInput
                             locked={readOnly}
@@ -275,6 +284,7 @@ function InternEvaluationForm({
                             type="number"
                             min="0"
                             step="0.5"
+                            {...decimalInputProps}
                             value={formData.supervisionHoursPerWeek}
                             aria-invalid={Boolean(errors.supervisionHoursPerWeek)}
                             className={`${styles.input} max-w-48`}
@@ -289,6 +299,7 @@ function InternEvaluationForm({
 
                     <RadioGroup
                         dark={dark}
+                        required={!readOnly}
                         name="nextInternshipInterest"
                         label={t("internEvaluation.nextInternshipInterest.label")}
                         value={formData.nextInternshipInterest}
@@ -303,6 +314,7 @@ function InternEvaluationForm({
                     <div className="space-y-1">
                         <label htmlFor="intern-technical-training" className={styles.label}>
                             {t("internEvaluation.technicalTrainingComments.label")}
+                            {!readOnly && <RequiredMark/>}
                         </label>
                         <LockableInput
                             as={AutoResizeTextarea}
@@ -325,6 +337,7 @@ function InternEvaluationForm({
                     <div className="space-y-1">
                         <label htmlFor="intern-supervisor-job-title" className={styles.label}>
                             {t("internEvaluation.supervisorJobTitle.label")}
+                            {!readOnly && <RequiredMark/>}
                         </label>
                         <LockableInput
                             locked={readOnly}

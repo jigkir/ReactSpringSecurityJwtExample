@@ -210,7 +210,7 @@ export const ROUTES = [
     },
     {path: PATHS.MANAGER_EVALUATION, roles: [ROLE.MANAGER], element: () => <EvaluationFile/>},
     {
-        path: PATHS.MANAGER_INTERN_EVALUATIONS, roles: [ROLE.MANAGER], nav: {MANAGER: "navbar.internEvaluations"},
+        path: PATHS.MANAGER_INTERN_EVALUATIONS, roles: [ROLE.MANAGER],
         home: [ROLE.MANAGER],
         element: () => <ManagerInternEvaluations/>
     },
@@ -256,7 +256,6 @@ export const ROUTES = [
         home: [ROLE.EMPLOYER],
         element: () => <InternEvaluation/>
     },
-    {path: PATHS.EMPLOYER_CONTRACT, roles: [ROLE.EMPLOYER], element: () => <ContractFile/>},
     {path: PATHS.EMPLOYER_EVALUATION, roles: [ROLE.EMPLOYER], element: () => <InternEvaluationFile/>},
 
 

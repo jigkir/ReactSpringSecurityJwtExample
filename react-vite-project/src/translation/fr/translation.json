@@ -420,7 +420,7 @@
     "managerInternshipsLink": "Réviser les offres de stage",
     "managerContractsLink": "Signer les contrats de stage",
     "noPreviews": "Rien à afficher pour votre rôle pour le moment.",
-    "studentOffersLink": "Consulter mes offres reçues",
+    "studentOffersLink": "Consulter les offres d'embauche reçues",
     "employerInterviewsLink": "Consulter mes entrevues avec les étudiants",
     "managerUsersLink": "Vérifier les accès étudiants",
     "managerTrackingLink": "Assigner les professeurs aux stages",
@@ -955,6 +955,14 @@
     "periodLabel": "Période : {{period}}",
     "periodValue": "Du {{start}} au {{end}}",
     "pendingPeriod": "Non précisée"
+  },
+  "evaluationForm": {
+    "required": "obligatoire",
+    "requiredNote": "Les champs marqués d'un * sont obligatoires. Le bouton « Signer » apparaît une fois qu'ils sont tous remplis et enregistrés.",
+    "missing_one": "{{count}} champ obligatoire reste à remplir.",
+    "missing_other": "{{count}} champs obligatoires restent à remplir.",
+    "allFilled": "Tous les champs obligatoires sont remplis.",
+    "allFilledSave": "Tous les champs obligatoires sont remplis. Enregistrez pour pouvoir signer."
   },
   "workplaceEvaluation": {
     "selectPlaceholder": "-- Sélectionner --",

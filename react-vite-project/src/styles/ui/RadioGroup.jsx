@@ -1,5 +1,7 @@
 import {useTranslation} from "react-i18next";
 import {getChoiceClasses} from "../theme/AppStyles.jsx";
+import Icon from "./Icon.jsx";
+import RequiredMark from "./RequiredMark.jsx";
 
 function RadioGroup({
                         label,
@@ -9,23 +11,33 @@ function RadioGroup({
                         error,
                         onChange,
                         clearValue = null,
+                        required = false,
                         dark,
                     }) {
     const {t} = useTranslation();
     const textClass = dark ? "text-slate-200" : "text-gray-800";
-    const deleteClass = dark ? "text-red-500" : "text-red-700"
     const hasSelection = value !== null && value !== undefined && value !== "";
+
+    const clearClass = `inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-sm font-medium transition-colors disabled:hidden ${
+        dark
+            ? "border-red-400/50 bg-red-500/10 text-red-300 hover:bg-red-500/20"
+            : "border-red-300 bg-red-50 text-red-700 hover:bg-red-100"
+    }`;
 
     return (
         <fieldset className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <legend className={`text-sm font-medium ${textClass}`}>{label}</legend>
+                <legend className={`text-base font-semibold ${textClass}`}>
+                    {label}
+                    {required && <RequiredMark/>}
+                </legend>
                 {hasSelection && (
                     <button
                         type="button"
                         onClick={() => onChange(clearValue)}
-                        className={`text-xs underline opacity-75 hover:opacity-100 disabled:hidden ${deleteClass}`}
+                        className={clearClass}
                     >
+                        <Icon name="close" size={14}/>
                         {t("workplaceEvaluation.clearSelection")}
                     </button>
                 )}
@@ -34,7 +46,7 @@ function RadioGroup({
                 {options.map((opt) => (
                     <label
                         key={String(opt.value)}
-                        className={`flex cursor-pointer items-center gap-2 text-sm ${textClass}`}
+                        className={`flex cursor-pointer items-center gap-2 text-base ${textClass}`}
                     >
                         <input
                             type="radio"

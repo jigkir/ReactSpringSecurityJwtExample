@@ -399,7 +399,7 @@ export function getInternshipCardClasses(dark, status = null) {
 
 // region InternshipForm (inline, no modal, no inner scroll)
 export function getInternshipFormClasses(dark) {
-    const input = `w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${dark ? "bg-slate-700 border-slate-600 text-white placeholder-slate-400" : "border-gray-300 text-gray-900"}`;
+    const input = `w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${dark ? "bg-slate-700 border-slate-600 text-white placeholder-slate-400 [color-scheme:dark]" : "border-gray-300 text-gray-900"}`;
 
     return {
         wrapper: `max-w-5xl w-full mx-auto mb-6 rounded-xl border shadow-sm p-6 md:p-8 ${dark ? "bg-slate-800 border-slate-700" : "bg-white border-gray-200"}`,
@@ -407,7 +407,7 @@ export function getInternshipFormClasses(dark) {
         title: `text-2xl font-bold ${dark ? "text-white" : "text-gray-800"}`,
         errorBanner: `p-3 border rounded-lg flex items-center space-x-2 text-sm font-medium ${dark ? "bg-red-900/30 border-red-700 text-red-300" : "bg-red-50 border-red-200 text-red-600"}`,
         label: `block text-sm font-semibold mb-1 ${getSecondaryMutedText(dark)}`,
-        input: `w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${dark ? "bg-slate-700 border-slate-600 text-white placeholder-slate-400" : "border-gray-300 text-gray-900"}`,
+        input,
         hint: `text-xs mt-1 ${getMutedText(dark)}`,
         grid2: "grid grid-cols-1 md:grid-cols-2 gap-4",
         footer: `flex flex-col-reverse gap-3 pt-6  mt-6 sm:flex-row sm:items-center sm:justify-end ${getDivider(dark, "-t")}`,
@@ -433,8 +433,31 @@ export function getChoiceClasses(dark) {
         : "border-gray-400 disabled:border-gray-600 disabled:checked:border-gray-600";
 
     return {
-        checkbox: `${base} ${border} rounded ${CHECK_MARK} before:bg-white checked:bg-indigo-500 ${dark ? "disabled:checked:bg-slate-400 disabled:before:bg-slate-900" : "disabled:checked:bg-gray-600"}`,
+        checkbox: `${base} ${border} mx-auto rounded ${CHECK_MARK} before:bg-white checked:bg-indigo-500 ${dark ? "disabled:checked:bg-slate-400 disabled:before:bg-slate-900" : "disabled:checked:bg-gray-600"}`,
         radio: `${base} ${border} rounded-full before:rounded-full before:bg-indigo-500 ${dark ? "disabled:before:bg-slate-400" : "disabled:before:bg-gray-600"}`,
+    };
+}
+
+// endregion
+
+// region Evaluation forms (workplace + intern): one readable text scale
+export function getEvaluationFormClasses(dark) {
+    const base = getInternshipFormClasses(dark);
+    const secondary = getSecondaryMutedText(dark);
+    return {
+        ...base,
+        sectionTitle: "text-lg font-bold",
+        sectionHint: `mt-1 text-sm ${secondary}`,
+        hint: `mt-1 text-sm ${secondary}`,
+        label: `block text-base font-semibold mb-1 ${secondary}`,
+        input: `${base.input} text-base`,
+        // Time picker (De / à): light clock icon in dark mode
+        timeInput: `rounded-lg border px-2 py-1.5 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 ${dark ? "bg-slate-700 border-slate-600 text-white [color-scheme:dark]" : "bg-white border-gray-300 text-gray-900"}`,
+        ratingHeader: "px-1 py-3 text-center text-sm font-semibold leading-tight",
+        criterion: "px-3 py-3 text-left align-middle text-base font-medium leading-snug",
+        extraLabel: "text-sm font-medium",
+        fieldError: "mt-1 block text-sm font-normal text-red-500",
+        tableMinWidth: "sm:min-w-0 min-w-150",
     };
 }
 

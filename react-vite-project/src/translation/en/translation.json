@@ -956,6 +956,14 @@
     "periodValue": "From {{start}} to {{end}}",
     "pendingPeriod": "Not specified"
   },
+  "evaluationForm": {
+    "required": "required",
+    "requiredNote": "Fields marked with * are required. The “Sign” button appears once they are all filled in and saved.",
+    "missing_one": "{{count}} required field is still empty.",
+    "missing_other": "{{count}} required fields are still empty.",
+    "allFilled": "All required fields are filled in.",
+    "allFilledSave": "All required fields are filled in. Save to be able to sign."
+  },
   "workplaceEvaluation": {
     "selectPlaceholder": "-- Select --",
     "saveChanges": "Save changes",

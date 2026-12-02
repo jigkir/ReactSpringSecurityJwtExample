@@ -38,6 +38,15 @@ export function SearchInput({value, onChange, placeholder, ariaLabel, clearAriaL
     );
 }
 
+export const decimalInputProps = {
+    onKeyDown: (event) => {
+        if (["e", "E", "+", "-"].includes(event.key)) event.preventDefault();
+    },
+    onPaste: (event) => {
+        if (!/^\d*[.,]?\d*$/.test(event.clipboardData.getData("text"))) event.preventDefault();
+    },
+};
+
 const EMPTY_VALUE = "—";
 
 export function LockableInput({locked, as: Control = "input", value, type, ...inputProps}) {

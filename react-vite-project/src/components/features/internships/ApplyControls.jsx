@@ -117,12 +117,12 @@ function ApplyControls({
     const messages = (
         <>
             {status === "error" && (
-                <span className={`text-sm ${dark ? "text-red-300" : "text-red-600"}`} role="alert">
+                <span className={`text-sm font-bold ${dark ? "text-red-300" : "text-red-600"}`} role="alert">
                     {t(errorKey)}
                 </span>
             )}
             {SUCCESS_KEY[status] && (
-                <span className={`text-sm ${dark ? "text-green-300" : "text-green-700"}`} role="status">
+                <span className={`text-sm font-bold ${dark ? "text-green-300" : "text-green-700"}`} role="status">
                     {t(SUCCESS_KEY[status])}
                 </span>
             )}

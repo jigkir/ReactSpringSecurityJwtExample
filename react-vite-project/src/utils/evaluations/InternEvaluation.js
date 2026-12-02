@@ -144,3 +144,23 @@ export function buildInternEvaluationPayload(formData) {
         supervisorJobTitle,
     };
 }
+
+// Fields the employer must fill before the evaluation counts as complete.
+// Section comments are the only optional ones. Keep this in sync with the backend rule behind `complete`.
+export function getMissingInternEvaluationFields(form) {
+    const data = createInitialInternEvaluation(form);
+    const missing = [];
+
+    for (const {key} of INTERN_EVALUATION_CRITERIA) {
+        if (!data.ratings[key]) missing.push(`ratings.${key}`);
+    }
+    if (!data.overallAppreciation) missing.push("overallAppreciation");
+    if (!data.appreciationDetails.trim()) missing.push("appreciationDetails");
+    if (data.discussedWithIntern === null) missing.push("discussedWithIntern");
+    if (data.supervisionHoursPerWeek.trim() === "") missing.push("supervisionHoursPerWeek");
+    if (!data.nextInternshipInterest) missing.push("nextInternshipInterest");
+    if (!data.technicalTrainingComments.trim()) missing.push("technicalTrainingComments");
+    if (!data.supervisorJobTitle.trim()) missing.push("supervisorJobTitle");
+
+    return missing;
+}

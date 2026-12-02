@@ -9,16 +9,16 @@ import PdfPreview from "./PdfPreview.jsx";
 const LANGUAGES = ["FR", "EN"];
 
 function PdfFilePage({
-                                        dark,
-                                        id,
-                                        backTo,
-                                        titleKey,
-                                        subtitleKey,
-                                        backKey,
-                                        docType,
-                                        studentName: locationStudentName,
-                                        fetchFile,
-                                    }) {
+                         dark,
+                         id,
+                         backTo,
+                         titleKey,
+                         subtitleKey,
+                         backKey,
+                         docType,
+                         studentName: locationStudentName,
+                         fetchFile,
+                     }) {
     const {t, i18n} = useTranslation();
     const {id: routeId} = useParams();
     const {state} = useLocation();
@@ -58,7 +58,8 @@ function PdfFilePage({
             <div className="w-full max-w-4xl min-w-0 space-y-4">
                 <div className={s.headerSection}>
                     <div><h1 className={s.title}>{t(titleKey)}</h1><p className={s.subtitle}>{t(subtitleKey)}</p></div>
-                    <Button as={Link} to={backTo} tone="neutral" dark={dark} icon="arrow_back">{t(backKey)}</Button>
+                    <Button as={Link} to={backTo} tone="primary" lockTone dark={dark}
+                            icon="arrow_back">{t(backKey)}</Button>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div role="group" aria-label={t("managerContracts.file.languageGroup")}

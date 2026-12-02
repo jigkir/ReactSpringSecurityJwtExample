@@ -9,12 +9,14 @@ import {
     hasDisagreement,
     INTERN_CAPACITY_OPTIONS,
     PREFERRED_STAGE_OPTIONS,
+    validateEvaluation,
 } from "../../../utils/evaluations/WorkplaceEvaluation.js";
-import {getChoiceClasses, getInternshipFormClasses} from "../../../styles/theme/AppStyles.jsx";
+import {getChoiceClasses, getEvaluationFormClasses} from "../../../styles/theme/AppStyles.jsx";
 import AutoResizeTextarea from "../../../styles/ui/AutoResizeTextarea.jsx";
 import Button from "../../../styles/ui/Button.jsx";
 import RadioGroup from "../../../styles/ui/RadioGroup.jsx";
-import {LockableInput} from "../../../styles/ui/FormControls.jsx";
+import RequiredMark, {RequiredNote} from "../../../styles/ui/RequiredMark.jsx";
+import {decimalInputProps, LockableInput} from "../../../styles/ui/FormControls.jsx";
 
 function EvaluationForm({
                             dark,
@@ -22,12 +24,11 @@ function EvaluationForm({
                             onSubmit,
                             onCancel,
                             onDirtyChange,
-                            isCompleted = false,
                             readOnly = false,
                             extraActions = null,
                         }) {
     const {t} = useTranslation();
-    const styles = getInternshipFormClasses(dark);
+    const styles = getEvaluationFormClasses(dark);
     const choiceClasses = getChoiceClasses(dark);
 
     const baseline = useMemo(() => createInitialEvaluation(initialData), [initialData]);
@@ -41,6 +42,12 @@ function EvaluationForm({
     const isDirty = useMemo(
         () => JSON.stringify(formData) !== baselineKey,
         [formData, baselineKey]
+    );
+
+    // Number of mandatory fields still empty (same rule as the one that unlocks the Sign button)
+    const missingCount = useMemo(
+        () => Object.keys(validateEvaluation(formData, {requireComplete: true})).length,
+        [formData]
     );
 
     const isDirtyRef = useRef(isDirty);
@@ -143,12 +150,14 @@ function EvaluationForm({
                 </div>
             )}
 
+            {!readOnly && <RequiredNote dark={dark} missing={missingCount} dirty={isDirty}/>}
+
             <fieldset disabled={readOnly} className="m-0 min-w-0 space-y-6 border-0 p-0">
                 <section className="space-y-4">
                     <div className="overflow-x-auto">
                         <table
                             aria-label={t("workplaceEvaluation.criteriaLabel")}
-                            className="w-full min-w-[760px] table-fixed border-collapse"
+                            className={`w-full ${styles.tableMinWidth} table-fixed border-collapse`}
                         >
                             <colgroup>
                                 <col style={{width: "34%"}}/>
@@ -164,7 +173,7 @@ function EvaluationForm({
                                         key={rating}
                                         scope="col"
                                         id={`evaluation-rating-${rating}`}
-                                        className="px-2 py-3 text-center text-xs font-semibold leading-tight"
+                                        className={styles.ratingHeader}
                                     >
                                         {t(`workplaceEvaluation.ratings.${rating}`)}
                                     </th>
@@ -177,28 +186,27 @@ function EvaluationForm({
 
                                 return (
                                     <tr key={key} className="border-b border-slate-700/30">
-                                        <th
-                                            scope="row"
-                                            className="px-3 py-3 text-left align-middle text-sm font-semibold leading-5"
-                                        >
+                                        <th scope="row" className={styles.criterion}>
                                             <span id={`evaluation-criterion-${key}`}>{criterionLabel}</span>
+                                            {!readOnly && <RequiredMark/>}
                                             {errors[`criteria.${key}`] && (
-                                                <span className="mt-1 block text-xs font-normal text-red-500"
-                                                      role="alert">
-                                                        {t(errors[`criteria.${key}`])}
-                                                    </span>
+                                                <span className={styles.fieldError} role="alert">
+                                                    {t(errors[`criteria.${key}`])}
+                                                </span>
                                             )}
                                             {extra === "hourlySalary" && (
-                                                <label className="mt-3 block max-w-48 text-xs font-medium">
-                                                        <span className="mb-1 block">
-                                                            {t("workplaceEvaluation.hourlySalary.label")}
-                                                            {formData.criteria.salaryInteresting !== "CANNOT_SAY" && " *"}
-                                                        </span>
+                                                <label className={`mt-3 block max-w-48 ${styles.extraLabel}`}>
+                                                    <span className="mb-1 block">
+                                                        {t("workplaceEvaluation.hourlySalary.label")}
+                                                        {!readOnly && formData.criteria.salaryInteresting !== "CANNOT_SAY" &&
+                                                            <RequiredMark/>}
+                                                    </span>
                                                     <LockableInput
                                                         locked={readOnly}
                                                         type="number"
                                                         min="0"
                                                         step="0.01"
+                                                        {...decimalInputProps}
                                                         value={formData.criteria.hourlySalary}
                                                         className={styles.input}
                                                         onChange={(event) => {
@@ -214,29 +222,30 @@ function EvaluationForm({
                                                         }}
                                                     />
                                                     {errors.hourlySalary && (
-                                                        <span className="mt-1 block text-xs font-normal text-red-500"
-                                                              role="alert">
-                                                                {t(errors.hourlySalary)}
-                                                            </span>
+                                                        <span className={styles.fieldError} role="alert">
+                                                            {t(errors.hourlySalary)}
+                                                        </span>
                                                     )}
                                                 </label>
                                             )}
                                             {extra === "supervisionHoursPerWeek" && (
                                                 <fieldset className="mt-3 space-y-2">
-                                                    <legend className="text-xs font-medium">
+                                                    <legend className={styles.extraLabel}>
                                                         {t("workplaceEvaluation.supervisionHours.title")}
+                                                        {!readOnly && <RequiredMark/>}
                                                     </legend>
                                                     {["month1", "month2", "month3"].map((month) => (
                                                         <label key={month}
-                                                               className="flex items-center gap-2 text-xs font-normal">
-                                                                <span className="min-w-20">
-                                                                    {t(`workplaceEvaluation.supervisionHours.${month}`)}
-                                                                </span>
+                                                               className="flex items-center gap-2 text-sm font-normal">
+                                                            <span className="min-w-24">
+                                                                {t(`workplaceEvaluation.supervisionHours.${month}`)}
+                                                            </span>
                                                             <LockableInput
                                                                 locked={readOnly}
                                                                 type="number"
                                                                 min="0"
                                                                 step="0.5"
+                                                                {...decimalInputProps}
                                                                 value={formData.criteria.supervisionHoursPerWeek[month]}
                                                                 className={`${styles.input} max-w-32`}
                                                                 onChange={(event) => {
@@ -260,10 +269,9 @@ function EvaluationForm({
                                                         </label>
                                                     ))}
                                                     {errors.supervisionHoursPerWeek && (
-                                                        <span className="block text-xs font-normal text-red-500"
-                                                              role="alert">
-                                                                {t(errors.supervisionHoursPerWeek)}
-                                                            </span>
+                                                        <span className={styles.fieldError} role="alert">
+                                                            {t(errors.supervisionHoursPerWeek)}
+                                                        </span>
                                                     )}
                                                 </fieldset>
                                             )}
@@ -298,7 +306,7 @@ function EvaluationForm({
                 <section className="space-y-2">
                     <label htmlFor="evaluation-comments" className={styles.label}>
                         {t("workplaceEvaluation.comments.label")}
-                        {commentRequired && <span className="ml-1 text-red-500">*</span>}
+                        {!readOnly && commentRequired && <RequiredMark/>}
                     </label>
                     {commentRequired && (
                         <p className={styles.hint}>
@@ -329,6 +337,7 @@ function EvaluationForm({
                 <section className="space-y-5">
                     <RadioGroup
                         dark={dark}
+                        required={!readOnly}
                         name="preferredForStage"
                         label={t("workplaceEvaluation.observations.preferredStage.label")}
                         value={formData.generalObservations.preferredForStage}
@@ -341,6 +350,7 @@ function EvaluationForm({
                     />
                     <RadioGroup
                         dark={dark}
+                        required={!readOnly}
                         name="openToInternCount"
                         label={t("workplaceEvaluation.observations.internCapacity.label")}
                         value={formData.generalObservations.openToInternCount}
@@ -353,6 +363,7 @@ function EvaluationForm({
                     />
                     <RadioGroup
                         dark={dark}
+                        required={!readOnly}
                         name="wouldWelcomeSameInternAgain"
                         label={t("workplaceEvaluation.observations.welcomeAgain.label")}
                         value={formData.generalObservations.wouldWelcomeSameInternAgain}
@@ -365,6 +376,7 @@ function EvaluationForm({
                     />
                     <RadioGroup
                         dark={dark}
+                        required={!readOnly}
                         name="variableShifts"
                         label={t("workplaceEvaluation.observations.variableShifts.label")}
                         value={formData.generalObservations.variableShifts}
@@ -376,22 +388,24 @@ function EvaluationForm({
                         ]}
                     />
                     {formData.generalObservations.variableShifts === true && (
-                        <div className="space-y-3 rounded-lg border border-slate-700/40 p-3">
+                        <div className="space-y-3 rounded-lg border border-slate-700/40 p-3 text-base">
                             {formData.generalObservations.shiftRanges.map((range, index) => (
                                 <div key={index} className="flex flex-wrap items-center gap-2">
-                                    <label className="space-x-2">
+                                    <label className="flex items-center gap-2">
                                         <span>{t("workplaceEvaluation.observations.variableShifts.from")}</span>
                                         <input
                                             type="time"
                                             value={range.from}
+                                            className={styles.timeInput}
                                             onChange={(event) => updateShiftRange(index, "from", event.target.value)}
                                         />
                                     </label>
-                                    <label className="space-x-2">
+                                    <label className="flex items-center gap-2">
                                         <span>{t("workplaceEvaluation.observations.variableShifts.to")}</span>
                                         <input
                                             type="time"
                                             value={range.to}
+                                            className={styles.timeInput}
                                             onChange={(event) => updateShiftRange(index, "to", event.target.value)}
                                         />
                                     </label>
