@@ -3,8 +3,9 @@
 # Tout le parcours se fait en direct, y compris l'inscription de Samuel et la création de l'offre de Sophie.
 # Le script crée seulement :
 #   - les autres comptes : Sophie (employeuse), Julien (professeur) et Léa (étudiante) ;
-#   - ce qui existait déjà dans la session d'hiver passée : l'offre « Soutien informatique aux utilisateurs »
-#     de Sophie (scénario B) et l'accès de Léa, qui date de cette session (scénario A).
+#   - ce qui existait déjà dans la session d'hiver passée : le stage de Léa chez Sophie, « Soutien informatique
+#     aux utilisateurs » (documents, contrat, évaluations signées), et l'accès de Léa, qui date de cette session ;
+#   - d'autres étudiants, un par étape de la recherche de stage, pour la page « Statuts des étudiants ».
 # À mettre dans scripts/, à côté de startFE.sh. Lancer après ▶ #1 (Compose Deployment) dans IntelliJ :
 #   ./scripts/demo-finale.sh
 # Le gestionnaire existe déjà au démarrage du backend (gestion.stages@claurendeau.qc.ca / John123#).
@@ -25,7 +26,7 @@ employer Sophie Roy     sophie.roy@techquebec.com 'Sophie123@' "Tech Quebec" COM
 teacher  Julien Lemieux 10456   julien.lemieux@claurendeau.qc.ca 'Julien2026!' COMPUTER_SCIENCE
 student  Léa    Tremblay 2234567 lea.tremblay@claurendeau.qc.ca  'Lea2026!'    COMPUTER_SCIENCE
 
-log "Session passée : offre « Soutien informatique aux utilisateurs » de Sophie"
+log "Session passée : offre « Soutien informatique aux utilisateurs » de Sophie, où Léa a fait son stage"
 T=$(login sophie.roy@techquebec.com 'Sophie123@')
 internship "$T" "$(cat <<'JSON'
 {
@@ -39,11 +40,13 @@ internship "$T" "$(cat <<'JSON'
 JSON
 )"
 run_step 07-approve-internships
+run_step 20-lea-past-internship
 run_step 10-past-session
 
 log "Session passée : accès de Léa"
 run_step 11-expired-student
 
+run_step 21-student-statuses
 run_step 19-demo-notifications
 
 run_step 06-frontend
