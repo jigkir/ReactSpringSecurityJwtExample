@@ -22,7 +22,7 @@ const INTERNSHIP_STATUSES = [
     "CONTRACT_SIGNED",
 ];
 
-function StudentStatuses({dark}) {
+function StudentStatuses({dark, statusParam = "status", compact = false}) {
     const {t} = useTranslation();
     const s = getPostInternshipClasses(dark);
 
@@ -70,14 +70,14 @@ function StudentStatuses({dark}) {
         progress,
         setProgress,
         visible,
-    } = useStudentStatusFilters(students);
+    } = useStudentStatusFilters(students, statusParam);
 
     return (
-        <div className={s.page}>
-            <div className={s.listSection}>
+        <div className={compact ? "w-full min-w-0" : s.page}>
+            <div className={compact ? "w-full min-w-0 flex flex-col" : s.listSection}>
 
                 {/* Filters */}
-                <div className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-4">
+                <div className={`mb-4 grid grid-cols-1 gap-3 ${compact ? "sm:grid-cols-2" : "md:grid-cols-4"}`}>
                     <div>
                         <label
                             htmlFor="student-search"

@@ -15,10 +15,10 @@ const normalizeStatus = (status) => String(status ?? "").toUpperCase();
 const USER_STATUS_RANK = {PENDING: 0, REJECTED: 1, APPROVED: 2};
 const byUserStatus = byStatusThen(() => 0, USER_STATUS_RANK);
 
-function UserList({user}) {
+function UserList({user, statusParam = "status", compact = false}) {
     const {t} = useTranslation();
     // Initial filter comes from the Home buttons (?status=GREEN|YELLOW|RED)
-    const [status, setStatus] = useColorFilter("status");
+    const [status, setStatus] = useColorFilter(statusParam);
     const isLoggedIn = Boolean(user?.isLoggedIn);
     const {dark} = useOutletContext();
     const s = getPostInternshipClasses(dark);
@@ -56,7 +56,8 @@ function UserList({user}) {
         .sort(byUserStatus), [items, status]);
     const [displayed, listRef] = useDelayedReorder(items === null ? null : sortedUsers, {
         source: items?.map((u) => ({...u, status: normalizeStatus(u.status) || undefined})),
-        resetKey: status});
+        resetKey: status
+    });
 
     let body;
     if (failed && items === null) {
@@ -80,8 +81,8 @@ function UserList({user}) {
     }
 
     return (
-        <div className={s.page}>
-            <div ref={listRef} className={`${s.listSection} space-y-3`}>
+        <div className={compact ? "w-full min-w-0" : s.page}>
+            <div ref={listRef} className={`${compact ? "w-full min-w-0" : s.listSection} space-y-3`}>
                 <div className="flex justify-start">
                     <StatusColorSelect
                         dark={dark}

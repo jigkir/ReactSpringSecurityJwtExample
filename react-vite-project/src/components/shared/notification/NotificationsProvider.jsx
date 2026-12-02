@@ -83,7 +83,7 @@ const buildNotificationItems = () => ({
             notificationType: NOTIFICATION_TYPE.STUDENT_ACCESS_REQUESTED,
             targetType: TARGET_TYPE.STUDENT_ACCOUNT,
             labelKey: "navbar.pendingUserNotification",
-            to: PATHS.MANAGER_USERS
+            to: PATHS.MANAGER_STUDENTS
         },
         {
             id: "newContract",

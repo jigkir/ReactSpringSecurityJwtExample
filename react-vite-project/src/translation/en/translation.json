@@ -43,6 +43,7 @@
     "accueil": "Home",
     "about": "About",
     "student": "Student",
+    "students": "Students",
     "teacher": "Teacher",
     "employer": "Employer",
     "manager": "Manager",
@@ -219,7 +220,7 @@
     "search": "Search",
     "searchPlaceholder": "Name or student ID...",
     "account": "Account status",
-    "internship": "Internship search",
+    "internship": "Internship status",
     "count_one": "{{count}} student",
     "count_other": "{{count}} students",
     "empty": "No students found.",
@@ -241,7 +242,7 @@
       "CONTRACT_PENDING": "Internship secured: contract to sign",
       "CONTRACT_SIGNED": "Internship secured: contract signed"
     },
-    "progressLabel": "Internship search",
+    "progressLabel": "Progress",
     "progress": {
       "RED": "Needs follow-up",
       "YELLOW": "In progress",

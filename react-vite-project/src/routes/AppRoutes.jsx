@@ -37,6 +37,7 @@ import ErrorPage from "../components/page/ErrorPage.jsx";
 import ExpiredUser from "../components/page/ExpiredUser.jsx";
 import Users from "../components/page/manager/Users.jsx";
 import Tracking from "../components/page/manager/Tracking.jsx";
+import Students from "../components/page/manager/Students.jsx";
 import Portfolio from "../components/page/student/Portfolio.jsx";
 import ContractFile from "../components/features/contracts/ContractFile.jsx";
 import StudentInternships from "../components/page/student/Internships.jsx";
@@ -106,6 +107,7 @@ export const PATHS = {
     MANAGER_INTERNSHIPS: "/manager/internships",
     MANAGER_CONTRACTS: "/manager/contracts",
     MANAGER_CONTRACT: "/manager/contracts/:id",
+    MANAGER_STUDENTS: "/manager/students",
     MANAGER_USERS: "/manager/users",
     MANAGER_TRACKING: "/manager/tracking",
     MANAGER_STUDENT_STATUSES: "/manager/student-statuses",
@@ -211,17 +213,19 @@ export const ROUTES = [
     },
     {path: PATHS.MANAGER_INTERN_EVALUATION, roles: [ROLE.MANAGER], element: () => <InternEvaluationFile/>},
     {
-        path: PATHS.MANAGER_USERS, roles: [ROLE.MANAGER], nav: {MANAGER: "navbar.users"}, home: [ROLE.MANAGER],
+        path: PATHS.MANAGER_STUDENTS, roles: [ROLE.MANAGER], nav: {MANAGER: "navbar.students"},
+        element: () => <Students/>
+    },
+    {
+        path: PATHS.MANAGER_USERS, roles: [ROLE.MANAGER], home: [ROLE.MANAGER],
         element: ({user}) => <Users user={user}/>
     },
     {
-        path: PATHS.MANAGER_TRACKING, roles: [ROLE.MANAGER], nav: {MANAGER: "navbar.tracking"},
-        home: [ROLE.MANAGER],
+        path: PATHS.MANAGER_TRACKING, roles: [ROLE.MANAGER], home: [ROLE.MANAGER],
         element: () => <Tracking/>
     },
     {
-        path: PATHS.MANAGER_STUDENT_STATUSES, roles: [ROLE.MANAGER], nav: {MANAGER: "navbar.studentStatuses"},
-        home: [ROLE.MANAGER],
+        path: PATHS.MANAGER_STUDENT_STATUSES, roles: [ROLE.MANAGER], home: [ROLE.MANAGER],
         element: () => <ManagerStudentStatuses/>
     },
 

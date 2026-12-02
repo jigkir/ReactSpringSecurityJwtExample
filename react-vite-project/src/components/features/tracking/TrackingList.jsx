@@ -25,13 +25,13 @@ const fetchTrackings = async () => {
     return data;
 };
 
-function Tracking() {
+function Tracking({statusParam = "status", compact = false}) {
     const {t} = useTranslation();
     const {dark} = useOutletContext();
     const s = getPostInternshipClasses(dark);
     const role = getTrackingRole();
 
-    const [status, setStatus] = useColorFilter("status", TRACKING_COLORS);
+    const [status, setStatus] = useColorFilter(statusParam, TRACKING_COLORS);
 
     // null = loading; polling is handled by the hook
     const {items: internships, failed, reload: loadInternships} = useLoadedList(fetchTrackings);
@@ -202,8 +202,8 @@ function Tracking() {
     }
 
     return (
-        <div className={s.page}>
-            <div className={s.listSection}>
+        <div className={compact ? "w-full min-w-0" : s.page}>
+            <div className={compact ? "w-full min-w-0" : s.listSection}>
                 <div className="flex justify-start mb-3">
                     <StatusColorSelect
                         dark={dark}

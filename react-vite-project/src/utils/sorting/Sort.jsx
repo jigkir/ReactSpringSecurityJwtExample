@@ -339,11 +339,11 @@ export function filterStudentStatuses(list, {
     });
 }
 
-export function useStudentStatusFilters(list) {
+export function useStudentStatusFilters(list, statusParam = "status") {
     const [search, setSearch] = useState("");
     const [accountStatus, setAccountStatus] = useState(ALL);
     const [internshipStatus, setInternshipStatus] = useState(ALL);
-    const [progress, setProgress] = useColorFilter("status");
+    const [progress, setProgress] = useColorFilter(statusParam);
 
     const visible = useMemo(() => {
         return filterStudentStatuses(list, {

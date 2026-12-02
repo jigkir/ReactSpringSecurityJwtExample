@@ -43,6 +43,7 @@
     "accueil": "Accueil",
     "about": "À propos",
     "student": "Étudiant",
+    "students": "Étudiants",
     "teacher": "Professeur",
     "employer": "Employeur",
     "manager": "Gestionnaire",
@@ -219,7 +220,7 @@
     "search": "Rechercher",
     "searchPlaceholder": "Nom ou matricule...",
     "account": "Statut du compte",
-    "internship": "Recherche de stage",
+    "internship": "Statut du stage",
     "count_one": "{{count}} étudiant",
     "count_other": "{{count}} étudiants",
     "empty": "Aucun étudiant trouvé.",
@@ -241,7 +242,7 @@
       "CONTRACT_PENDING": "Stage trouvé : contrat à signer",
       "CONTRACT_SIGNED": "Stage trouvé : contrat signé"
     },
-    "progressLabel": "Recherche de stage",
+    "progressLabel": "Progression",
     "progress": {
       "RED": "Suivi requis",
       "YELLOW": "En cours",
