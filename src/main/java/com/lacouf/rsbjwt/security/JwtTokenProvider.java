@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 import com.lacouf.rsbjwt.exception.user.InvalidJwtTokenException;
+import com.lacouf.rsbjwt.model.user.UserApp;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
@@ -24,11 +25,13 @@ public class JwtTokenProvider {
         this.jwtSecret = Keys.hmacShaKeyFor(keyBytes);
     }
 
-    public String generateToken(Authentication authentication) {
+    public String generateToken(Authentication authentication, UserApp user) {
         long nowMillis = System.currentTimeMillis();
 
         return Jwts.builder()
                 .subject(authentication.getName())
+                .claim("userId", user.getId())
+                .claim("credentialsVersion", user.getCredentialsVersion())
                 .issuedAt(new Date(nowMillis))
                 .expiration(new Date(nowMillis + expirationInMs))
                 .signWith(jwtSecret)

@@ -107,7 +107,8 @@
     "newContractNotificationDetail": "You can sign it once the student and the employer have signed it.",
     "contractReadyToSignNotificationDetail": "The student and the employer have signed: the contract is waiting for your signature.",
     "studentStatuses": "Student Statuses",
-    "internEvaluations": "Intern evaluations"
+    "internEvaluations": "Intern evaluations",
+    "profile": "My profile"
   },
   "teacher": {
     "passwordRequirements": "8 to 50 characters, with a digit, a lowercase letter, an uppercase letter and a special character. No spaces.",
@@ -150,6 +151,26 @@
     "submit": "Log in",
     "noAccount": "Don't have an account yet?",
     "signUpButton": "Sign up"
+  },
+  "profile": {
+    "title": "My profile",
+    "subtitle": "Manage your email address and password.",
+    "changeEmail": "Change email",
+    "changePassword": "Change password",
+    "currentEmail": "Current email",
+    "currentPassword": "Current password",
+    "updateEmail": "Update email",
+    "updatePassword": "Update password",
+    "saving": "Saving...",
+    "sameEmail": "Please enter a different email address.",
+    "emailAlreadyUsed": "This email address is already in use.",
+    "incorrectCurrentPassword": "Your current password is incorrect.",
+    "updateFailed": "Unable to update your profile. Please try again.",
+    "couldNotLoadEmail": "Unable to load your current email.",
+    "passwordRequirements": "8 to 50 characters, including an uppercase letter, a lowercase letter, a number and a special character, without spaces.",
+    "reloginNotice": "You will need to log in again after updating your credentials.",
+    "emailUpdated": "Your email has been updated successfully. Please log in with your new email.",
+    "passwordUpdated": "Your password has been updated successfully. Please log in with your new password."
   },
   "employer": {
     "requiredCompanyName": "Enter your company name.",

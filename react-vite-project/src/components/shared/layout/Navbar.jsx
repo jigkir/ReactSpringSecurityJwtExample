@@ -282,6 +282,22 @@ function Navbar({user, accountStatus, dark, toggleDark}) {
                                             </p>
                                         )}
                                     </div>
+
+                                    {role === "STUDENT" && isAccessGranted && (
+                                        <Link
+                                            to={PATHS.STUDENT_PROFILE}
+                                            onClick={() => setAuthMenuOpen(false)}
+                                            className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold ${
+                                                dark
+                                                    ? "text-slate-200 hover:bg-slate-700/50"
+                                                    : "text-gray-700 hover:bg-gray-100"
+                                            }`}
+                                        >
+                                            <Icon name="person" size={16}/>
+                                            {t("navbar.profile")}
+                                        </Link>
+                                    )}
+
                                     <Link to={PATHS.LOGOUT}
                                           className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold ${dark ? "text-red-400 hover:bg-slate-700/50" : "text-red-600 hover:bg-red-50"}`}>
                                         <Icon name="logout" size={16}/>

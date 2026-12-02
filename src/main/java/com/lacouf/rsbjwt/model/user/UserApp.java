@@ -10,6 +10,7 @@ import com.lacouf.rsbjwt.model.notification.Notification;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
@@ -29,6 +30,9 @@ public abstract class UserApp {
 
     @Embedded
     private Credentials credentials;
+
+    @Column(length = 36)
+    private String credentialsVersion;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Notification> notifications = new ArrayList<>();
@@ -57,5 +61,13 @@ public abstract class UserApp {
 
     public String getFullName() {
         return firstName + " " + lastName;
+    }
+
+    public String getCredentialsVersion() {
+        return credentialsVersion == null ? "0" : credentialsVersion;
+    }
+
+    public void invalidateAuthenticationTokens() {
+        this.credentialsVersion = UUID.randomUUID().toString();
     }
 }

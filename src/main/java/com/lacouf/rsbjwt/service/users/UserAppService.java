@@ -14,12 +14,14 @@ import com.lacouf.rsbjwt.service.dto.response.user.DisciplineDto;
 import com.lacouf.rsbjwt.service.dto.response.auth.JWTAuthResponse;
 import com.lacouf.rsbjwt.service.dto.response.user.RoleDto;
 import com.lacouf.rsbjwt.service.dto.response.user.UserResponseDto;
+import com.lacouf.rsbjwt.exception.user.IncorrectCurrentPasswordException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.security.authentication.BadCredentialsException;
 
 import java.util.List;
 import java.util.Optional;
@@ -38,22 +40,48 @@ public class UserAppService {
     private final AccountAccessService accountAccessService;
 
     public JWTAuthResponse login(UserLoginDTO userLoginDto) {
+
         Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(userLoginDto.email(), userLoginDto.password()));
+                new UsernamePasswordAuthenticationToken(
+                        userLoginDto.email(),
+                        userLoginDto.password()
+                )
+        );
 
-        accountAccessService.notifyManagersIfAccessIsPending(authentication.getName());
+        UserApp user = userAppRepository
+                .findByCredentialsEmail(authentication.getName())
+                .orElseThrow(() ->
+                        new BadCredentialsException("Incorrect email or password")
+                );
 
-        return new JWTAuthResponse(jwtTokenProvider.generateToken(authentication));
+        accountAccessService.notifyManagersIfAccessIsPending(
+                authentication.getName()
+        );
+
+        return new JWTAuthResponse(
+                jwtTokenProvider.generateToken(authentication, user)
+        );
     }
 
     // Dev Mode only (called from DevController): token for any user, no password
     public JWTAuthResponse devLoginAs(String email) throws UserNotFoundException {
+
         UserApp user = findUserByEmail(email);
-        Authentication authentication = new UsernamePasswordAuthenticationToken(user.getEmail(), null, user.getAuthorities());
 
-        accountAccessService.notifyManagersIfAccessIsPending(authentication.getName());
+        Authentication authentication =
+                new UsernamePasswordAuthenticationToken(
+                        user.getEmail(),
+                        null,
+                        user.getAuthorities()
+                );
 
-        return new JWTAuthResponse(jwtTokenProvider.generateToken(authentication));
+        accountAccessService.notifyManagersIfAccessIsPending(
+                authentication.getName()
+        );
+
+        return new JWTAuthResponse(
+                jwtTokenProvider.generateToken(authentication, user)
+        );
     }
 
     public UserResponseDto getUserByEmail(String email) throws UserNotFoundException {
@@ -89,6 +117,47 @@ public class UserAppService {
                 .build();
     }
 
+    public void updateEmail(
+            UserApp user,
+            String newEmail,
+            String currentPassword
+    ) throws UserAlreadyExistsException, IncorrectCurrentPasswordException {
+
+        verifyCurrentPassword(user, currentPassword);
+
+        if (user.getEmail().equals(newEmail)) {
+            return;
+        }
+
+        verifyIfEmailIsAlreadyUsed(newEmail);
+
+        Credentials updatedCredentials = Credentials.builder()
+                .email(newEmail)
+                .password(user.getPassword())
+                .role(user.getRole())
+                .build();
+
+        user.setCredentials(updatedCredentials);
+        user.invalidateAuthenticationTokens();
+    }
+
+    public void updatePassword(
+            UserApp user,
+            String currentPassword,
+            String newPassword
+    ) throws IncorrectCurrentPasswordException {
+
+        verifyCurrentPassword(user, currentPassword);
+
+        Credentials updatedCredentials = Credentials.builder()
+                .email(user.getEmail())
+                .password(passwordEncoder.encode(newPassword))
+                .role(user.getRole())
+                .build();
+
+        user.setCredentials(updatedCredentials);
+        user.invalidateAuthenticationTokens();
+    }
 
     public String formatPhoneNumber(String phoneNumber) {
         return phoneNumber.replaceFirst(PHONE_NUMBER_PATTERN, PHONE_NUMBER_FORMAT);
@@ -105,6 +174,16 @@ public class UserAppService {
 
         if (userApp.isPresent()) {
             throw new UserAlreadyExistsException(EMAIL_FIELD);
+        }
+    }
+
+    private void verifyCurrentPassword(
+            UserApp user,
+            String currentPassword
+    ) throws IncorrectCurrentPasswordException {
+
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            throw new IncorrectCurrentPasswordException();
         }
     }
 }

@@ -85,6 +85,30 @@ export async function getCurrentUser() {
 
 // endregion
 
+// region Student Profile
+
+export async function updateStudentEmail(newEmail, currentPassword) {
+    const response = await fetcher("student/profile/email", {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({newEmail, currentPassword}),
+    });
+
+    return handleEmpty(response);
+}
+
+export async function updateStudentPassword(currentPassword, newPassword) {
+    const response = await fetcher("student/profile/password", {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({currentPassword, newPassword}),
+    });
+
+    return handleEmpty(response);
+}
+
+// endregion
+
 // region Reference data (public)
 // Returns [{value, label}], accepting ["A","B"] or {disciplines: [...]} from the backend
 export async function getDisciplines() {

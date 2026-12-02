@@ -17,7 +17,10 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import io.jsonwebtoken.Claims;
+
 import java.io.IOException;
+import java.util.Objects;
 
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtTokenProvider tokenProvider;
@@ -48,13 +51,29 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private void authenticateUser(HttpServletRequest request, String token) throws ExpiredJwtTokenException, InvalidJwtTokenException, UserNotFoundException {
-        String email = tokenProvider.getEmailFromJWT(token);
+        Claims claims = tokenProvider.parseClaims(token);
+        String email = claims.getSubject();
         UserApp user = userRepository.findByCredentialsEmail(email).orElseThrow(UserNotFoundException::new);
+        Long tokenUserId = claims.get("userId", Long.class);
+        String tokenCredentialsVersion = claims.get("credentialsVersion", String.class);
 
-        UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
-                user.getEmail(), null, accountAccessService.getAuthorities(user)
-        );
+        if (!Objects.equals(tokenUserId, user.getId())
+                || !Objects.equals(
+                tokenCredentialsVersion,
+                user.getCredentialsVersion()
+        )) {
+            throw new InvalidJwtTokenException();
+        }
+
+        UsernamePasswordAuthenticationToken authenticationToken =
+                new UsernamePasswordAuthenticationToken(
+                        user.getEmail(),
+                        null,
+                        accountAccessService.getAuthorities(user)
+                );
+
         authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+
         SecurityContextHolder.getContext().setAuthentication(authenticationToken);
     }
 

@@ -58,6 +58,9 @@ import com.lacouf.rsbjwt.service.dto.response.user.UserResponseDto;
 import com.lacouf.rsbjwt.service.notification.NotificationService;
 import com.lacouf.rsbjwt.service.session.AcademicSessionService;
 import com.lacouf.rsbjwt.service.traduction.TraductionService;
+import com.lacouf.rsbjwt.exception.user.IncorrectCurrentPasswordException;
+import com.lacouf.rsbjwt.service.dto.request.user.UpdateEmailDto;
+import com.lacouf.rsbjwt.service.dto.request.user.UpdatePasswordDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -124,6 +127,43 @@ public class StudentService {
         studentRepository.save(student);
 
         return UserResponseDto.of(student);
+    }
+
+    @Transactional
+    public void updateEmail(
+            String email,
+            UpdateEmailDto updateEmailDto
+    ) throws UserNotFoundException,
+            UserAlreadyExistsException,
+            IncorrectCurrentPasswordException {
+
+        Student student = findByEmail(email);
+
+        userAppService.updateEmail(
+                student,
+                updateEmailDto.newEmail(),
+                updateEmailDto.currentPassword()
+        );
+
+        studentRepository.save(student);
+    }
+
+    @Transactional
+    public void updatePassword(
+            String email,
+            UpdatePasswordDto updatePasswordDto
+    ) throws UserNotFoundException,
+            IncorrectCurrentPasswordException {
+
+        Student student = findByEmail(email);
+
+        userAppService.updatePassword(
+                student,
+                updatePasswordDto.currentPassword(),
+                updatePasswordDto.newPassword()
+        );
+
+        studentRepository.save(student);
     }
 
     @Transactional

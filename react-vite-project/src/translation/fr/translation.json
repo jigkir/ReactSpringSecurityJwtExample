@@ -107,7 +107,8 @@
     "newContractNotificationDetail": "Vous pourrez le signer une fois que l'étudiant et l'employeur l'auront signé.",
     "contractReadyToSignNotificationDetail": "L'étudiant et l'employeur ont signé : le contrat attend votre signature.",
     "studentStatuses": "Statuts des étudiants",
-    "internEvaluations": "Évaluations des stagiaires"
+    "internEvaluations": "Évaluations des stagiaires",
+    "profile": "Mon profil"
   },
   "teacher": {
     "passwordRequirements": "8 à 50 caractères, avec un chiffre, une minuscule, une majuscule et un caractère spécial. Sans espaces.",
@@ -150,6 +151,26 @@
     "submit": "Se connecter",
     "noAccount": "Vous n'avez pas encore de compte?",
     "signUpButton": "S'inscrire"
+  },
+  "profile": {
+    "title": "Mon profil",
+    "subtitle": "Gérez votre adresse courriel et votre mot de passe.",
+    "changeEmail": "Modifier le courriel",
+    "changePassword": "Modifier le mot de passe",
+    "currentEmail": "Courriel actuel",
+    "currentPassword": "Mot de passe actuel",
+    "updateEmail": "Modifier le courriel",
+    "updatePassword": "Modifier le mot de passe",
+    "saving": "Enregistrement...",
+    "sameEmail": "Veuillez saisir une adresse courriel différente.",
+    "emailAlreadyUsed": "Cette adresse courriel est déjà utilisée.",
+    "incorrectCurrentPassword": "Votre mot de passe actuel est incorrect.",
+    "updateFailed": "Impossible de modifier votre profil. Veuillez réessayer.",
+    "couldNotLoadEmail": "Impossible de charger votre courriel actuel.",
+    "passwordRequirements": "De 8 à 50 caractères, incluant une majuscule, une minuscule, un chiffre et un caractère spécial, sans espaces.",
+    "reloginNotice": "Vous devrez vous reconnecter après avoir modifié vos identifiants.",
+    "emailUpdated": "Votre courriel a été modifié avec succès. Veuillez vous connecter avec votre nouveau courriel.",
+    "passwordUpdated": "Votre mot de passe a été modifié avec succès. Veuillez vous connecter avec votre nouveau mot de passe."
   },
   "employer": {
     "requiredCompanyName": "Entrez le nom de votre entreprise.",
