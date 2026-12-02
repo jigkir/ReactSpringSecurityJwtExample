@@ -43,7 +43,7 @@ import StudentInternships from "../components/page/student/Internships.jsx";
 import StudentInterviews from "../components/page/student/Interviews.jsx";
 import StudentOffers from "../components/page/student/Offers.jsx";
 import StudentContracts from "../components/page/student/Contracts.jsx";
-import StudentProfile from "../components/page/student/Profile.jsx";
+import Profile from "../components/page/Profile.jsx";
 import ManagerCv from "../components/page/manager/Cvs.jsx";
 import ManagerInternships from "../components/page/manager/Internships.jsx";
 import ManagerContracts from "../components/page/manager/Contracts.jsx";
@@ -82,6 +82,7 @@ export const PATHS = {
 
     // Any logged-in role
     HOME: "/home",
+    PROFILE: "/profile",
 
     // Student
     STUDENT_PORTFOLIO: "/student/portfolio",
@@ -91,7 +92,6 @@ export const PATHS = {
     STUDENT_OFFERS: "/student/offers",
     STUDENT_CONTRACTS: "/student/contracts",
     STUDENT_CONTRACT: "/student/contracts/:id",
-    STUDENT_PROFILE: "/student/profile",
 
     // Teacher
     TEACHER_EVALUATIONS: "/teacher/evaluations",
@@ -141,14 +141,9 @@ export const ROUTES = [
 
     // ───────── Any logged-in role ─────────
     {path: PATHS.HOME, roles: ALL_ROLES, element: () => <Home/>},
-
+    {path: PATHS.PROFILE, roles: ALL_ROLES, element: ({setUser}) => <Profile setUser={setUser}/>},
 
     // ───────── Student ─────────
-    {
-        path: PATHS.STUDENT_PROFILE,
-        roles: [ROLE.STUDENT], nav: {STUDENT: "navbar.profile"},
-        element: ({user, setUser}) => (<StudentProfile user={user} setUser={setUser}/>)
-    },
     {
         path: PATHS.STUDENT_PORTFOLIO, roles: [ROLE.STUDENT], nav: {STUDENT: "navbar.portfolio"},
         home: [ROLE.STUDENT],

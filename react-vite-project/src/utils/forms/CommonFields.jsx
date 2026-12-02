@@ -1,4 +1,5 @@
 import {useTranslation} from "react-i18next";
+import {useState} from "react";
 import Icon from "../../styles/ui/Icon.jsx";
 
 export const RoleField = ({
@@ -300,6 +301,47 @@ export const ConfirmPasswordField = ({
                 <button type="button" onClick={onToggleShow}
                         aria-label={show ? t("commonFields.hideConfirmation") : t("commonFields.showConfirmation")}
                         className={eyeClass}>
+                    <EyeIcon open={show}/>
+                </button>
+            </div>
+        </Field>
+    );
+};
+
+export const CurrentPasswordField = ({
+                                         id, value, onChange, warning, classes,
+                                     }) => {
+    const {t} = useTranslation();
+    const [show, setShow] = useState(false);
+
+    return (
+        <Field
+            id={id}
+            label={t("profile.currentPassword")}
+            warning={warning}
+            labelClass={classes.labelClass}
+            errorClass={classes.errorClass}
+        >
+            <div className="flex gap-2">
+                <input
+                    id={id}
+                    name={id}
+                    type={show ? "text" : "password"}
+                    autoComplete="current-password"
+                    value={value}
+                    onChange={onChange}
+                    required
+                    className={classes.fieldClass}
+                />
+
+                <button
+                    type="button"
+                    onClick={() => setShow((prev) => !prev)}
+                    aria-label={t(show
+                        ? "commonFields.hidePassword"
+                        : "commonFields.showPassword")}
+                    className={classes.eyeClass}
+                >
                     <EyeIcon open={show}/>
                 </button>
             </div>

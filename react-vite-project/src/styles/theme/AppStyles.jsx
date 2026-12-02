@@ -153,6 +153,48 @@ export function getAuthClasses(dark) {
     };
 }
 
+// region Profile (banner, information card and the two credential forms)
+export function getProfileClasses(dark) {
+    const auth = getAuthClasses(dark);
+    const muted = getMutedText(dark);
+    const secondary = getSecondaryMutedText(dark);
+    const heading = dark ? "text-white" : "text-gray-800";
+    const accent = dark ? "text-indigo-300" : "text-indigo-600";
+
+    return {
+        ...auth,
+        pageClass: `flex-1 px-4 py-6 md:px-10 md:py-10 ${dark ? "text-white" : "text-gray-900"}`,
+        container: "mx-auto flex w-full max-w-5xl flex-col gap-6",
+
+        // Banner: initials, name, email and role
+        banner: `flex items-center gap-4 sm:gap-6 rounded-2xl px-6 py-6 md:px-8 ${getBrandSurface(dark)}`,
+        avatar: "flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-2xl font-bold text-white shadow-md",
+        overline: `text-xs font-semibold uppercase tracking-wide ${secondary}`,
+        name: "text-2xl font-bold md:text-3xl wrap-break-word",
+        email: `wrap-break-word ${secondary}`,
+        roleChip: `mt-2 inline-block rounded-full px-3 py-0.5 text-xs font-semibold ${
+            dark ? "bg-white/10 text-slate-100" : "bg-white/70 text-indigo-700"}`,
+
+        // Full-width cards with a left-aligned title, instead of the centered sign-in card
+        cardClass: `${auth.cardClass} max-w-none!`,
+        titleClass: `flex items-center gap-2 mb-5 text-lg font-semibold ${heading}`,
+        titleIcon: accent,
+
+        // Information card: one tile per field
+        infoGrid: "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3",
+        infoItem: `min-w-0 rounded-xl px-4 py-3 ${dark ? "bg-slate-700/50" : "bg-gray-50"}`,
+        infoLabel: `flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide ${muted}`,
+        infoValue: "mt-1 font-semibold wrap-break-word",
+
+        // Security section: title, log-in-again notice, then the two forms
+        sectionTitle: `flex items-center gap-2 text-xl font-bold ${heading}`,
+        sectionHint: `mt-1 text-sm ${muted}`,
+        forms: "grid grid-cols-1 items-stretch gap-6 md:grid-cols-2",
+    };
+}
+
+// endregion
+
 // endregion
 
 // region Navbar

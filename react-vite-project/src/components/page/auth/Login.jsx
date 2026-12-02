@@ -4,19 +4,26 @@ import {getAuthClasses} from "../../../styles/theme/AppStyles.jsx";
 import Button from "../../../styles/ui/Button.jsx";
 import {getCurrentUser, getCvCount, login} from "../../shared/core/api/Api.jsx";
 import {devLoginAs} from "../../shared/core/api/DevApi.jsx";
-import {EmailField, PasswordField, SubmitButton, translateWarning, validateField,} from "../../../utils/forms/CommonFields.jsx";
+import {
+    EmailField,
+    PasswordField,
+    SubmitButton,
+    translateWarning,
+    validateField,
+} from "../../../utils/forms/CommonFields.jsx";
 import {useTranslation} from "react-i18next";
 import {i18nError} from "../../../utils/i18n/i18nError.jsx";
 import {useDevMode} from "../../shared/core/dev/DevMode.jsx";
 import DevLoginPanel from "../../shared/core/dev/DevLoginPanel.jsx";
 import {PATHS} from "../../../routes/AppRoutes.jsx";
+import {PROFILE_UPDATED_MESSAGE_KEYS} from "../../features/profile/profileUpdate.js";
 
 const DEFAULT_WARNINGS = {email: "", password: ""};
 
 const Login = ({user, setError}) => {
     const navigate = useNavigate();
     const location = useLocation();
-    const profileUpdated = location.state?.profileUpdated;
+    const profileUpdatedKey = PROFILE_UPDATED_MESSAGE_KEYS[location.state?.profileUpdated];
     const {dark} = useOutletContext();
     const {t} = useTranslation();
     const {devMode} = useDevMode();
@@ -134,14 +141,12 @@ const Login = ({user, setError}) => {
             <div className={cardClass}>
                 <h1 className={titleClass}>{t("login.title")}</h1>
 
-                {(profileUpdated === "email" || profileUpdated === "password") && (
+                {profileUpdatedKey && (
                     <p
                         role="status"
                         className={`${subtextClass} text-sm! mb-4`}
                     >
-                        {t(profileUpdated === "email"
-                            ? "profile.emailUpdated"
-                            : "profile.passwordUpdated")}
+                        {t(profileUpdatedKey)}
                     </p>
                 )}
 

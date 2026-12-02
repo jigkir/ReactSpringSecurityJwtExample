@@ -154,7 +154,15 @@
   },
   "profile": {
     "title": "My profile",
-    "subtitle": "Manage your email address and password.",
+    "infoTitle": "My information",
+    "securityTitle": "Account security",
+    "fields": {
+      "studentId": "Student ID",
+      "teacherId": "Employee number",
+      "companyName": "Company",
+      "phoneNumber": "Phone number",
+      "accessSession": "Access session"
+    },
     "changeEmail": "Change email",
     "changePassword": "Change password",
     "currentEmail": "Current email",
@@ -166,7 +174,7 @@
     "emailAlreadyUsed": "This email address is already in use.",
     "incorrectCurrentPassword": "Your current password is incorrect.",
     "updateFailed": "Unable to update your profile. Please try again.",
-    "couldNotLoadEmail": "Unable to load your current email.",
+    "loadError": "Unable to load your information.",
     "passwordRequirements": "8 to 50 characters, including an uppercase letter, a lowercase letter, a number and a special character, without spaces.",
     "reloginNotice": "You will need to log in again after updating your credentials.",
     "emailUpdated": "Your email has been updated successfully. Please log in with your new email.",

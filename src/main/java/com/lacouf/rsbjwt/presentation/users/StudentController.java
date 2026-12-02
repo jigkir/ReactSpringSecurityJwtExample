@@ -26,9 +26,6 @@ import com.lacouf.rsbjwt.service.dto.response.internship.StudentInternshipRespon
 import com.lacouf.rsbjwt.service.dto.response.interview.InterviewStudentResponseDto;
 import com.lacouf.rsbjwt.service.dto.response.user.UserResponseDto;
 import com.lacouf.rsbjwt.service.users.StudentService;
-import com.lacouf.rsbjwt.exception.user.IncorrectCurrentPasswordException;
-import com.lacouf.rsbjwt.service.dto.request.user.UpdateEmailDto;
-import com.lacouf.rsbjwt.service.dto.request.user.UpdatePasswordDto;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -58,18 +55,6 @@ public class StudentController {
     public ResponseEntity<UserResponseDto> save(@Valid @RequestBody StudentSignUpDto studentSignUpDto) throws UserAlreadyExistsException {
         UserResponseDto signedUpStudent = studentService.save(studentSignUpDto);
         return new ResponseEntity<>(signedUpStudent, HttpStatus.CREATED);
-    }
-
-    @PutMapping("/profile/email")
-    public ResponseEntity<Void> updateEmail(Authentication authentication, @Valid @RequestBody UpdateEmailDto updateEmailDto) throws UserNotFoundException, UserAlreadyExistsException, IncorrectCurrentPasswordException {
-        studentService.updateEmail(authentication.getName(), updateEmailDto);
-        return ResponseEntity.noContent().build();
-    }
-
-    @PutMapping("/profile/password")
-    public ResponseEntity<Void> updatePassword(Authentication authentication, @Valid @RequestBody UpdatePasswordDto updatePasswordDto) throws UserNotFoundException, IncorrectCurrentPasswordException {
-        studentService.updatePassword(authentication.getName(), updatePasswordDto);
-        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/cvs")

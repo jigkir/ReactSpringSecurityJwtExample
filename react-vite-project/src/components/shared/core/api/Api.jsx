@@ -83,12 +83,16 @@ export async function getCurrentUser() {
     return handleResponse(response);
 }
 
+export async function getProfile() {
+    return handleResponse(await fetcher("users/profile", {method: "GET"}));
+}
+
 // endregion
 
-// region Student Profile
+// region Profile (every role)
 
-export async function updateStudentEmail(newEmail, currentPassword) {
-    const response = await fetcher("student/profile/email", {
+export async function updateEmail(newEmail, currentPassword) {
+    const response = await fetcher("users/profile/email", {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({newEmail, currentPassword}),
@@ -97,8 +101,8 @@ export async function updateStudentEmail(newEmail, currentPassword) {
     return handleEmpty(response);
 }
 
-export async function updateStudentPassword(currentPassword, newPassword) {
-    const response = await fetcher("student/profile/password", {
+export async function updatePassword(currentPassword, newPassword) {
+    const response = await fetcher("users/profile/password", {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({currentPassword, newPassword}),
@@ -626,6 +630,7 @@ export async function fetchWorkplaceEvaluationsManager(sessionId) {
 export async function getWorkplaceEvaluationFileManager(evaluationId, language) {
     return handleResponse(await fetcher(`manager/workplace-evaluations/${evaluationId}/file?language=${language}`))
 }
+
 //endregion
 
 //region Intern evaluation Employer
@@ -660,6 +665,7 @@ export async function getEmployerInternEvaluationFile(evaluationId, language = "
         await fetcher(`employer/intern-evaluations/${evaluationId}/file?language=${lang}`, {method: "GET"})
     );
 }
+
 //endregion
 
 //region Intern evaluation Manager
@@ -686,4 +692,5 @@ export async function getManagerWorkplaceEvaluationFile(evaluationId, language =
         await fetcher(`manager/workplace-evaluations/${evaluationId}/file?language=${lang}`, {method: "GET"})
     );
 }
+
 //endregion

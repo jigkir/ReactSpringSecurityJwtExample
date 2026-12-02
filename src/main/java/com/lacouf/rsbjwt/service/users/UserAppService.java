@@ -10,8 +10,11 @@ import com.lacouf.rsbjwt.repository.users.UserAppRepository;
 import com.lacouf.rsbjwt.security.JwtTokenProvider;
 import com.lacouf.rsbjwt.exception.user.UserNotFoundException;
 import com.lacouf.rsbjwt.service.dto.request.auth.UserLoginDTO;
+import com.lacouf.rsbjwt.service.dto.request.user.UpdateEmailDto;
+import com.lacouf.rsbjwt.service.dto.request.user.UpdatePasswordDto;
 import com.lacouf.rsbjwt.service.dto.response.user.DisciplineDto;
 import com.lacouf.rsbjwt.service.dto.response.auth.JWTAuthResponse;
+import com.lacouf.rsbjwt.service.dto.response.user.ProfileResponseDto;
 import com.lacouf.rsbjwt.service.dto.response.user.RoleDto;
 import com.lacouf.rsbjwt.service.dto.response.user.UserResponseDto;
 import com.lacouf.rsbjwt.exception.user.IncorrectCurrentPasswordException;
@@ -88,6 +91,10 @@ public class UserAppService {
         return UserResponseDto.of(findUserByEmail(email));
     }
 
+    public ProfileResponseDto getProfile(String email) throws UserNotFoundException {
+        return ProfileResponseDto.of(findUserByEmail(email));
+    }
+
     public UserApp findUserByEmail(String email) throws UserNotFoundException {
         return userAppRepository.findByCredentialsEmail(email).orElseThrow(UserNotFoundException::new);
     }
@@ -117,46 +124,24 @@ public class UserAppService {
                 .build();
     }
 
-    public void updateEmail(
-            UserApp user,
-            String newEmail,
-            String currentPassword
-    ) throws UserAlreadyExistsException, IncorrectCurrentPasswordException {
+    public void updateEmail(String email, UpdateEmailDto updateEmailDto) throws UserNotFoundException, UserAlreadyExistsException, IncorrectCurrentPasswordException {
+        UserApp user = findUserByEmail(email);
+        verifyCurrentPassword(user, updateEmailDto.currentPassword());
 
-        verifyCurrentPassword(user, currentPassword);
-
-        if (user.getEmail().equals(newEmail)) {
+        if (user.getEmail().equals(updateEmailDto.newEmail())) {
             return;
         }
 
-        verifyIfEmailIsAlreadyUsed(newEmail);
+        verifyIfEmailIsAlreadyUsed(updateEmailDto.newEmail());
 
-        Credentials updatedCredentials = Credentials.builder()
-                .email(newEmail)
-                .password(user.getPassword())
-                .role(user.getRole())
-                .build();
-
-        user.setCredentials(updatedCredentials);
-        user.invalidateAuthenticationTokens();
+        replaceCredentials(user, updateEmailDto.newEmail(), user.getPassword());
     }
 
-    public void updatePassword(
-            UserApp user,
-            String currentPassword,
-            String newPassword
-    ) throws IncorrectCurrentPasswordException {
+    public void updatePassword(String email, UpdatePasswordDto updatePasswordDto) throws UserNotFoundException, IncorrectCurrentPasswordException {
+        UserApp user = findUserByEmail(email);
+        verifyCurrentPassword(user, updatePasswordDto.currentPassword());
 
-        verifyCurrentPassword(user, currentPassword);
-
-        Credentials updatedCredentials = Credentials.builder()
-                .email(user.getEmail())
-                .password(passwordEncoder.encode(newPassword))
-                .role(user.getRole())
-                .build();
-
-        user.setCredentials(updatedCredentials);
-        user.invalidateAuthenticationTokens();
+        replaceCredentials(user, user.getEmail(), passwordEncoder.encode(updatePasswordDto.newPassword()));
     }
 
     public String formatPhoneNumber(String phoneNumber) {
@@ -185,5 +170,16 @@ public class UserAppService {
         if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
             throw new IncorrectCurrentPasswordException();
         }
+    }
+    
+    private void replaceCredentials(UserApp user, String email, String encodedPassword) {
+        user.setCredentials(Credentials.builder()
+                .email(email)
+                .password(encodedPassword)
+                .role(user.getRole())
+                .build());
+        user.invalidateAuthenticationTokens();
+
+        userAppRepository.save(user);
     }
 }

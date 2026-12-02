@@ -154,7 +154,15 @@
   },
   "profile": {
     "title": "Mon profil",
-    "subtitle": "Gérez votre adresse courriel et votre mot de passe.",
+    "infoTitle": "Mes informations",
+    "securityTitle": "Sécurité du compte",
+    "fields": {
+      "studentId": "Matricule",
+      "teacherId": "Numéro d'employé",
+      "companyName": "Entreprise",
+      "phoneNumber": "Téléphone",
+      "accessSession": "Session d'accès"
+    },
     "changeEmail": "Modifier le courriel",
     "changePassword": "Modifier le mot de passe",
     "currentEmail": "Courriel actuel",
@@ -166,7 +174,7 @@
     "emailAlreadyUsed": "Cette adresse courriel est déjà utilisée.",
     "incorrectCurrentPassword": "Votre mot de passe actuel est incorrect.",
     "updateFailed": "Impossible de modifier votre profil. Veuillez réessayer.",
-    "couldNotLoadEmail": "Impossible de charger votre courriel actuel.",
+    "loadError": "Impossible de charger vos informations.",
     "passwordRequirements": "De 8 à 50 caractères, incluant une majuscule, une minuscule, un chiffre et un caractère spécial, sans espaces.",
     "reloginNotice": "Vous devrez vous reconnecter après avoir modifié vos identifiants.",
     "emailUpdated": "Votre courriel a été modifié avec succès. Veuillez vous connecter avec votre nouveau courriel.",

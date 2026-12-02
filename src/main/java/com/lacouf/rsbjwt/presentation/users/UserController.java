@@ -1,15 +1,16 @@
 package com.lacouf.rsbjwt.presentation.users;
 
+import com.lacouf.rsbjwt.exception.user.IncorrectCurrentPasswordException;
+import com.lacouf.rsbjwt.exception.user.UserAlreadyExistsException;
 import com.lacouf.rsbjwt.exception.user.UserNotFoundException;
 import com.lacouf.rsbjwt.service.document.DocumentService;
-import com.lacouf.rsbjwt.service.dto.response.user.AccountStatusResponseDto;
+import com.lacouf.rsbjwt.service.dto.request.user.UpdateEmailDto;
+import com.lacouf.rsbjwt.service.dto.request.user.UpdatePasswordDto;
+import com.lacouf.rsbjwt.service.dto.response.user.*;
 import com.lacouf.rsbjwt.service.users.AccountAccessService;
 import com.lacouf.rsbjwt.service.users.UserAppService;
 import com.lacouf.rsbjwt.service.dto.request.auth.UserLoginDTO;
-import com.lacouf.rsbjwt.service.dto.response.user.DisciplineDto;
 import com.lacouf.rsbjwt.service.dto.response.auth.JWTAuthResponse;
-import com.lacouf.rsbjwt.service.dto.response.user.RoleDto;
-import com.lacouf.rsbjwt.service.dto.response.user.UserResponseDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -38,6 +39,23 @@ public class UserController {
     @GetMapping("/users/status")
     public ResponseEntity<AccountStatusResponseDto> getAccountStatus(Authentication authentication) throws UserNotFoundException {
         return ResponseEntity.ok(accountAccessService.getAccountStatus(authentication.getName()));
+    }
+
+    @GetMapping("/users/profile")
+    public ResponseEntity<ProfileResponseDto> getProfile(Authentication authentication) throws UserNotFoundException {
+        return ResponseEntity.ok(userAppService.getProfile(authentication.getName()));
+    }
+
+    @PutMapping("/users/profile/email")
+    public ResponseEntity<Void> updateEmail(Authentication authentication, @Valid @RequestBody UpdateEmailDto updateEmailDto) throws UserNotFoundException, UserAlreadyExistsException, IncorrectCurrentPasswordException {
+        userAppService.updateEmail(authentication.getName(), updateEmailDto);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/users/profile/password")
+    public ResponseEntity<Void> updatePassword(Authentication authentication, @Valid @RequestBody UpdatePasswordDto updatePasswordDto) throws UserNotFoundException, IncorrectCurrentPasswordException {
+        userAppService.updatePassword(authentication.getName(), updatePasswordDto);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/disciplines")

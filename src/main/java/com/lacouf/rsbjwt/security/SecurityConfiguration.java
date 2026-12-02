@@ -55,6 +55,7 @@ public class SecurityConfiguration {
     private static final String CURRENT_USER_PATH = "/api/users/current";
     private static final String USER_STATUS_PATH = "/api/users/status";
     private static final String SESSIONS_PATH = "/api/sessions";
+    private static final String PROFILE_PATH = "/api/users/profile/**";
 
     // ROLES PATHS
     private static final String STUDENT_PATH = "/api/student/**";
@@ -92,6 +93,7 @@ public class SecurityConfiguration {
                         .requestMatchers(GET, CURRENT_USER_PATH).authenticated()
                         .requestMatchers(GET, USER_STATUS_PATH).authenticated()
                         .requestMatchers(GET, SESSIONS_PATH).authenticated()
+                        .requestMatchers(PROFILE_PATH).hasAnyAuthority(Role.STUDENT.name(), Role.MANAGER.name(), Role.EMPLOYER.name(), Role.TEACHER.name())
 
                         // NOTIFICATIONS
                         .requestMatchers(NOTIFICATIONS_PATH).hasAnyAuthority(Role.STUDENT.name(), Role.MANAGER.name(), Role.EMPLOYER.name(), Role.TEACHER.name())

@@ -231,6 +231,16 @@ function Navbar({user, accountStatus, dark, toggleDark}) {
                                 {/* Log in / Sign up: same component as the home page */}
                                 {!isLoggedIn && <AuthButtons variant="navbar" dark={dark} compact={compact}/>}
 
+                                {isLoggedIn && isAccessGranted && (
+                                    <Link to={PATHS.PROFILE}
+                                          className={`${theme.toggleBase} ${theme.toggleBtn} text-xs px-2 py-1`}
+                                          aria-label={t("navbar.profile")}
+                                          title={t("navbar.profile")}>
+                                        <Icon name="person" size={16}/>
+                                        {!compact && <span>{t("navbar.profile")}</span>}
+                                    </Link>
+                                )}
+
                                 {isLoggedIn && (
                                     <Link to={PATHS.LOGOUT}
                                           className={`${theme.toggleBase} ${theme.toggleBtn} text-xs px-2 py-1 ${dark ? "text-red-400!" : "border border-red-200! bg-red-50! hover:bg-red-100! text-red-700!"}`}
@@ -283,9 +293,9 @@ function Navbar({user, accountStatus, dark, toggleDark}) {
                                         )}
                                     </div>
 
-                                    {role === "STUDENT" && isAccessGranted && (
+                                    {isAccessGranted && (
                                         <Link
-                                            to={PATHS.STUDENT_PROFILE}
+                                            to={PATHS.PROFILE}
                                             onClick={() => setAuthMenuOpen(false)}
                                             className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold ${
                                                 dark
