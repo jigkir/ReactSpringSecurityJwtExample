@@ -22,7 +22,6 @@ function InternEvaluationForm({
                                   onSubmit,
                                   onCancel,
                                   onDirtyChange,
-                                  isCompleted = false,
                                   readOnly = false,
                                   extraActions = null,
                               }) {
@@ -373,11 +372,9 @@ function InternEvaluationForm({
                             {t("internEvaluation.cancel")}
                         </Button>
                     )}
-                    {(isDirty || !isCompleted) && (
-                        <Button type="submit" tone="success" dark={dark} icon="check" disabled={submitting}>
-                            {submitting ? t("internEvaluation.saving") : t("internEvaluation.save")}
-                        </Button>
-                    )}
+                    <Button type="submit" tone="success" dark={dark} icon="check" disabled={submitting || !isDirty}>
+                        {submitting ? t("internEvaluation.saving") : t("internEvaluation.saveChanges")}
+                    </Button>
                     {!isDirty && extraActions}
                 </div>
             )}

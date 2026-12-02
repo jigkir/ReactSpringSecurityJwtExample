@@ -1115,7 +1115,7 @@
   },
   "internEvaluation": {
     "cancel": "Cancel",
-    "save": "Save evaluation",
+    "saveChanges": "Save changes",
     "saving": "Saving...",
     "subtitleEmployer": "Complete and sign intern evaluations for your active session.",
     "subtitleManager": "Review signed intern evaluations for your active session.",

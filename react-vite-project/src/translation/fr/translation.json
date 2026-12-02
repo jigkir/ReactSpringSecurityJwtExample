@@ -1115,7 +1115,7 @@
   },
   "internEvaluation": {
     "cancel": "Annuler",
-    "save": "Enregistrer l'évaluation",
+    "saveChanges": "Enregistrer les modifications",
     "saving": "Enregistrement...",
     "subtitleEmployer": "Remplir et signer les évaluations de stagiaire pour la session active.",
     "subtitleManager": "Consulter les évaluations de stagiaire signées pour la session active.",

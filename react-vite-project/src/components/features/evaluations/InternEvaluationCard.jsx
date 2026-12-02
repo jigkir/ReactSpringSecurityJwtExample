@@ -97,7 +97,6 @@ function InternEvaluationCard({
             <InternEvaluationForm
                 initialData={normalizedEvaluation}
                 dark={dark}
-                isCompleted={isCompleted}
                 readOnly={readOnly}
                 onSubmit={handleSave}
                 onDirtyChange={handleDirtyChange}
