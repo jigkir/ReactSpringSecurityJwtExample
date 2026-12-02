@@ -73,9 +73,11 @@ function InternshipList({audience}) {
     const shown = useMemo(
         () => (role.can.apply ? orderByApplication(visible, applications.appliedIds) : visible),
         [role, visible, applications.appliedIds]);
-    const [displayed, listRef] = useDelayedReorder(internships === null ? null : shown, {source: internships,
+    const [displayed, listRef] = useDelayedReorder(internships === null ? null : shown, {
+        source: internships,
         resetKey: JSON.stringify([filters.search, filters.status, filters.discipline, filters.sort,
-            filters.applied, applications.cvs !== null])});
+            filters.applied, applications.cvs !== null])
+    });
 
     useMarkViewedOnLeave(role.can.apply ? shown.filter((i) => !i.viewed).map((i) => i.id) : NONE);
 
@@ -191,7 +193,7 @@ function InternshipList({audience}) {
             <div className={s.listSection}>
                 {role.listTitleKey && <h2 className={s.listHeading}>{t(role.listTitleKey)}</h2>}
 
-                {role.can.apply && applications.hired && (
+                {role.can.apply && isTargetSession && applications.hired && (
                     <p className={s.infoBanner} role="note">
                         <Icon name="check_circle" size={20}/>
                         {t("studentInternship.hiredNote")}
