@@ -1,6 +1,5 @@
 import {useState, useEffect, useCallback} from "react";
 import {useTranslation} from "react-i18next";
-import {useOutletContext} from "react-router-dom";
 import {getPostInternshipClasses} from "../../../styles/theme/AppStyles.jsx";
 import {StatusColorSelect, useStudentStatusFilters} from "../../../utils/sorting/Sort.jsx";
 import {ALL} from "../../../utils/status/StatusColor.js";
