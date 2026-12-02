@@ -4,6 +4,7 @@ import NotificationMenu from "../NotificationMenu.jsx";
 import {NotificationsProvider} from "../NotificationsProvider.jsx";
 import {getNotifications, markNotificationsAsRead} from "../../core/api/Api.jsx";
 import i18n from "../../../../i18next.jsx";
+import {ACCOUNT_STATUS} from "../../../../utils/status/AccountStatus.js";
 
 vi.mock("../../core/api/Api.jsx", async (importOriginal) => ({
     ...await importOriginal(),
@@ -19,7 +20,7 @@ const rejectedLabel = (amount) => i18n.t("navbar.internshipRejectedNotification"
 
 const MockNotificationMenu = () => (
     <BrowserRouter future={{v7_startTransition: true, v7_relativeSplatPath: true}}>
-        <NotificationsProvider user={EMPLOYER}>
+        <NotificationsProvider user={EMPLOYER} accountStatus={ACCOUNT_STATUS.APPROVED}>
             <NotificationMenu dark={false}/>
         </NotificationsProvider>
     </BrowserRouter>

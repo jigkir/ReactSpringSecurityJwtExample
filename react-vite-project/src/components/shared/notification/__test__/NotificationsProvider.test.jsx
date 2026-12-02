@@ -32,7 +32,7 @@ function TestNotificationConsumer() {
 
 const renderManagerNotificationsAt = (path) => render(
     <MemoryRouter initialEntries={[path]}>
-        <NotificationsProvider user={{id: 1, role: 'MANAGER'}}>
+        <NotificationsProvider user={{id: 1, role: 'MANAGER'}} accountStatus={ACCOUNT_STATUS.APPROVED}>
             <TestNotificationConsumer/>
         </NotificationsProvider>
     </MemoryRouter>
@@ -62,7 +62,7 @@ describe('NotificationsProvider - Manager Internship Review Notification', () =>
         // Act
         render(
             <BrowserRouter>
-                <NotificationsProvider user={managerUser}>
+                <NotificationsProvider user={managerUser} accountStatus={ACCOUNT_STATUS.APPROVED}>
                     <TestNotificationConsumer/>
                 </NotificationsProvider>
             </BrowserRouter>
@@ -133,7 +133,7 @@ describe('NotificationsProvider - Manager Internship Review Notification', () =>
         // Act
         render(
             <BrowserRouter>
-                <NotificationsProvider user={managerUser}>
+                <NotificationsProvider user={managerUser} accountStatus={ACCOUNT_STATUS.APPROVED}>
                     <TestNotificationConsumer/>
                 </NotificationsProvider>
             </BrowserRouter>
