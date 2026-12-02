@@ -949,6 +949,7 @@
     "selectNull": "Aucun professeur disponible",
     "assigneLoading": "Attribution en cours...",
     "assigneDefault": "Assigner le professeur",
+    "assignedTeacher": "Voici le professeur assigné",
     "loading": "Chargement...",
     "error": "Échec du chargement des suivis de stage.",
     "empty": "Aucun suivi de stage trouvé.",

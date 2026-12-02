@@ -1,7 +1,7 @@
 import {useTranslation} from "react-i18next";
 import Button from "../../../styles/ui/Button.jsx";
 import Icon from "../../../styles/ui/Icon.jsx";
-import {getCardBorder, getCvDocumentsClasses, getDivider, getStatusBorder} from "../../../styles/theme/AppStyles.jsx";
+import {getCardBorder, getCvDocumentsClasses} from "../../../styles/theme/AppStyles.jsx";
 import {ALL, borderStatusOf} from "../../../utils/status/StatusColor.js";
 
 const PILL_STATUS = {
@@ -18,18 +18,19 @@ const STATUS_ICON = {
 };
 
 function UserCard({
-                      studentid, firstname, lastname, status, dark, onReactivate, onDeny, footer,
+                      studentid, firstname, lastname, status, dark, onReactivate, onDeny, footer, aside,
                       filterColor = ALL
                   }) {
     const {t} = useTranslation();
     const th = getCvDocumentsClasses(dark);
     const val = (status || "").toLowerCase();
+    const hasCustomContent = Boolean(footer || aside);
 
     let badgeKey = "pending";
     if (val === "rejected") {
         badgeKey = "rejected";
     } else if (val === "approved") {
-        badgeKey = footer ? "assigned" : "approved";
+        badgeKey = hasCustomContent ? "assigned" : "approved";
     }
 
     const pillStatus = PILL_STATUS[badgeKey];
@@ -62,8 +63,15 @@ function UserCard({
                 )}
             </div>
 
-            {/* Right: Conditional Action Buttons (hidden when footer is present) */}
-            {!footer && (
+            {/* Right, vertically centred on the card: custom aside content */}
+            {aside && (
+                <div className="flex shrink-0 items-center sm:self-center">
+                    {aside}
+                </div>
+            )}
+
+            {/* Right: Conditional Action Buttons (hidden when footer or aside is present) */}
+            {!hasCustomContent && (
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                     {val === "pending" && (
                         <>

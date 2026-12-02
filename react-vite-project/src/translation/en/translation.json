@@ -949,6 +949,7 @@
     "selectNull": "No teacher available",
     "assigneLoading": "Assigning...",
     "assigneDefault": "Assign Teacher",
+    "assignedTeacher": "This is the assigned teacher",
     "loading": "Loading...",
     "error": "Failed to load internship trackings.",
     "empty": "No internship trackings found.",

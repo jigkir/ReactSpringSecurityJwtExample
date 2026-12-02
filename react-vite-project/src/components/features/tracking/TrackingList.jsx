@@ -9,11 +9,15 @@ import {getTrackingRole} from "../../../utils/roles/TrackingRole.js";
 import {useLoadedList} from "../../../utils/hooks/useLoadedList.js";
 import UserCard from "../users/UserCard.jsx";
 import Button from "../../../styles/ui/Button.jsx";
+import Icon from "../../../styles/ui/Icon.jsx";
 
 const newestFirst = reverse(compareId);
 
 const TRACKING_COLORS = ["ALL", COLOR.YELLOW, COLOR.GREEN];
 const trackingColor = (internship) => (internship.teacher ? COLOR.GREEN : COLOR.YELLOW);
+
+const initialsOf = (person) =>
+    `${person.firstName?.[0] ?? ""}${person.lastName?.[0] ?? ""}`.toUpperCase();
 
 const fetchTrackings = async () => {
     const data = await getInternshipTrackings();
@@ -123,6 +127,43 @@ function Tracking() {
         );
     };
 
+    const renderAssignedTeacher = (teacher) => (
+        <div
+            className={`flex w-fit max-w-full items-center gap-2 rounded-lg border px-2.5 py-1.5 ${
+                dark
+                    ? "border-emerald-500/30 bg-emerald-500/10"
+                    : "border-emerald-200 bg-emerald-50"
+            }`}
+        >
+            <span
+                aria-hidden="true"
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                    dark ? "bg-emerald-400 text-emerald-950" : "bg-emerald-600 text-white"
+                }`}
+            >
+                {initialsOf(teacher)}
+            </span>
+
+            <div className="min-w-0 text-left leading-tight">
+                <span
+                    className={`flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide ${
+                        dark ? "text-emerald-300" : "text-emerald-700"
+                    }`}
+                >
+                    <Icon name="co_present" size={12}/>
+                    {t("tracking.assignedTeacher")}
+                </span>
+                <span
+                    className={`block truncate text-sm font-semibold ${
+                        dark ? "text-white" : "text-gray-900"
+                    }`}
+                >
+                    {teacher.firstName} {teacher.lastName}
+                </span>
+            </div>
+        </div>
+    );
+
     const renderCard = (internship) => {
         const student = internship.student;
 
@@ -135,16 +176,13 @@ function Tracking() {
                 firstname={student.firstName}
                 lastname={student.lastName}
                 status={internship.teacher ? "approved" : "pending"}
+                aside={internship.teacher ? renderAssignedTeacher(internship.teacher) : undefined}
                 footer={
-                    <div className="flex flex-wrap items-center justify-end gap-2">
-                        {internship.teacher ? (
-                            <span className={`text-sm ${dark ? "text-slate-300" : "text-gray-600"}`}>
-                                {internship.teacher.firstName} {internship.teacher.lastName}
-                            </span>
-                        ) : (
-                            role.canAssignTeacher && renderAssignControls(internship)
-                        )}
-                    </div>
+                    internship.teacher ? undefined : (
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                            {role.canAssignTeacher && renderAssignControls(internship)}
+                        </div>
+                    )
                 }
             />
         );
