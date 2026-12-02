@@ -7,7 +7,8 @@ import {REFRESH_INTERVAL_MS} from "../../../../utils/hooks/usePolling.js";
 import {ACCOUNT_STATUS} from "../../../../utils/status/AccountStatus.js";
 import {PATHS} from "../../../../routes/AppRoutes.jsx";
 
-vi.mock('../../api/Api.jsx', () => ({
+vi.mock('../../core/api/Api.jsx', async (importOriginal) => ({
+    ...await importOriginal(),
     getNotifications: vi.fn(),
     markNotificationsAsRead: vi.fn(),
 }));

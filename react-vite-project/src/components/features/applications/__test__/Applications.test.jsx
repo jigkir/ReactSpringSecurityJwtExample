@@ -9,7 +9,8 @@ import {
     offerInternshipsToStudents
 } from "../../../shared/core/api/Api.jsx";
 
-vi.mock('../../../shared/core/api/Api.jsx', () => ({
+vi.mock('../../../shared/core/api/Api.jsx', async (importOriginal) => ({
+    ...await importOriginal(),
     getApplications: vi.fn(),
     getEmployerInternships: vi.fn(),
     getApplicationCv: vi.fn(),
@@ -38,7 +39,10 @@ vi.mock('react-router-dom', async () => {
 
 vi.mock('react-i18next', async (importOriginal) => ({
     ...await importOriginal(),
-    useTranslation: () => ({t: (key) => key}),
+    useTranslation: () => ({
+        t: (key) => key,
+        i18n: {resolvedLanguage: 'en', language: 'en'},
+    }),
 }));
 
 const MockApplications = ({user = {isLoggedIn: true}}) => (

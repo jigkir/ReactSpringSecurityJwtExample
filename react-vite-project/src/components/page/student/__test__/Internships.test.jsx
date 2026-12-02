@@ -11,7 +11,8 @@ import i18n from "../../../../i18next.jsx";
 import {useNotifications} from "../../../shared/notification/NotificationsProvider.jsx";
 import {useSession} from "../../../../utils/session/useSession.js";
 
-vi.mock("../../../shared/core/api/Api.jsx", () => ({
+vi.mock("../../../shared/core/api/Api.jsx", async (importOriginal) => ({
+    ...await importOriginal(),
     getStudentInternships: vi.fn(),
     getStudentCvs: vi.fn(),
     getStudentAppliedInternships: vi.fn(),

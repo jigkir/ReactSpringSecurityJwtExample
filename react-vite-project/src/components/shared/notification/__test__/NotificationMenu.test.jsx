@@ -5,7 +5,8 @@ import {NotificationsProvider} from "../NotificationsProvider.jsx";
 import {getNotifications, markNotificationsAsRead} from "../../core/api/Api.jsx";
 import i18n from "../../../../i18next.jsx";
 
-vi.mock("../../api/Api.jsx", () => ({
+vi.mock("../../core/api/Api.jsx", async (importOriginal) => ({
+    ...await importOriginal(),
     getNotifications: vi.fn(),
     markNotificationsAsRead: vi.fn(),
 }));

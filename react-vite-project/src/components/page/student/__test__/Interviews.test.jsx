@@ -5,7 +5,8 @@ import {getStudentInterviews} from "../../../shared/core/api/Api.jsx";
 import {usePolling} from "../../../../utils/hooks/usePolling.js";
 import i18n from "../../../../i18next.jsx";
 
-vi.mock("../../../shared/core/api/Api.jsx", () => ({
+vi.mock("../../../shared/core/api/Api.jsx", async (importOriginal) => ({
+    ...await importOriginal(),
     getStudentInterviews: vi.fn(),
 }));
 
