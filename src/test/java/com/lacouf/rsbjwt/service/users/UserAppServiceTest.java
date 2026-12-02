@@ -63,9 +63,19 @@ class UserAppServiceTest {
         // Arrange
         UserLoginDTO login = new UserLoginDTO("user@example.com", "Password123");
 
+        Credentials credentials = Credentials.builder()
+                .email("user@example.com")
+                .password(ENCODED_PASSWORD)
+                .role(Role.STUDENT)
+                .build();
+
+        Student student = new Student("John", "Doe", "1234567", credentials, Discipline.COMPUTER_SCIENCE, null);
+        student.setId(1L);
+
         when(authenticationManager.authenticate(any())).thenReturn(authentication);
         when(authentication.getName()).thenReturn("user@example.com");
-        when(jwtTokenProvider.generateToken(authentication)).thenReturn("jwt-token");
+        when(userAppRepository.findByCredentialsEmail("user@example.com")).thenReturn(Optional.of(student));
+        when(jwtTokenProvider.generateToken(authentication, student)).thenReturn("jwt-token");
 
         // Act
         JWTAuthResponse response = userAppService.login(login);
@@ -82,7 +92,7 @@ class UserAppServiceTest {
         assert ("user@example.com").equals(authenticationRequest.getName());
         assert ("Password123").equals(authenticationRequest.getCredentials());
 
-        verify(jwtTokenProvider).generateToken(authentication);
+        verify(jwtTokenProvider).generateToken(authentication, student);
         verify(accountAccessService).notifyManagersIfAccessIsPending("user@example.com");
     }
 
@@ -308,7 +318,7 @@ class UserAppServiceTest {
         Student student = new Student("John", "Doe", "1234567", credentials, Discipline.COMPUTER_SCIENCE, null);
 
         when(userAppRepository.findByCredentialsEmail("student@example.com")).thenReturn(Optional.of(student));
-        when(jwtTokenProvider.generateToken(any(Authentication.class))).thenReturn("dev-jwt-token");
+        when(jwtTokenProvider.generateToken(any(Authentication.class), eq(student))).thenReturn("dev-jwt-token");
 
         // Act
         JWTAuthResponse response = userAppService.devLoginAs("student@example.com");
@@ -318,7 +328,7 @@ class UserAppServiceTest {
         assert ("BEARER").equals(response.tokenType());
 
         ArgumentCaptor<Authentication> captor = ArgumentCaptor.forClass(Authentication.class);
-        verify(jwtTokenProvider).generateToken(captor.capture());
+        verify(jwtTokenProvider).generateToken(captor.capture(), eq(student));
 
         Authentication generatedFor = captor.getValue();
 
@@ -341,7 +351,7 @@ class UserAppServiceTest {
         Manager manager = new Manager("Jane", "Doe", credentials, "514-123-4567");
 
         when(userAppRepository.findByCredentialsEmail("manager@example.com")).thenReturn(Optional.of(manager));
-        when(jwtTokenProvider.generateToken(any(Authentication.class))).thenReturn("dev-jwt-token");
+        when(jwtTokenProvider.generateToken(any(Authentication.class), eq(manager))).thenReturn("dev-jwt-token");
 
         // Act
         userAppService.devLoginAs("manager@example.com");
