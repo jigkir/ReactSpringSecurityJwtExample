@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# demo-finale.sh : prépare la démo de la présentation finale (voir scenario-happy-day.md).
+# demo-finale.sh : prépare la démo de la présentation finale (voir plan-demo-final.md).
 # Tout le parcours se fait en direct, y compris l'inscription de Samuel et la création de l'offre de Sophie.
 # Le script crée seulement :
 #   - les autres comptes : Sophie (employeuse), Julien (professeur) et Léa (étudiante) ;
 #   - ce qui existait déjà dans la session d'hiver passée : le stage de Léa chez Sophie, « Soutien informatique
 #     aux utilisateurs » (documents, contrat, évaluations signées), et l'accès de Léa, qui date de cette session ;
 #   - d'autres étudiants, un par étape de la recherche de stage, pour la page « Statuts des étudiants ».
-# À mettre dans scripts/, à côté de startFE.sh. Lancer après ▶ #1 (Compose Deployment) dans IntelliJ :
+# Lancer après ▶ #1 (Compose Deployment) dans IntelliJ :
 #   ./scripts/demo-finale.sh
 # Le gestionnaire existe déjà au démarrage du backend (gestion.stages@claurendeau.qc.ca / John123#).
 set -uo pipefail

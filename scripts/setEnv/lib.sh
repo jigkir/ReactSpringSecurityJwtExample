@@ -61,10 +61,6 @@ request() { # request <POST|PUT> <url> <token>  (requête sans corps)
   curl -s -o /dev/null -w "  %{http_code}  $1 $2\n" -X "$1" "$2" -H "Authorization: Bearer $3"
 }
 
-get_json() { # get_json <url> <token>  -> imprime la réponse JSON
-  curl -s "$1" -H "Authorization: Bearer $2"
-}
-
 login() { # login <email> <password> -> imprime le token
   printf '{"email":"%s","password":"%s"}' "$1" "$2" | \
     curl -s -X POST "$API/login" -H 'Content-Type: application/json' --data-binary @- | json_get accessToken
@@ -122,7 +118,8 @@ apply() { # apply <email> <mot de passe> <titre de l'offre> <CV> [lettre de moti
   token=$(login "$1" "$2")
   [[ -n "$token" ]] || { echo "  pas de jeton (connexion échouée) : candidature de $1 ignorée"; return; }
 
-  internship_id=$(get_json "$API/student/internship" "$token" -H "Accept-Language: fr" | id_where title "$3")  cv_id=$(get_json "$API/student/cvs/approved" "$token" | id_where fileName "$4")
+  internship_id=$(get_json "$API/student/internship" "$token" -H "Accept-Language: fr" | id_where title "$3")
+  cv_id=$(get_json "$API/student/cvs/approved" "$token" | id_where fileName "$4")
   [[ -n "$internship_id" && -n "$cv_id" ]] || { echo "  offre « $3 » ou CV $4 introuvable"; return; }
 
   [[ -n "${5:-}" ]] && query+="&coverLetterId=$(get_json "$API/student/cover-letters" "$token" | id_where fileName "$5")"
