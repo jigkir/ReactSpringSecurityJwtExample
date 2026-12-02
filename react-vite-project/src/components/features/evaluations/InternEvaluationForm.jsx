@@ -92,7 +92,9 @@ function InternEvaluationForm({
         try {
             const payload = buildInternEvaluationPayload(formData);
             const result = await onSubmit(payload);
-            if (!result?.success) {
+            if (result?.success) {
+                setFormData(createInitialInternEvaluation(payload));
+            } else {
                 if (result?.fieldErrors && typeof result.fieldErrors === "object") {
                     setErrors(result.fieldErrors);
                 }
