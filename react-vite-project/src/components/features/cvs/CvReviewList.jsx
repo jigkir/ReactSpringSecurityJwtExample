@@ -78,7 +78,7 @@ function CvReviewList({dark}) {
     const [actionError, setActionError] = useState("");
 
     const selectClass = getSelectClass(dark);
-    const textareaClass = `${selectClass} w-full md:w-64`;
+    const textareaClass = `${selectClass} w-full min-w-0`;
     // Rows get a coloured border only while a status color is selected
     const bordered = filters.status !== ALL;
 
