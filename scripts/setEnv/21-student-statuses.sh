@@ -136,7 +136,7 @@ JSON
 )"
 for title in "Stagiaire en estimation de coûts" "Technicien en automatisation" "Stagiaire en marketing numérique" \
              "Externat en soins infirmiers" "Technicien en instrumentation et contrôle"; do
-  internship_id=$(get_json "$API/manager/internships/pending" "$MANAGER_TOKEN" | id_where title "$title")
+  internship_id=$(get_json "$API/manager/internships/pending" "$MANAGER_TOKEN" -H 'Accept-Language: fr' | id_where title "$title")
   [[ -n "$internship_id" ]] || fail "offre « $title » introuvable"
   request PUT "$API/manager/internships/$internship_id/approve" "$MANAGER_TOKEN"
 done
