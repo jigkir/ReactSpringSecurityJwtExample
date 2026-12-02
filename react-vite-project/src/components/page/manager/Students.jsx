@@ -1,73 +1,70 @@
-import {useState} from "react";
-import {useOutletContext} from "react-router-dom";
+import {useCallback} from "react";
+import {useOutletContext, useSearchParams} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import Button from "../../../styles/ui/Button.jsx";
 import UserList from "../../features/users/UserList.jsx";
 import TrackingList from "../../features/tracking/TrackingList.jsx";
 import StudentStatusesList from "../../features/student-statuses/StudentStatuses.jsx";
 
-const STUDENT_TAB = {
-    USERS: "USERS",
-    TRACKING: "TRACKING",
-    STATUSES: "STATUSES",
+// Values are the ones used in the URL (?tab=users|tracking|statuses), see HomeSections.js
+export const STUDENT_TAB = {
+    USERS: "users",
+    TRACKING: "tracking",
+    STATUSES: "statuses",
 };
+
+const TAB_PARAM = "tab";
+const TAB_VALUES = Object.values(STUDENT_TAB);
+
+const TABS = [
+    {value: STUDENT_TAB.USERS, id: "manager-students-users-tab", labelKey: "navbar.users"},
+    {value: STUDENT_TAB.TRACKING, id: "manager-students-tracking-tab", labelKey: "navbar.tracking"},
+    {value: STUDENT_TAB.STATUSES, id: "manager-students-statuses-tab", labelKey: "navbar.studentStatuses"},
+];
 
 function Students() {
     const {dark, user} = useOutletContext();
     const {t} = useTranslation();
-    const [activeTab, setActiveTab] = useState(STUDENT_TAB.USERS);
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    const raw = (searchParams.get(TAB_PARAM) ?? "").toLowerCase();
+    const activeTab = TAB_VALUES.includes(raw) ? raw : STUDENT_TAB.USERS;
+
+    // Replace (not push) so Back does not step through every tab click; other params are kept
+    const selectTab = useCallback((tab) => {
+        setSearchParams((previous) => {
+            const next = new URLSearchParams(previous);
+            next.set(TAB_PARAM, tab);
+            return next;
+        }, {replace: true});
+    }, [setSearchParams]);
+
+    const activeTabId = TABS.find((tab) => tab.value === activeTab).id;
 
     return (
         <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
             <div className="mb-6 flex flex-wrap gap-2" role="tablist" aria-label={t("navbar.students")}>
-                <Button
-                    type="button"
-                    role="tab"
-                    id="manager-students-users-tab"
-                    aria-controls="manager-students-panel"
-                    aria-selected={activeTab === STUDENT_TAB.USERS}
-                    tone={activeTab === STUDENT_TAB.USERS ? "accent" : "neutral"}
-                    dark={dark}
-                    onClick={() => setActiveTab(STUDENT_TAB.USERS)}
-                >
-                    {t("navbar.users")}
-                </Button>
-                <Button
-                    type="button"
-                    role="tab"
-                    id="manager-students-tracking-tab"
-                    aria-controls="manager-students-panel"
-                    aria-selected={activeTab === STUDENT_TAB.TRACKING}
-                    tone={activeTab === STUDENT_TAB.TRACKING ? "accent" : "neutral"}
-                    dark={dark}
-                    onClick={() => setActiveTab(STUDENT_TAB.TRACKING)}
-                >
-                    {t("navbar.tracking")}
-                </Button>
-                <Button
-                    type="button"
-                    role="tab"
-                    id="manager-students-statuses-tab"
-                    aria-controls="manager-students-panel"
-                    aria-selected={activeTab === STUDENT_TAB.STATUSES}
-                    tone={activeTab === STUDENT_TAB.STATUSES ? "accent" : "neutral"}
-                    dark={dark}
-                    onClick={() => setActiveTab(STUDENT_TAB.STATUSES)}
-                >
-                    {t("navbar.studentStatuses")}
-                </Button>
+                {TABS.map(({value, id, labelKey}) => (
+                    <Button
+                        key={value}
+                        type="button"
+                        role="tab"
+                        id={id}
+                        aria-controls="manager-students-panel"
+                        aria-selected={activeTab === value}
+                        tone={activeTab === value ? "accent" : "neutral"}
+                        dark={dark}
+                        onClick={() => selectTab(value)}
+                    >
+                        {t(labelKey)}
+                    </Button>
+                ))}
             </div>
 
             <section
                 id="manager-students-panel"
                 role="tabpanel"
-                aria-labelledby={
-                    activeTab === STUDENT_TAB.USERS
-                        ? "manager-students-users-tab"
-                        : activeTab === STUDENT_TAB.TRACKING
-                            ? "manager-students-tracking-tab"
-                            : "manager-students-statuses-tab"
-                }
+                aria-labelledby={activeTabId}
                 className="min-w-0"
             >
                 {activeTab === STUDENT_TAB.USERS && (

@@ -4,7 +4,7 @@ import Icon from "../../../styles/ui/Icon.jsx";
 import Button from "../../../styles/ui/Button.jsx";
 import {getHomeSectionClasses} from "../../../styles/theme/AppStyles.jsx";
 import {ALL, COLOR, statusLabelKey} from "../../../utils/status/StatusColor.js";
-import {countColors, countOf, countText, filteredPage, LOAD_FAILED} from "./HomeSections.js";
+import {countColors, countOf, countText, filteredPage, LOAD_FAILED, sectionLink} from "./HomeSections.js";
 
 function HomeSection({section, colors, spotlight = false, dark}) {
     const {t} = useTranslation();
@@ -58,7 +58,7 @@ function HomeSection({section, colors, spotlight = false, dark}) {
             <div className={s.footer}>
                 <Button
                     as={Link}
-                    to={section.to}
+                    to={sectionLink(section)}
                     tone="accent"
                     lockTone
                     dark={dark}

@@ -58,7 +58,20 @@ export const countText = (counts, failed, color) => {
 };
 
 
-export const filteredPage = (section, color) => (section.param ? `${section.to}?${section.param}=${color}` : section.to);
+/**
+ * URL a Home card opens. `section.link` (optional) overrides the page (default `section.to`),
+ * `section.tab` (optional) selects a tab of that page, `color` (optional) applies the status filter.
+ */
+export const sectionLink = (section, color) => {
+    const params = new URLSearchParams();
+    if (section.tab) params.set("tab", section.tab);
+    if (color && section.param) params.set(section.param, color);
+    const query = params.toString();
+    const base = section.link ?? section.to;
+    return query ? `${base}?${query}` : base;
+};
+
+export const filteredPage = (section, color) => sectionLink(section, color);
 
 const STATUS_COLORS = [COLOR.RED, COLOR.YELLOW, COLOR.GREEN];
 
@@ -236,7 +249,9 @@ const buildHomeCards = () => ({
         icon: "admin_panel_settings",
         page: "managerUsers",
         titleKey: "home.managerUsersLink",
-        param: "status",
+        link: PATHS.MANAGER_STUDENTS,
+        tab: "users",
+        param: "usersStatus",
         colors: PENDING_ONLY,
         load: async () => asList(await getUsers()).map((u) => colorOf(String(u.status ?? "").toUpperCase())),
     },
@@ -245,7 +260,9 @@ const buildHomeCards = () => ({
         icon: "co_present",
         page: "managerTracking",
         titleKey: "home.managerTrackingLink",
-        param: "status",
+        link: PATHS.MANAGER_STUDENTS,
+        tab: "tracking",
+        param: "trackingStatus",
         colors: PENDING_ONLY,
         load: async () => asList(await getInternshipTrackings())
             .map((tracking) => (tracking.teacher ? COLOR.GREEN : COLOR.YELLOW)),
@@ -271,7 +288,9 @@ const buildHomeCards = () => ({
         icon: "person",
         page: "managerStudentStatuses",
         titleKey: "home.managerStudentStatusesLink",
-        param: "status",
+        link: PATHS.MANAGER_STUDENTS,
+        tab: "statuses",
+        param: "progressStatus",
         colors: [COLOR.RED, COLOR.YELLOW],
         load: async () => asList(await getStudentStatuses()).map(studentStatusColor),
     },
