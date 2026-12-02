@@ -1,4 +1,3 @@
-
 import {useEffect, useState} from "react";
 import {useNavigate, useOutletContext} from "react-router-dom";
 import {useTranslation} from "react-i18next";
@@ -358,7 +357,7 @@ const Profile = ({user, setUser}) => {
                             {t("profile.changePassword")}
                         </h2>
 
-                        <form onSubmit={handleEmailSubmit} noValidate className="flex flex-col flex-1">
+                        <form onSubmit={handlePasswordSubmit} noValidate className="flex flex-col flex-1">
                             <fieldset
                                 disabled={!!submitting}
                                 className="flex flex-col flex-1 gap-4"

@@ -92,6 +92,7 @@ public class Student extends UserApp {
     public void grantAccess(AcademicSession session) {
         this.accessSession = session;
         this.accountStatus = AccountStatus.APPROVED;
+        this.studentInternshipStatus = StudentInternshipStatus.NOT_EMPLOYED;
     }
 
     public void requireApproval() {
