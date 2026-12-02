@@ -302,7 +302,7 @@ export function NotificationsProvider({user, children, accountStatus}) {
     const refresh = useCallback(async () => {
         const id = ++requestId.current;
 
-        if (!userId || !hasToken()) {
+        if (!userId || !hasToken() || accountStatus !== ACCOUNT_STATUS.APPROVED) {
             setNotifications([]);
             setErrorKey(null);
             return;
@@ -318,7 +318,7 @@ export function NotificationsProvider({user, children, accountStatus}) {
             setNotifications([]);
             setErrorKey(NOTIFICATION_ERROR.LOAD);
         }
-    }, [userId]);
+    }, [userId, accountStatus]);
 
     // Refetch on login/role change and on every route change
     useEffect(() => {
